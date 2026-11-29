@@ -16,8 +16,9 @@ its committed results. Raw run caches stay in `artifacts/`, which Git ignores.
 | 05 | [Stronger model: GPT-6 Luna](05_stronger_model/README.md) | validation + test, 100 shots each | complete, exploratory | Luna beats qwen by 0.03–0.06 Brier unanchored, but anchored qwen matches it (0.218 vs. 0.217); multi- and single-agent tie (−0.0004 [−0.002, +0.001]); best LLM 0.213 vs. XGBoost 0.206 |
 | 06 | [Shooter history](06_shooter_history/README.md) | validation + test, 100 shots each | complete, exploratory | History helps multi-agent slightly (−0.004 [−0.009, −0.0003]); multi then beats single (−0.004 [−0.008, −0.001]); player names add nothing (model memorized season FG%); XGBoost still best |
 | 07 | [Better prompts, similar shots, XGBoost as a tool](07_prompt_tuning/README.md) | validation 500 + test 1,000 shots | complete, exploratory | Rewritten prompts and similar shots don't reach XGBoost; with the XGBoost estimate as a tool the multi-agent system **ties** it (+0.0001 [−0.002, +0.002]) by mostly copying it; multi = single again |
+| 08 | [All four systems on the same H1 test shots](08_unified_cv_comparison/README.md) | H1 (BasketEvent 2025-26) test, 200 shots | complete, exploratory | With box features and player history (Qwen3-30B-A3B via OpenRouter), multi-agent vs. matched single LLM: +0.0078 [−0.0014, +0.0164], no detectable difference. No LLM beat XGBoost (0.2246 multi vs. 0.2165); LLMs overpredict makes (44% vs. 34% actual) |
 
-Only **02** is the pre-registered H2 decision. 01 and 03–07 are exploratory
+Only **02** is the pre-registered H2 decision. 01 and 03–08 are exploratory
 and do not change it.
 
 ## Layout
@@ -57,14 +58,24 @@ experiments/h2/
 │   ├── analyze.py
 │   ├── make_figures.py
 │   └── results/
-└── 07_prompt_tuning/
+├── 07_prompt_tuning/
+│   ├── README.md
+│   ├── protocol.md               validation rules + test protocol, frozen before calls
+│   ├── prepare.py                selections, kNN evidence, rate tables, baselines
+│   ├── prompts.py                prompt variants V0–V4
+│   ├── run_experiments.py
+│   ├── analyze.py
+│   ├── make_figures.py
+│   └── results/
+└── 08_unified_cv_comparison/
     ├── README.md
-    ├── protocol.md               validation rules + test protocol, frozen before calls
-    ├── prepare.py                selections, kNN evidence, rate tables, baselines
-    ├── prompts.py                prompt variants V0–V4
-    ├── run_experiments.py
+    ├── protocol.md               frozen before test calls (25d2e78)
+    ├── run_unified_test.sh       frozen test runner
+    ├── run_openrouter.py         run_agents with the OpenRouter client
+    ├── openrouter_client.py      pinned provider, cost cap
     ├── analyze.py
     ├── make_figures.py
+    ├── worked_example.md
     └── results/
 ```
 
