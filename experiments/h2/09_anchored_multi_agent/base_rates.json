@@ -1,0 +1,55 @@
+{
+  "source": "H1 training split, unblocked jump shots, basketevent_cohort_rebuild",
+  "shots": 6442,
+  "make_rate": 0.275,
+  "cells": [
+    {
+      "shot_value": 2,
+      "min_ft": 0,
+      "max_ft": 9,
+      "label": "2-pointers, 0-9 ft",
+      "shots": 301,
+      "make_rate": 0.435
+    },
+    {
+      "shot_value": 2,
+      "min_ft": 10,
+      "max_ft": 15,
+      "label": "2-pointers, 10-15 ft",
+      "shots": 812,
+      "make_rate": 0.381
+    },
+    {
+      "shot_value": 2,
+      "min_ft": 16,
+      "max_ft": 99,
+      "label": "2-pointers, 16 ft or more",
+      "shots": 608,
+      "make_rate": 0.291
+    },
+    {
+      "shot_value": 3,
+      "min_ft": 0,
+      "max_ft": 24,
+      "label": "3-pointers, up to 24 ft",
+      "shots": 1542,
+      "make_rate": 0.261
+    },
+    {
+      "shot_value": 3,
+      "min_ft": 25,
+      "max_ft": 27,
+      "label": "3-pointers, 25-27 ft",
+      "shots": 2814,
+      "make_rate": 0.235
+    },
+    {
+      "shot_value": 3,
+      "min_ft": 28,
+      "max_ft": 99,
+      "label": "3-pointers, 28 ft or more",
+      "shots": 365,
+      "make_rate": 0.255
+    }
+  ]
+}
