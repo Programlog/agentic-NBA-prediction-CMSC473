@@ -1,0 +1,177 @@
+{
+  "protocol": "experiments/h2/08_unified_cv_comparison/protocol.md",
+  "run_directory": "artifacts/h2_08_unified_test_200",
+  "model": "qwen/qwen3-30b-a3b-instruct-2507",
+  "model_digest": "openrouter:qwen/qwen3-30b-a3b-instruct-2507:provider=SiliconFlow:quantization=fp8",
+  "prompt_version": "h1-boxes-four-agent-v1",
+  "feature_set": "boxes",
+  "agent_layout": "four",
+  "split": "test",
+  "seed": 42,
+  "sampling_method": "legacy_hash_v1",
+  "conditions": {
+    "llm_single": 1,
+    "llm_single_budget": 5,
+    "llm_multi": 5
+  },
+  "hashes": {
+    "shots_sha256": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+    "box_features_sha256": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee",
+    "eligible_shots_sha256": "08dab7f9e55fb106d759ed28ab54ee0d95a7e723d32e6e68d40d01788beb035b",
+    "agents_py_sha256": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14"
+  },
+  "provenance": [
+    "git_commit=25d2e78d57844dac44c3334e4754df6d96d2db84",
+    "agents_sha256=fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+    "openrouter_client_sha256=f800e8c18c314739bf8225980f892d4d38380be38ab64e424ab080cb202fdde8",
+    "run_openrouter_sha256=9f9da05a0fbbac6e6a833c8db5c4ca78f5940469fe837b4cfc139e5d7cd19f4a",
+    "shots_sha256=aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+    "box_features_sha256=7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee",
+    "eligible_sha256=08dab7f9e55fb106d759ed28ab54ee0d95a7e723d32e6e68d40d01788beb035b",
+    "host=MINGW64_NT-10.0-19045 x86_64",
+    "started_at=2026-11-29T15:32:29Z",
+    "attempt_1_started_at=2026-11-29T15:32:29Z",
+    "attempt_1_failed_predictions=0",
+    "finished_at=2026-11-29T19:38:50Z",
+    "attempt_1_started_at=2026-11-29T19:39:06Z",
+    "attempt_1_failed_predictions=0",
+    "finished_at=2026-11-29T19:39:35Z"
+  ],
+  "environment": {
+    "python": "3.11.12",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "packages": {
+      "nba-shots": "0.1.0",
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.1",
+      "xgboost": "3.2.0",
+      "ultralytics": "8.4.184",
+      "crewai": "1.15.28",
+      "litellm": "1.97.0",
+      "matplotlib": "3.11.2"
+    },
+    "git_commit": "25d2e78d57844dac44c3334e4754df6d96d2db84",
+    "git_dirty": true
+  },
+  "started_at": "2026-11-29T15:32:35.364630+00:00",
+  "usage_by_execution": [
+    {
+      "execution": "execution_history/e61f6b71a11b4ee79d0e6a4d1e5ae579",
+      "usage": [
+        {
+          "condition": "llm_multi",
+          "shots_attempted": 200,
+          "shots_succeeded": 200,
+          "shots_failed": 0,
+          "coverage": 1.0,
+          "cache_hits": 0,
+          "calls_this_run": 1000,
+          "prompt_tokens_this_run": 1685610,
+          "completion_tokens_this_run": 174548,
+          "runtime_seconds_this_run": 5408.5339689000975
+        },
+        {
+          "condition": "llm_single",
+          "shots_attempted": 200,
+          "shots_succeeded": 200,
+          "shots_failed": 0,
+          "coverage": 1.0,
+          "cache_hits": 0,
+          "calls_this_run": 200,
+          "prompt_tokens_this_run": 344424,
+          "completion_tokens_this_run": 49613,
+          "runtime_seconds_this_run": 1473.9558969003847
+        },
+        {
+          "condition": "llm_single_budget",
+          "shots_attempted": 200,
+          "shots_succeeded": 200,
+          "shots_failed": 0,
+          "coverage": 1.0,
+          "cache_hits": 0,
+          "calls_this_run": 1000,
+          "prompt_tokens_this_run": 2233297,
+          "completion_tokens_this_run": 263201,
+          "runtime_seconds_this_run": 7857.81551219977
+        }
+      ]
+    },
+    {
+      "execution": ".",
+      "usage": [
+        {
+          "condition": "llm_multi",
+          "shots_attempted": 200,
+          "shots_succeeded": 200,
+          "shots_failed": 0,
+          "coverage": 1.0,
+          "cache_hits": 200,
+          "calls_this_run": 0,
+          "prompt_tokens_this_run": 0,
+          "completion_tokens_this_run": 0,
+          "runtime_seconds_this_run": 0.223624900681898
+        },
+        {
+          "condition": "llm_single",
+          "shots_attempted": 200,
+          "shots_succeeded": 200,
+          "shots_failed": 0,
+          "coverage": 1.0,
+          "cache_hits": 200,
+          "calls_this_run": 0,
+          "prompt_tokens_this_run": 0,
+          "completion_tokens_this_run": 0,
+          "runtime_seconds_this_run": 0.2048273994587361
+        },
+        {
+          "condition": "llm_single_budget",
+          "shots_attempted": 200,
+          "shots_succeeded": 200,
+          "shots_failed": 0,
+          "coverage": 1.0,
+          "cache_hits": 200,
+          "calls_this_run": 0,
+          "prompt_tokens_this_run": 0,
+          "completion_tokens_this_run": 0,
+          "runtime_seconds_this_run": 0.2282700997311622
+        }
+      ]
+    }
+  ],
+  "usage_from_traces": {
+    "llm_single": {
+      "calls": 200,
+      "prompt_tokens": 344424,
+      "completion_tokens": 49613,
+      "runtime_seconds": 1429.086986299837,
+      "cost_usd": 0.04588206
+    },
+    "llm_single_budget": {
+      "calls": 1000,
+      "prompt_tokens": 2233297,
+      "completion_tokens": 263201,
+      "runtime_seconds": 7674.858318598359,
+      "cost_usd": 0.27995703000000033
+    },
+    "llm_multi": {
+      "calls": 1000,
+      "prompt_tokens": 1685610,
+      "completion_tokens": 174548,
+      "runtime_seconds": 5225.661695902352,
+      "cost_usd": 0.2040693000000002
+    }
+  },
+  "budget_matched_every_shot": true,
+  "calls_per_shot": {
+    "llm_single": {
+      "1": 200
+    },
+    "llm_single_budget": {
+      "5": 200
+    },
+    "llm_multi": {
+      "5": 200
+    }
+  }
+}

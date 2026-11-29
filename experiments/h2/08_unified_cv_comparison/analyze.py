@@ -253,10 +253,21 @@ def main(run: Path, out: Path) -> None:
         comparisons[f"{candidate} - {baseline}"] = res
 
     records = call_records(run, prompt_inputs(spec["spec"], selection))
-    usage = pd.read_csv(run / "usage_by_condition.csv")
+    # Every execution of the run, oldest first: archived ones, then the latest.
+    executions = sorted(
+        run.glob("execution_history/*/usage_by_condition.csv"), key=lambda p: p.stat().st_mtime
+    ) + [run / "usage_by_condition.csv"]
+    usage_by_execution = [
+        {
+            "execution": str(path.parent.relative_to(run)).replace("\\", "/"),
+            "usage": pd.read_csv(path).to_dict("records"),
+        }
+        for path in executions
+    ]
     provenance_path = run.parent / f"{run.name}_provenance.txt"
+    # Kept as ordered lines: the runner appends one block per attempt, so keys repeat.
     provenance = (
-        dict(line.split("=", 1) for line in provenance_path.read_text().splitlines() if "=" in line)
+        [line for line in provenance_path.read_text().splitlines() if "=" in line]
         if provenance_path.exists()
         else None
     )
@@ -314,7 +325,7 @@ def main(run: Path, out: Path) -> None:
         "provenance": provenance,
         "environment": spec.get("environment"),
         "started_at": spec.get("started_at"),
-        "usage_this_execution": usage.to_dict("records"),
+        "usage_by_execution": usage_by_execution,
         "usage_from_traces": by_condition,
         "budget_matched_every_shot": budget_matched,
         "calls_per_shot": {
@@ -327,6 +338,13 @@ def main(run: Path, out: Path) -> None:
     for r in multi_calls:
         for c in r["calls"][:-1]:
             roles_seen[c["role"]] = roles_seen.get(c["role"], 0) + 1
+    # Descriptive, added after the test run: average probability each multi-agent role gave.
+    role_probs = {}
+    for r in multi_calls:
+        for c in r["calls"]:
+            if c["p_make"] is not None:
+                role_probs.setdefault(c["role"], []).append(c["p_make"])
+    mean_p_by_role = {role: round(sum(ps) / len(ps), 4) for role, ps in role_probs.items()}
     missing_features = {}
     for r in multi_calls:
         for k, v in (r["features"] or {}).items():
@@ -345,6 +363,7 @@ def main(run: Path, out: Path) -> None:
         "comparisons": comparisons,
         "failures": rows.loc[~ok, ["shot_id", "model", "error"]].to_dict("records"),
         "specialist_calls": roles_seen,
+        "multi_agent_mean_p_make_by_role": mean_p_by_role,
         "missing_inputs_null_in_prompt": missing_features,
         "budget_matched_every_shot": budget_matched,
     }

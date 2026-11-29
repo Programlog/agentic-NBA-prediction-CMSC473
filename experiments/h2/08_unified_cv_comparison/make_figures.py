@@ -61,7 +61,7 @@ def main(results: Path) -> None:
 
     # 1. Brier score, all seven models, best at the top.
     rows_sorted = sorted(rows, key=lambda r: r["brier"], reverse=True)
-    fig, ax = plt.subplots(figsize=(6.4, 3.6))
+    fig, ax = plt.subplots(figsize=(6.4, 3.9))
     labels = [NAMES[r["model"]] for r in rows_sorted]
     values = [r["brier"] for r in rows_sorted]
     colours = [LLM if r["model"] in LLMS else TABULAR for r in rows_sorted]
@@ -71,7 +71,14 @@ def main(results: Path) -> None:
     ax.set_xlim(0, max(values) * 1.15)
     ax.set_xlabel("Brier score (lower is better)")
     ax.set_title(f"All models on the same {n} H1 test shots", fontsize=10, loc="left")
-    ax.legend(handles=legend_handles(plt), frameon=False, loc="lower right", fontsize=8)
+    ax.legend(
+        handles=legend_handles(plt),
+        frameon=False,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.16),
+        ncol=2,
+        fontsize=8,
+    )
     tidy(ax)
     fig.tight_layout()
     fig.savefig(out / "brier_all_models.png", dpi=170)
