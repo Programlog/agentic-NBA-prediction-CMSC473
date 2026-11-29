@@ -73,9 +73,17 @@ BOX_FEATURES = frozenset(
 )
 EXTRA_FEATURES = {"cv": CV_FEATURES, "boxes": BOX_FEATURES}
 # Features the LLM agents may see; every one needs a definition in agents.FEATURE_DEFINITIONS,
-# which is embedded in every prompt. Box features, like shot chart features, are model inputs
-# only, so adding them does not change the H2 prompts.
+# which is embedded in every prompt. Box features, like shot chart features, stay out of it so
+# the H2 prompts do not change; the LLMs see them only through the opt-in H1_LLM_FEATURES below.
 ALLOWED_FEATURES = TABULAR_FEATURES | HISTORY_FEATURES | CV_FEATURES
+# Opt-in LLM feature set for the H1 BasketEvent cohort (`predict-llm --feature-set boxes`): the
+# tabular features that cohort actually measures (defender distance, shot clock, dribbles and touch
+# time are always empty on 2025-26 data, so they are left out rather than shown as null), player
+# history, and the nine box features. Kept separate so the default H2 prompts do not change.
+H1_LLM_BASE_FEATURES = frozenset(
+    {"shot_distance", "game_clock_seconds", "period", "shot_value", "location"}
+)
+H1_LLM_FEATURES = H1_LLM_BASE_FEATURES | HISTORY_FEATURES | BOX_FEATURES
 PREDICTION_COLUMNS = ["shot_id", "game_id", "cohort", "split", "model", "y_true", "p_make"]
 
 

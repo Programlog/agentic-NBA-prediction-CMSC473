@@ -131,6 +131,26 @@ def main(argv=None):
         default=None,
         help="Run only these conditions (default: all five); the core three are required",
     )
+    agents.add_argument(
+        "--feature-set",
+        choices=["default", "boxes"],
+        default="default",
+        help="default: frozen H2 features; boxes: H1 cohort features with the 9 box features "
+        "from --cv (needs --agent-layout four)",
+    )
+    agents.add_argument(
+        "--agent-layout",
+        choices=["three", "four"],
+        default="three",
+        help="three: frozen H2 specialists; four: game context, player history, shot mechanics "
+        "and defensive context (needs --feature-set boxes)",
+    )
+    agents.add_argument(
+        "--eligible-shots",
+        type=Path,
+        default=None,
+        help="CSV with a shot_id column; sample only from these shots",
+    )
     agents.add_argument("--num-predict", type=int, default=512)
     agents.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     report = sub.add_parser("report", help="Combine scores and predictions without retraining")
@@ -255,6 +275,9 @@ def execute(args):
             args.ollama_url,
             args.games,
             args.conditions,
+            feature_set=args.feature_set,
+            agent_layout=args.agent_layout,
+            eligible_shots=args.eligible_shots,
         )
     raise ValueError(f"Unknown command: {args.command}")
 

@@ -1,0 +1,363 @@
+{
+  "protocol": "experiments/h2/09_anchored_multi_agent/protocol.md",
+  "split": "test",
+  "shots": 400,
+  "games": 34,
+  "shots_every_model_succeeded": 400,
+  "metrics_common_shots": [
+    {
+      "model": "constant",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.20162430633876702,
+      "log_loss": 0.5930140406876179,
+      "roc_auc": 0.5,
+      "accuracy": 0.72,
+      "mean_p_make": 0.2750698540825831,
+      "make_rate": 0.28
+    },
+    {
+      "model": "logistic_regression",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.19185080515690905,
+      "log_loss": 0.5698767644863925,
+      "roc_auc": 0.6369667658730159,
+      "accuracy": 0.725,
+      "mean_p_make": 0.27697801384154663,
+      "make_rate": 0.28
+    },
+    {
+      "model": "xgboost",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.19143907559848727,
+      "log_loss": 0.5686406281137373,
+      "roc_auc": 0.6379588293650793,
+      "accuracy": 0.72,
+      "mean_p_make": 0.2753266099157432,
+      "make_rate": 0.28
+    },
+    {
+      "model": "xgboost_boxes",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.19033526882225005,
+      "log_loss": 0.5653785968910856,
+      "roc_auc": 0.6473214285714285,
+      "accuracy": 0.72,
+      "mean_p_make": 0.27671333892270916,
+      "make_rate": 0.28
+    },
+    {
+      "model": "llm_single",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.190540575,
+      "log_loss": 0.567643513889059,
+      "roc_auc": 0.6307353670634921,
+      "accuracy": 0.7325,
+      "mean_p_make": 0.29223999999999994,
+      "make_rate": 0.28
+    },
+    {
+      "model": "llm_single_budget",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.190323085,
+      "log_loss": 0.5666032479493711,
+      "roc_auc": 0.6520647321428572,
+      "accuracy": 0.725,
+      "mean_p_make": 0.28377,
+      "make_rate": 0.28
+    },
+    {
+      "model": "llm_multi_anchor",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.19289660750000004,
+      "log_loss": 0.5718518648305272,
+      "roc_auc": 0.6393384176587302,
+      "accuracy": 0.72,
+      "mean_p_make": 0.2667275,
+      "make_rate": 0.28
+    }
+  ],
+  "metrics_all_attempted": [
+    {
+      "model": "constant",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.20162430633876702,
+      "log_loss": 0.5930140406876179,
+      "roc_auc": 0.5,
+      "accuracy": 0.72,
+      "mean_p_make": 0.2750698540825831,
+      "make_rate": 0.28
+    },
+    {
+      "model": "logistic_regression",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.19185080515690905,
+      "log_loss": 0.5698767644863925,
+      "roc_auc": 0.6369667658730159,
+      "accuracy": 0.725,
+      "mean_p_make": 0.27697801384154663,
+      "make_rate": 0.28
+    },
+    {
+      "model": "xgboost",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.19143907559848727,
+      "log_loss": 0.5686406281137373,
+      "roc_auc": 0.6379588293650793,
+      "accuracy": 0.72,
+      "mean_p_make": 0.2753266099157432,
+      "make_rate": 0.28
+    },
+    {
+      "model": "xgboost_boxes",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.19033526882225005,
+      "log_loss": 0.5653785968910856,
+      "roc_auc": 0.6473214285714285,
+      "accuracy": 0.72,
+      "mean_p_make": 0.27671333892270916,
+      "make_rate": 0.28
+    },
+    {
+      "model": "llm_single",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.190540575,
+      "log_loss": 0.567643513889059,
+      "roc_auc": 0.6307353670634921,
+      "accuracy": 0.7325,
+      "mean_p_make": 0.29223999999999994,
+      "make_rate": 0.28
+    },
+    {
+      "model": "llm_single_budget",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.190323085,
+      "log_loss": 0.5666032479493711,
+      "roc_auc": 0.6520647321428572,
+      "accuracy": 0.725,
+      "mean_p_make": 0.28377,
+      "make_rate": 0.28
+    },
+    {
+      "model": "llm_multi_anchor",
+      "shots": 400,
+      "succeeded": 400,
+      "coverage": 1.0,
+      "brier": 0.19289660750000004,
+      "log_loss": 0.5718518648305272,
+      "roc_auc": 0.6393384176587302,
+      "accuracy": 0.72,
+      "mean_p_make": 0.2667275,
+      "make_rate": 0.28
+    }
+  ],
+  "comparisons": {
+    "llm_multi_anchor - llm_single_budget": {
+      "baseline": "llm_single_budget",
+      "candidate": "llm_multi_anchor",
+      "n_shots": 400,
+      "n_games": 34,
+      "brier_delta_candidate_minus_baseline": 0.002573522499999998,
+      "brier_delta_95pct_interval": [
+        -0.0004793970390686702,
+        0.005463321487746486
+      ],
+      "method": "paired bootstrap of whole games; negative delta favors candidate",
+      "repetitions": 1000,
+      "seed": 42,
+      "comparison_population": "common_successful_shots",
+      "n_attempted": 400,
+      "baseline_successes": 400,
+      "candidate_successes": 400,
+      "baseline_coverage": 1.0,
+      "candidate_coverage": 1.0,
+      "n_common_success": 400,
+      "n_excluded_from_pairing": 0,
+      "paired_baseline_brier": 0.190323085,
+      "paired_candidate_brier": 0.19289660750000004,
+      "paired_baseline_log_loss": 0.5666032479493711,
+      "paired_candidate_log_loss": 0.5718518648305272,
+      "verdict": "no detectable difference"
+    },
+    "llm_multi_anchor - llm_single": {
+      "baseline": "llm_single",
+      "candidate": "llm_multi_anchor",
+      "n_shots": 400,
+      "n_games": 34,
+      "brier_delta_candidate_minus_baseline": 0.0023560324999999955,
+      "brier_delta_95pct_interval": [
+        -0.0012467147338963115,
+        0.0057667464471528995
+      ],
+      "method": "paired bootstrap of whole games; negative delta favors candidate",
+      "repetitions": 1000,
+      "seed": 42,
+      "comparison_population": "common_successful_shots",
+      "n_attempted": 400,
+      "baseline_successes": 400,
+      "candidate_successes": 400,
+      "baseline_coverage": 1.0,
+      "candidate_coverage": 1.0,
+      "n_common_success": 400,
+      "n_excluded_from_pairing": 0,
+      "paired_baseline_brier": 0.190540575,
+      "paired_candidate_brier": 0.19289660750000004,
+      "paired_baseline_log_loss": 0.567643513889059,
+      "paired_candidate_log_loss": 0.5718518648305272,
+      "verdict": "no detectable difference"
+    },
+    "llm_multi_anchor - xgboost_boxes": {
+      "baseline": "xgboost_boxes",
+      "candidate": "llm_multi_anchor",
+      "n_shots": 400,
+      "n_games": 34,
+      "brier_delta_candidate_minus_baseline": 0.002561338677749952,
+      "brier_delta_95pct_interval": [
+        -0.0013888805451622778,
+        0.006496378980050136
+      ],
+      "method": "paired bootstrap of whole games; negative delta favors candidate",
+      "repetitions": 1000,
+      "seed": 42,
+      "comparison_population": "common_successful_shots",
+      "n_attempted": 400,
+      "baseline_successes": 400,
+      "candidate_successes": 400,
+      "baseline_coverage": 1.0,
+      "candidate_coverage": 1.0,
+      "n_common_success": 400,
+      "n_excluded_from_pairing": 0,
+      "paired_baseline_brier": 0.19033526882225005,
+      "paired_candidate_brier": 0.19289660750000004,
+      "paired_baseline_log_loss": 0.5653785968910856,
+      "paired_candidate_log_loss": 0.5718518648305272,
+      "verdict": "no detectable difference"
+    },
+    "llm_multi_anchor - xgboost": {
+      "baseline": "xgboost",
+      "candidate": "llm_multi_anchor",
+      "n_shots": 400,
+      "n_games": 34,
+      "brier_delta_candidate_minus_baseline": 0.0014575319015127258,
+      "brier_delta_95pct_interval": [
+        -0.003080981370088162,
+        0.0062084919017372005
+      ],
+      "method": "paired bootstrap of whole games; negative delta favors candidate",
+      "repetitions": 1000,
+      "seed": 42,
+      "comparison_population": "common_successful_shots",
+      "n_attempted": 400,
+      "baseline_successes": 400,
+      "candidate_successes": 400,
+      "baseline_coverage": 1.0,
+      "candidate_coverage": 1.0,
+      "n_common_success": 400,
+      "n_excluded_from_pairing": 0,
+      "paired_baseline_brier": 0.19143907559848727,
+      "paired_candidate_brier": 0.19289660750000004,
+      "paired_baseline_log_loss": 0.5686406281137373,
+      "paired_candidate_log_loss": 0.5718518648305272,
+      "verdict": "no detectable difference"
+    },
+    "llm_single_budget - xgboost_boxes": {
+      "baseline": "xgboost_boxes",
+      "candidate": "llm_single_budget",
+      "n_shots": 400,
+      "n_games": 34,
+      "brier_delta_candidate_minus_baseline": -1.2183822250046439e-05,
+      "brier_delta_95pct_interval": [
+        -0.004002456583857688,
+        0.0038046605708432694
+      ],
+      "method": "paired bootstrap of whole games; negative delta favors candidate",
+      "repetitions": 1000,
+      "seed": 42,
+      "comparison_population": "common_successful_shots",
+      "n_attempted": 400,
+      "baseline_successes": 400,
+      "candidate_successes": 400,
+      "baseline_coverage": 1.0,
+      "candidate_coverage": 1.0,
+      "n_common_success": 400,
+      "n_excluded_from_pairing": 0,
+      "paired_baseline_brier": 0.19033526882225005,
+      "paired_candidate_brier": 0.190323085,
+      "paired_baseline_log_loss": 0.5653785968910856,
+      "paired_candidate_log_loss": 0.5666032479493711,
+      "verdict": "no detectable difference"
+    }
+  },
+  "failures": [],
+  "mean_p_make_by_role": {
+    "llm_multi_anchor": {
+      "Game context analyst": 0.2763,
+      "Player history analyst": 0.2842,
+      "Shot mechanics analyst": 0.2928,
+      "Defensive context analyst": 0.2437,
+      "Shot probability aggregator": 0.2667
+    }
+  },
+  "mean_base_rate": 0.2763,
+  "executions": [
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single",
+        "llm_single_budget",
+        "llm_multi_anchor"
+      ],
+      "shots": 400,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": "h1-boxes-anchored-v1",
+      "git_commit": "7477d84f57399947dec1609375feb8164adc2430",
+      "sha256": {
+        "prompts.py": "bed3779479b80294bec40227af34f0f54266971702dff86b342b13cfadc2f225",
+        "run_experiments.py": "de6ba10b3948cd0c7d32e0639297f522d7b7e123fc759409a223317a4e7ea567",
+        "base_rates.json": "fc6a2f33d38fe965f16944169e80eb2dafe23c0a3ea217d583e0b3383c904a11",
+        "selection_test.csv": "a9527782a64a808c74737244c8bbc56d61e7523a568732bcb0fbb3c6c8ab9e2a",
+        "openrouter_client.py": "f800e8c18c314739bf8225980f892d4d38380be38ab64e424ab080cb202fdde8",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-29T21:35:19.620905+00:00",
+      "stopped_early": null,
+      "fresh_calls_this_execution": 695,
+      "cost_usd_this_execution": 0.1703,
+      "cached_calls_total": 3937,
+      "cost_usd_total": 1.1168,
+      "prompt_tokens_total": 9452253,
+      "completion_tokens_total": 886979,
+      "providers": [
+        "SiliconFlow"
+      ]
+    }
+  ]
+}

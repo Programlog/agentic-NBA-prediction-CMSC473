@@ -21,7 +21,9 @@ from filelock import FileLock, Timeout
 
 from .common import (
     ALLOWED_FEATURES,
+    BOX_FEATURES,
     CV_FEATURES,
+    H1_LLM_FEATURES,
     HISTORY_FEATURES,
     environment,
     sha256,
@@ -60,12 +62,15 @@ OPTIONAL_CONDITIONS = {"llm_multi_disagreement": 4}
 REQUIRED_CONDITIONS = ("llm_single", "llm_single_budget", "llm_multi")
 
 
-def registered_conditions(conditions=None) -> dict:
+def registered_conditions(conditions=None, layout: str = "three") -> dict:
     """Return the requested conditions in canonical order with their call budgets."""
+    if layout not in {"three", "four"}:
+        raise ValueError(f"Unknown agent layout: {layout}")
+    # FOUR_AGENT_CONDITIONS is defined later in the module: only the three core conditions.
     if conditions is None:
-        return dict(CONDITIONS)
+        return dict(FOUR_AGENT_CONDITIONS if layout == "four" else CONDITIONS)
     requested = list(conditions)
-    available = {**CONDITIONS, **OPTIONAL_CONDITIONS}
+    available = FOUR_AGENT_CONDITIONS if layout == "four" else {**CONDITIONS, **OPTIONAL_CONDITIONS}
     if unknown := sorted(set(requested) - set(available)):
         raise ValueError(f"Unknown agent condition(s): {unknown}")
     if len(set(requested)) != len(requested):
@@ -139,8 +144,130 @@ INSTRUCTIONS = (
 
 EXPECTED_OUTPUT = "JSON with your numeric p_make estimate and a brief evidence rationale"
 
+# ---------------------------------------------------------------------------------------------
+# Opt-in profile for the H1 BasketEvent cohort: box features and a four-specialist layout
+# (`predict-llm --feature-set boxes --agent-layout four`). Everything above stays the default,
+# so the frozen H2 prompts are unchanged (tests/test_h2_default_prompts_unchanged.py).
+# ---------------------------------------------------------------------------------------------
+BOX_PROMPT_VERSION = "h1-boxes-four-agent-v1"
 
-def prompt_features(row: dict) -> dict:
+# Meanings follow basketevent.clip_features. "bh" is the shooter's standing box height: the
+# median height of the shooter's tracking box 0.4-0.8 s before release, about one body height.
+BOX_FEATURE_DEFINITIONS = {
+    "shot_distance": FEATURE_DEFINITIONS["shot_distance"],
+    "game_clock_seconds": FEATURE_DEFINITIONS["game_clock_seconds"],
+    "period": FEATURE_DEFINITIONS["period"],
+    "shot_value": FEATURE_DEFINITIONS["shot_value"],
+    "location": FEATURE_DEFINITIONS["location"],
+    "player_prior_attempts": (
+        "Number of this player's shots recorded in this dataset on earlier game dates "
+        "(not counting the current game day)."
+    ),
+    "player_prior_make_rate": (
+        "Share of the player's earlier recorded shots that were made, smoothed by adding one make "
+        "and one miss (so 0.5 when there are no earlier attempts); not the current shot's outcome."
+    ),
+    "release_height_bh": (
+        "Image height of the ball above the shooter's feet at the detected release frame, in bh "
+        "(1.0 is about the shooter's standing height). Box-based stand-in, not a physical height."
+    ),
+    "jump_bh": (
+        "How far the shooter's feet rose in the image from the stance (0.4-0.8 s before release) "
+        "to release, in bh. Box-based stand-in for jump height; camera motion adds noise."
+    ),
+    "ball_rise_bhps": (
+        "How fast the ball rose in the image over the first 0.16 s after the detected release, in "
+        "bh per second. Box-based stand-in for the ball's upward launch speed."
+    ),
+    "shooter_speed_bhps": (
+        "How fast the shooter's feet moved in the image over the 0.2 s before release, after "
+        "removing the other players' median motion (camera pans), in bh per second."
+    ),
+    "defender_distance_bh": (
+        "Feet-to-feet image distance from the shooter to the nearest opponent at release, in bh, "
+        "with vertical image gaps doubled to undo camera foreshortening; 1.0 is about one body "
+        "length. Box-based stand-in, not a distance in feet."
+    ),
+    "defenders_within_1bh": (
+        "Number of opponents within 1 bh of the shooter at release, by the same image distance."
+    ),
+    "defender_closing_bhps": (
+        "How fast the nearest opponent closed the distance to the shooter over the 0.2 s before "
+        "release, in bh per second; positive means closing in, negative means moving away."
+    ),
+    "defender_in_front": (
+        "1 if the nearest opponent is on the basket side of the shooter (judged from the ball's "
+        "sideways flight in the image), 0 if on the far side."
+    ),
+    "defender_hand_up": (
+        "Nearest opponent's box height at release divided by their standing box height; above "
+        "1.0 suggests raised arms (a contest). Box-based stand-in."
+    ),
+}
+
+if set(BOX_FEATURE_DEFINITIONS) != H1_LLM_FEATURES:
+    raise ValueError("Box-profile feature definitions must match the H1 LLM features")
+
+BOX_INSTRUCTIONS = (
+    "Estimate the probability an NBA field goal is made at the instant of release. "
+    "Only use the supplied measurements; null means unknown. "
+    "The supplied measurements are enough to estimate: judge how each one makes this shot "
+    "easier or harder, and let p_make reflect that difficulty. "
+    "Do not infer player identities, retrieve facts, or assume an outcome. "
+    "Measurements ending in _bh or _bhps, and the defender measurements, come from 2D broadcast "
+    "tracking boxes: they are image-based stand-ins in units of the shooter's standing box "
+    "height (bh), not physical heights, distances or speeds. "
+    "Return JSON with p_make (a number between 0 and 1) and a short rationale. "
+    "Interpret supplied measurements using these definitions: "
+    + "; ".join(
+        f"{name}: {description}" for name, description in sorted(BOX_FEATURE_DEFINITIONS.items())
+    )
+    + " Missing or null measurements are unknown, not zero."
+)
+
+# Four specialists, each seeing a disjoint part of the shot; the aggregator sees all of it.
+SHOOTER_BOX_FEATURES = frozenset(
+    {"release_height_bh", "jump_bh", "ball_rise_bhps", "shooter_speed_bhps"}
+)
+FOUR_AGENT_LAYOUT = (
+    ("Game context analyst", frozenset({"period", "game_clock_seconds", "shot_value", "location"})),
+    ("Player history analyst", HISTORY_FEATURES),
+    ("Shot mechanics analyst", SHOOTER_BOX_FEATURES | {"shot_distance"}),
+    ("Defensive context analyst", BOX_FEATURES - SHOOTER_BOX_FEATURES),
+)
+_groups = [keys for _, keys in FOUR_AGENT_LAYOUT]
+if frozenset().union(*_groups) != H1_LLM_FEATURES or sum(map(len, _groups)) != len(H1_LLM_FEATURES):
+    raise ValueError("The four specialists must split the H1 LLM features without overlap")
+
+# Maximum calls per shot in the four-agent layout: 4 specialists + aggregator, matched by the
+# single-agent budget control. Empty specialists are skipped for both, shot by shot.
+FOUR_AGENT_CONDITIONS = {"llm_single": 1, "llm_single_budget": 5, "llm_multi": 5}
+
+AGENT_PROFILES = {
+    ("default", "three"): {
+        "prompt_version": PROMPT_VERSION,
+        "features": ALLOWED_FEATURES,
+        "instructions": INSTRUCTIONS,
+    },
+    ("boxes", "four"): {
+        "prompt_version": BOX_PROMPT_VERSION,
+        "features": H1_LLM_FEATURES,
+        "instructions": BOX_INSTRUCTIONS,
+    },
+}
+
+
+def agent_profile(feature_set: str = "default", layout: str = "three") -> dict:
+    """The prompt version, visible features and instructions for a feature set and layout."""
+    if (feature_set, layout) not in AGENT_PROFILES:
+        raise ValueError(
+            "Use --feature-set default with --agent-layout three (frozen H2), or "
+            "--feature-set boxes with --agent-layout four (H1 box cohort)"
+        )
+    return AGENT_PROFILES[(feature_set, layout)]
+
+
+def prompt_features(row: dict, allowed=ALLOWED_FEATURES) -> dict:
     """Exclude outcomes, identities, filenames, and post-shot information."""
     return {
         key: (
@@ -150,7 +277,7 @@ def prompt_features(row: dict) -> dict:
             if isinstance(row[key], np.generic)
             else row[key]
         )
-        for key in sorted(ALLOWED_FEATURES & set(row))
+        for key in sorted(allowed & set(row))
     }
 
 
@@ -293,6 +420,7 @@ def crewai_assessment(
     role: str,
     features: dict,
     previous: list,
+    instructions: str = INSTRUCTIONS,
 ) -> dict:
     """Use CrewAI with a strict one-call local Ollama adapter."""
     os.environ["OTEL_SDK_DISABLED"] = "true"
@@ -356,7 +484,7 @@ def crewai_assessment(
 
     agent = Agent(
         role=role,
-        goal=INSTRUCTIONS,
+        goal=instructions,
         backstory=("You assess supplied measurements without outside information."),
         llm=adapter,
         function_calling_llm=adapter,
@@ -370,7 +498,7 @@ def crewai_assessment(
 
     task = Task(
         description=(
-            INSTRUCTIONS
+            instructions
             + "\n"
             + json.dumps(
                 {
@@ -399,8 +527,19 @@ def crewai_assessment(
 
 def specialist_inputs(
     features: dict,
+    layout: str = "three",
 ) -> list[tuple[str, dict]]:
     """Skip specialists with no known inputs."""
+    if layout == "four":
+        specialists = []
+        for role, keys in FOUR_AGENT_LAYOUT:
+            subset = {k: v for k, v in features.items() if k in keys}
+            if any(v is not None for v in subset.values()):
+                specialists.append((role, subset))
+        return specialists
+    if layout != "three":
+        raise ValueError(f"Unknown agent layout: {layout}")
+
     mechanics = CV_FEATURES | {
         "shot_distance",
         "defender_distance",
@@ -429,8 +568,12 @@ def specialist_inputs(
 def call_budget(
     features: dict,
     condition: str,
+    layout: str = "three",
 ) -> int:
     """Return the expected calls for this condition and shot."""
+    if layout == "four" and condition not in FOUR_AGENT_CONDITIONS:
+        raise ValueError(f"Not available in the four-agent layout: {condition}")
+
     if condition not in CONDITIONS and condition not in OPTIONAL_CONDITIONS:
         raise ValueError(f"Unknown agent condition: {condition}")
 
@@ -440,15 +583,13 @@ def call_budget(
     }:
         return 1
 
-    return len(specialist_inputs(features)) + 1
+    return len(specialist_inputs(features, layout)) + 1
 
 
 def disagreement_aware_role(opinions: list[dict]) -> str:
     """Build aggregator instructions using specialist disagreement statistics."""
     if not opinions:
-        raise ValueError(
-            "Disagreement-aware aggregation requires specialist opinions"
-        )
+        raise ValueError("Disagreement-aware aggregation requires specialist opinions")
 
     probabilities = np.asarray(
         [opinion["p_make"] for opinion in opinions],
@@ -484,10 +625,16 @@ def predict_condition(
     features: dict,
     condition: str,
     assessor,
+    *,
+    feature_set: str = "default",
+    layout: str = "three",
 ) -> dict:
     """Run one experimental condition with only allowed features."""
-    if set(features) - ALLOWED_FEATURES:
+    if set(features) - agent_profile(feature_set, layout)["features"]:
         raise ValueError("Agent inputs must contain only allowlisted pre-release features")
+
+    if layout == "four" and condition not in FOUR_AGENT_CONDITIONS:
+        raise ValueError(f"Not available in the four-agent layout: {condition}")
 
     if condition == "llm_single":
         return assessor(
@@ -521,7 +668,7 @@ def predict_condition(
     if condition == "llm_single_budget":
         previous = []
 
-        for _ in range(call_budget(features, condition)):
+        for _ in range(call_budget(features, condition, layout)):
             result = assessor(
                 "Shot probability analyst",
                 features,
@@ -537,7 +684,7 @@ def predict_condition(
                 "role": role,
                 **assessor(role, subset, []),
             }
-            for role, subset in specialist_inputs(features)
+            for role, subset in specialist_inputs(features, layout)
         ]
 
         return assessor(
@@ -903,8 +1050,16 @@ def run_agents(
     base_url="http://127.0.0.1:11434",
     games=None,
     conditions=None,
+    feature_set="default",
+    agent_layout="three",
+    eligible_shots=None,
 ) -> dict:
-    conditions = registered_conditions(conditions)
+    profile = agent_profile(feature_set, agent_layout)
+    conditions = registered_conditions(conditions, agent_layout)
+    extra_features = BOX_FEATURES if feature_set == "boxes" else CV_FEATURES
+
+    if feature_set == "boxes" and not cv_path:
+        raise ValueError("--feature-set boxes needs the box feature table via --cv")
 
     if split == "test" and not final:
         raise ValueError("LLM test evaluation requires --final after prompt freeze")
@@ -928,12 +1083,19 @@ def run_agents(
             cv[
                 [
                     "shot_id",
-                    *sorted(CV_FEATURES),
+                    *sorted(extra_features),
                 ]
             ],
             on="shot_id",
             validate="one_to_one",
         )
+
+    if eligible_shots:
+        # Restrict sampling to a fixed population, e.g. the shots another model already scored.
+        eligible = set(pd.read_csv(eligible_shots, dtype={"shot_id": str})["shot_id"])
+        if missing := eligible - set(shots.shot_id):
+            raise ValueError(f"{len(missing)} eligible shot IDs are not in the cohort")
+        shots = shots.loc[shots.shot_id.isin(eligible)]
 
     selected = select_evaluation_rows(
         shots,
@@ -955,7 +1117,7 @@ def run_agents(
         "cv_sha256": (sha256(cv_path) if cv_path else None),
         "model": model,
         "model_digest": client.digest,
-        "prompt_version": PROMPT_VERSION,
+        "prompt_version": profile["prompt_version"],
         "split": split,
         "shot_ids": selected.shot_id.tolist(),
         "seed": seed,
@@ -967,6 +1129,15 @@ def run_agents(
         "ensemble_seed_rule": ("base seed plus zero-based call index within shot/arm"),
         "implementation_sha256": sha256(__file__),
     }
+
+    if (feature_set, agent_layout) != ("default", "three") or eligible_shots:
+        spec.update(
+            {
+                "feature_set": feature_set,
+                "agent_layout": agent_layout,
+                "eligible_shots_sha256": sha256(eligible_shots) if eligible_shots else None,
+            }
+        )
 
     output = Path(output)
 
@@ -1016,12 +1187,13 @@ def run_agents(
     predictions = []
 
     for row in selected.to_dict("records"):
-        features = prompt_features(row)
+        features = prompt_features(row, profile["features"])
 
         for condition in conditions:
             expected_calls = call_budget(
                 features,
                 condition,
+                agent_layout,
             )
 
             tick = time.perf_counter()
@@ -1047,7 +1219,7 @@ def run_agents(
                 "condition": condition,
                 "model": model,
                 "model_digest": client.digest,
-                "prompt_version": PROMPT_VERSION,
+                "prompt_version": profile["prompt_version"],
                 "implementation_sha256": spec["implementation_sha256"],
             }
 
@@ -1102,14 +1274,20 @@ def run_agents(
                                 client.seed = seed + len(client.calls) - start_calls
                                 client.temperature = 0.7
 
+                            # The default path calls exactly as before (4 arguments).
+                            extra = () if feature_set == "default" else (profile["instructions"],)
                             return crewai_assessment(
                                 client,
                                 role,
                                 f,
                                 prior,
+                                *extra,
                             )
 
                         finally:
+                            if feature_set != "default" and len(client.calls) > start_calls:
+                                client.calls[-1].setdefault("role", role)
+
                             client.seed = seed
                             client.temperature = 0.0
 
@@ -1117,6 +1295,8 @@ def run_agents(
                         features,
                         condition,
                         assess,
+                        feature_set=feature_set,
+                        layout=agent_layout,
                     )
 
                     if len(client.calls) - start_calls != expected_calls:
