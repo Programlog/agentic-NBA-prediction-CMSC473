@@ -18,7 +18,9 @@ its committed results. Raw run caches stay in `artifacts/`, which Git ignores.
 | 07 | [Better prompts, similar shots, XGBoost as a tool](07_prompt_tuning/README.md) | validation 500 + test 1,000 shots | complete, exploratory | Rewritten prompts and similar shots don't reach XGBoost; with the XGBoost estimate as a tool the multi-agent system **ties** it (+0.0001 [−0.002, +0.002]) by mostly copying it; multi = single again |
 | 08 | [All four systems on the same H1 test shots](08_unified_cv_comparison/README.md) | H1 (BasketEvent 2025-26) test, 200 shots | complete, exploratory | With box features and player history (Qwen3-30B-A3B via OpenRouter), multi-agent vs. matched single LLM: +0.0078 [−0.0014, +0.0164], no detectable difference. No LLM beat XGBoost (0.2246 multi vs. 0.2165); LLMs overpredict makes (44% vs. 34% actual) |
 
-Only **02** is the pre-registered H2 decision. 01 and 03–08 are exploratory
+| 09 | [Anchored multi-agent on fresh H1 test shots](09_anchored_multi_agent/README.md) | H1 validation 200 + fresh test 400 shots | complete, exploratory | Training base rates fix the LLMs' overprediction (every LLM within 1.5 points of the 28% make rate), but multi-agent vs. matched single LLM: +0.0026 [−0.0005, +0.0055], no detectable difference. Anchored single LLM ties XGBoost + boxes (0.1903 each). Specialist "adjustments" were worse on validation |
+
+Only **02** is the pre-registered H2 decision. 01 and 03–09 are exploratory
 and do not change it.
 
 ## Layout
@@ -67,16 +69,26 @@ experiments/h2/
 │   ├── analyze.py
 │   ├── make_figures.py
 │   └── results/
-└── 08_unified_cv_comparison/
+├── 08_unified_cv_comparison/
+│   ├── README.md
+│   ├── protocol.md               frozen before test calls (25d2e78)
+│   ├── run_unified_test.sh       frozen test runner
+│   ├── run_openrouter.py         run_agents with the OpenRouter client
+│   ├── openrouter_client.py      pinned provider, cost cap
+│   ├── analyze.py
+│   ├── make_figures.py
+│   ├── worked_example.md
+│   └── results/
+└── 09_anchored_multi_agent/
     ├── README.md
-    ├── protocol.md               frozen before test calls (25d2e78)
-    ├── run_unified_test.sh       frozen test runner
-    ├── run_openrouter.py         run_agents with the OpenRouter client
-    ├── openrouter_client.py      pinned provider, cost cap
+    ├── protocol.md               frozen before any call (0bd770f)
+    ├── prepare.py                training base rates, shot selections
+    ├── prompts.py                anchor + adjustment wording
+    ├── run_experiments.py        parallel, cached OpenRouter runner
     ├── analyze.py
     ├── make_figures.py
-    ├── worked_example.md
-    └── results/
+    ├── results_validation/
+    └── results_test/
 ```
 
 Shared agent code (prompts, conditions, sampling) is in `src/nba_shots/agents.py`;
