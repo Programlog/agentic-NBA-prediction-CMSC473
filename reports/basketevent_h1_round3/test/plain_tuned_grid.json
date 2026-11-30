@@ -1,0 +1,164 @@
+[
+  {
+    "max_depth": 2,
+    "min_child_weight": 10,
+    "n_estimators": 100,
+    "brier": 0.19577438815466258
+  },
+  {
+    "max_depth": 2,
+    "min_child_weight": 10,
+    "n_estimators": 200,
+    "brier": 0.19630081723795292
+  },
+  {
+    "max_depth": 2,
+    "min_child_weight": 10,
+    "n_estimators": 400,
+    "brier": 0.19726624614729477
+  },
+  {
+    "max_depth": 2,
+    "min_child_weight": 50,
+    "n_estimators": 100,
+    "brier": 0.19579659819936351
+  },
+  {
+    "max_depth": 2,
+    "min_child_weight": 50,
+    "n_estimators": 200,
+    "brier": 0.19621068990721882
+  },
+  {
+    "max_depth": 2,
+    "min_child_weight": 50,
+    "n_estimators": 400,
+    "brier": 0.19693432127019356
+  },
+  {
+    "max_depth": 2,
+    "min_child_weight": 100,
+    "n_estimators": 100,
+    "brier": 0.19576095383784306
+  },
+  {
+    "max_depth": 2,
+    "min_child_weight": 100,
+    "n_estimators": 200,
+    "brier": 0.19612460500232148
+  },
+  {
+    "max_depth": 2,
+    "min_child_weight": 100,
+    "n_estimators": 400,
+    "brier": 0.19688880934631336
+  },
+  {
+    "max_depth": 3,
+    "min_child_weight": 10,
+    "n_estimators": 100,
+    "brier": 0.19635545051759812
+  },
+  {
+    "max_depth": 3,
+    "min_child_weight": 10,
+    "n_estimators": 200,
+    "brier": 0.19741107031971747
+  },
+  {
+    "max_depth": 3,
+    "min_child_weight": 10,
+    "n_estimators": 400,
+    "brier": 0.1994375333423093
+  },
+  {
+    "max_depth": 3,
+    "min_child_weight": 50,
+    "n_estimators": 100,
+    "brier": 0.19644103210153296
+  },
+  {
+    "max_depth": 3,
+    "min_child_weight": 50,
+    "n_estimators": 200,
+    "brier": 0.19726922951405895
+  },
+  {
+    "max_depth": 3,
+    "min_child_weight": 50,
+    "n_estimators": 400,
+    "brier": 0.19857775064675917
+  },
+  {
+    "max_depth": 3,
+    "min_child_weight": 100,
+    "n_estimators": 100,
+    "brier": 0.19622208933909124
+  },
+  {
+    "max_depth": 3,
+    "min_child_weight": 100,
+    "n_estimators": 200,
+    "brier": 0.19681893965612454
+  },
+  {
+    "max_depth": 3,
+    "min_child_weight": 100,
+    "n_estimators": 400,
+    "brier": 0.19797629843462894
+  },
+  {
+    "max_depth": 4,
+    "min_child_weight": 10,
+    "n_estimators": 100,
+    "brier": 0.197709444896133
+  },
+  {
+    "max_depth": 4,
+    "min_child_weight": 10,
+    "n_estimators": 200,
+    "brier": 0.19948752030212638
+  },
+  {
+    "max_depth": 4,
+    "min_child_weight": 10,
+    "n_estimators": 400,
+    "brier": 0.2023775464169915
+  },
+  {
+    "max_depth": 4,
+    "min_child_weight": 50,
+    "n_estimators": 100,
+    "brier": 0.1969757883039157
+  },
+  {
+    "max_depth": 4,
+    "min_child_weight": 50,
+    "n_estimators": 200,
+    "brier": 0.19796556869938006
+  },
+  {
+    "max_depth": 4,
+    "min_child_weight": 50,
+    "n_estimators": 400,
+    "brier": 0.20000332125445255
+  },
+  {
+    "max_depth": 4,
+    "min_child_weight": 100,
+    "n_estimators": 100,
+    "brier": 0.1965175895706103
+  },
+  {
+    "max_depth": 4,
+    "min_child_weight": 100,
+    "n_estimators": 200,
+    "brier": 0.19725803239629444
+  },
+  {
+    "max_depth": 4,
+    "min_child_weight": 100,
+    "n_estimators": 400,
+    "brier": 0.19856142048562975
+  }
+]
