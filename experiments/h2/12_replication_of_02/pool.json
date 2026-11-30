@@ -1,0 +1,36 @@
+{
+  "prepared_shots_sha256": "4528a5be2a3bfca9349043a9e2c5331bb2096fdf568bcdd297e2e4f9efce69f1",
+  "test_split": {
+    "shots": 17928,
+    "games": 136
+  },
+  "excluded_test_shots": 1000,
+  "excluded_by_file": {
+    "experiments/h2/02_final_test_100/report/predictions.csv": 100,
+    "experiments/h2/04_brier_followup/results/test_recalibrated.csv": 100,
+    "experiments/h2/05_stronger_model/results/runs/ollama_test/predictions.jsonl": 100,
+    "experiments/h2/05_stronger_model/results/runs/ollama_test/selection.csv": 100,
+    "experiments/h2/05_stronger_model/results/runs/openai_low_test/predictions.jsonl": 100,
+    "experiments/h2/05_stronger_model/results/runs/openai_low_test/selection.csv": 100,
+    "experiments/h2/05_stronger_model/results/runs/openai_none_test/predictions.jsonl": 100,
+    "experiments/h2/05_stronger_model/results/runs/openai_none_test/selection.csv": 100,
+    "experiments/h2/05_stronger_model/results/test_wide.csv": 100,
+    "experiments/h2/06_shooter_history/results/baseline_predictions_selected.csv": 100,
+    "experiments/h2/06_shooter_history/results/runs/openai_none_test/predictions.jsonl": 100,
+    "experiments/h2/06_shooter_history/results/runs/openai_none_test/selection.csv": 100,
+    "experiments/h2/06_shooter_history/results/test_wide.csv": 100,
+    "experiments/h2/07_prompt_tuning/results/runs/openai_none_test/predictions.jsonl": 1000,
+    "experiments/h2/07_prompt_tuning/results/runs/openai_none_test/selection.csv": 1000,
+    "experiments/h2/07_prompt_tuning/results/test_wide.csv": 1000
+  },
+  "fresh_pool": {
+    "shots": 16928,
+    "games": 136
+  },
+  "ordering": {
+    "seed": 42,
+    "max_per_game": 4,
+    "length": 544,
+    "sha256_of_shot_ids": "84dd179254386e6623781cbf6a52e32e3383009e0e56d662b0a131f88226a756"
+  }
+}
