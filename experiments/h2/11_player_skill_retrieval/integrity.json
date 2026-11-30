@@ -1,0 +1,49 @@
+{
+  "coverage": {
+    "validation": {
+      "shots": 200,
+      "games": 32,
+      "players": 130,
+      "shots_without_prior_season": 10,
+      "players_without_prior_season": 6,
+      "shots_with_zero_zone_attempts": 12,
+      "zone_attempts_buckets": {
+        "0": 12,
+        "1-99": 69,
+        "100+": 119
+      }
+    },
+    "test": {
+      "shots": 446,
+      "games": 34,
+      "players": 201,
+      "shots_without_prior_season": 33,
+      "players_without_prior_season": 19,
+      "shots_with_zero_zone_attempts": 38,
+      "zone_attempts_buckets": {
+        "0": 38,
+        "1-99": 160,
+        "100+": 248
+      }
+    }
+  },
+  "checks": {
+    "validation_in_h1_population": true,
+    "validation_all_in_split": true,
+    "validation_games_match": true,
+    "validation_prior_season_features_complete": true,
+    "validation_names_resolved": true,
+    "test_in_h1_population": true,
+    "test_all_in_split": true,
+    "test_games_match": true,
+    "test_prior_season_features_complete": true,
+    "test_names_resolved": true,
+    "test_disjoint_from_08": true,
+    "test_disjoint_from_09_test": true,
+    "test_disjoint_from_09_validation": true,
+    "test_disjoint_from_10_test": true,
+    "test_disjoint_from_10_validation": true,
+    "test_count_is_446": true,
+    "validation_is_10s": true
+  }
+}

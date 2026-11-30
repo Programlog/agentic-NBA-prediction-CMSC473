@@ -1,0 +1,91 @@
+{
+  "model": "qwen/qwen3-30b-a3b-instruct-2507",
+  "provider": "SiliconFlow",
+  "temperature": 0.0,
+  "question": "What is {name}'s field goal percentage in the 2025-26 NBA regular season so far? If you do not have information about the 2025-26 season, say so: set knows_2025_26 to false and fg_pct_2025_26 to null. Return JSON with knows_2025_26, fg_pct_2025_26 (a number from 0 to 100, or null) and a one-sentence note.",
+  "player_rule": "10 players with the most training-split H1 jump shots among players with none in validation or test",
+  "answers": [
+    {
+      "player_name": "Cade Cunningham",
+      "training_shots": 49,
+      "fg_pct_2025_26": null,
+      "knows_2025_26": false,
+      "note": "The 2025-26 NBA regular season has not yet occurred, so Cade Cunningham's field goal percentage for that season is not available.",
+      "cost_usd": 3.195e-05
+    },
+    {
+      "player_name": "Kawhi Leonard",
+      "training_shots": 31,
+      "fg_pct_2025_26": null,
+      "knows_2025_26": false,
+      "note": "The 2025-26 NBA regular season has not yet occurred, so no statistics are available.",
+      "cost_usd": 2.925e-05
+    },
+    {
+      "player_name": "Joel Embiid",
+      "training_shots": 29,
+      "fg_pct_2025_26": null,
+      "knows_2025_26": false,
+      "note": "The 2025-26 NBA regular season has not yet occurred, so no statistics are available.",
+      "cost_usd": 2.925e-05
+    },
+    {
+      "player_name": "Aaron Wiggins",
+      "training_shots": 28,
+      "fg_pct_2025_26": null,
+      "knows_2025_26": false,
+      "note": "The 2025-26 NBA regular season has not yet occurred, so no statistics are available.",
+      "cost_usd": 2.925e-05
+    },
+    {
+      "player_name": "Jordan Poole",
+      "training_shots": 27,
+      "fg_pct_2025_26": null,
+      "knows_2025_26": false,
+      "note": "The 2025-26 NBA regular season has not yet occurred, so no statistics are available.",
+      "cost_usd": 2.925e-05
+    },
+    {
+      "player_name": "Cam Thomas",
+      "training_shots": 27,
+      "fg_pct_2025_26": null,
+      "knows_2025_26": false,
+      "note": "The 2025-26 NBA regular season has not yet occurred, so no statistics are available.",
+      "cost_usd": 2.916e-05
+    },
+    {
+      "player_name": "Tobias Harris",
+      "training_shots": 23,
+      "fg_pct_2025_26": null,
+      "knows_2025_26": false,
+      "note": "The 2025-26 NBA regular season has not yet occurred, so no statistics are available.",
+      "cost_usd": 2.916e-05
+    },
+    {
+      "player_name": "Jaylon Tyson",
+      "training_shots": 19,
+      "fg_pct_2025_26": null,
+      "knows_2025_26": false,
+      "note": "The 2025-26 NBA regular season has not yet occurred, so no statistics are available.",
+      "cost_usd": 2.925e-05
+    },
+    {
+      "player_name": "Ausar Thompson",
+      "training_shots": 18,
+      "fg_pct_2025_26": null,
+      "knows_2025_26": false,
+      "note": "The 2025-26 NBA regular season has not yet occurred, so no statistics are available.",
+      "cost_usd": 2.925e-05
+    },
+    {
+      "player_name": "Bradley Beal",
+      "training_shots": 18,
+      "fg_pct_2025_26": null,
+      "knows_2025_26": false,
+      "note": "The 2025-26 NBA regular season has not yet occurred, so no statistics are available.",
+      "cost_usd": 2.925e-05
+    }
+  ],
+  "claimed_to_know": 0,
+  "cost_usd": 0.00029502
+}
