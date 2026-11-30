@@ -159,3 +159,23 @@ episode, -0.00199 (-0.00364 to -0.00042); both, -0.00187 (-0.00373 to -0.00012).
   clip start or end can carry the outcome. The frozen H1 features have not been re-audited for this.
 - OpenRouter was not used: video exists only for training-game clips, so a vision-model feature
   could not be scored on validation or test shots.
+
+
+## Test scoring (declared before any test row is read; scored once)
+
+Requested after the development results above. The test split (34 games, scored once already for
+the frozen H1 run and round 3) is scored **once** for this study, for exactly these comparisons,
+using `scripts/h1_tracking.py final`, which refuses a non-empty output directory:
+
+- **Primary: B + T3 - B.** T3 is the window-safe set that decided the development result: `touch_s3`,
+  `box_dribbles3`, `catch_and_shoot3`, `def_min_1s_bh`, `def_mean_1s_bh`, `second_def_bh`,
+  `shooter_move_1s_bh`. Population: all unblocked test jump shots. Both models use D0's settings and
+  are fit on the training games only, six seeds (42, 1-5), each shot's probability averaged over
+  seeds, as in `scripts/h1_test_run.py`. Paired game bootstrap, 1,000 resamples.
+- **Secondary:** (a) B + T3 - B on the window-safe subset only (release frame >= 75): fit on training
+  shots with r >= 75, scored on test shots with r >= 75. (b) B + T - B (the original eight features)
+  on all test jump shots.
+- Reported next to the frozen H1 result (-0.00067, -0.00237 to +0.00096) and round 3's P0
+  (-0.00080, -0.00254 to +0.00079), without replacing either.
+- Exploratory: the test games were already used by H1 and rounds 3 and 4, and this design was
+  chosen on development games after those results.
