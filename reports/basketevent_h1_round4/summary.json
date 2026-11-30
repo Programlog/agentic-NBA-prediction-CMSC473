@@ -1,0 +1,561 @@
+{
+  "protocol": "docs/h1_round4.md",
+  "seeds": [
+    42,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "folds": [
+    {
+      "fold": 0,
+      "date_min": "2025-10-22",
+      "date_max": "2025-10-26",
+      "games": 39,
+      "shots": 1665
+    },
+    {
+      "fold": 1,
+      "date_min": "2025-10-27",
+      "date_max": "2025-10-31",
+      "games": 38,
+      "shots": 1615
+    },
+    {
+      "fold": 2,
+      "date_min": "2025-11-01",
+      "date_max": "2025-11-05",
+      "games": 40,
+      "shots": 1666
+    },
+    {
+      "fold": 3,
+      "date_min": "2025-11-06",
+      "date_max": "2025-11-10",
+      "games": 35,
+      "shots": 1496
+    },
+    {
+      "fold": 4,
+      "date_min": "2025-11-11",
+      "date_max": "2025-11-15",
+      "games": 32,
+      "shots": 1284
+    }
+  ],
+  "forward_scored_blocks": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "pool_shots": 7726,
+  "pool_games": 184,
+  "single_episode_shots": 3285,
+  "single_episode_games": 183,
+  "release_angle_usable": false,
+  "round3_p0_reproduced_max_abs_diff": 2.9776763943445417e-08,
+  "comparisons": [
+    {
+      "comparison": "C7 - B (K2 causal, forward-only)",
+      "role": "main",
+      "candidate": "C7_fwd",
+      "baseline": "B_fwd",
+      "delta": -0.0009603535094507863,
+      "lo": -0.0021321726380297695,
+      "hi": 7.619197608085112e-05,
+      "se": 0.0005633583199261788,
+      "shots": 6061,
+      "games": 145,
+      "gain": 0.0009603535094507863,
+      "seeds_positive": 6,
+      "gain_per_seed": [
+        0.001188356335840024,
+        0.0009414345451352613,
+        0.0006615131284808673,
+        0.0010628855994130326,
+        0.0008833050097867001,
+        0.0008201991754241689
+      ],
+      "brier_candidate": 0.19599510448887916,
+      "brier_baseline": 0.19695545799832995,
+      "kept": true
+    },
+    {
+      "comparison": "CA - C7 (pre-release angle, forward-only)",
+      "role": "main",
+      "note": "not run (angle not usable)"
+    },
+    {
+      "comparison": "C7-old - B (current pipeline, forward-only)",
+      "role": "grid",
+      "candidate": "C7old_fwd",
+      "baseline": "B_fwd",
+      "delta": -0.00041508929218061634,
+      "lo": -0.0014013264287263665,
+      "hi": 0.0004884715704056738,
+      "se": 0.000482091326309194,
+      "shots": 6061,
+      "games": 145,
+      "gain": 0.00041508929218061634,
+      "seeds_positive": 6,
+      "gain_per_seed": [
+        0.0003766083016720212,
+        0.0005124354159163347,
+        0.00036426873244393976,
+        0.0004461416439170973,
+        0.0004152649135385489,
+        0.0001647099872198743
+      ],
+      "brier_candidate": 0.1965403687061493,
+      "brier_baseline": 0.19695545799832995
+    },
+    {
+      "comparison": "C7-K7 - B (causal filter, K7, forward-only)",
+      "role": "grid",
+      "candidate": "C7K7_fwd",
+      "baseline": "B_fwd",
+      "delta": -0.0003723472331419061,
+      "lo": -0.0013717025307406954,
+      "hi": 0.0005329733017420175,
+      "se": 0.0004858866919598757,
+      "shots": 6061,
+      "games": 145,
+      "gain": 0.0003723472331419061,
+      "seeds_positive": 6,
+      "gain_per_seed": [
+        0.00039757356599243177,
+        0.00039208638125642903,
+        0.0003411911333607853,
+        0.0004882036129931211,
+        0.0002681850036531652,
+        0.0001335596570495312
+      ],
+      "brier_candidate": 0.19658311076518806,
+      "brier_baseline": 0.19695545799832995
+    },
+    {
+      "comparison": "C7-old - B (current pipeline, standard CV)",
+      "role": "grid",
+      "candidate": "C7old_std",
+      "baseline": "B_std",
+      "delta": -0.0009352254993876387,
+      "lo": -0.0016904098539492274,
+      "hi": -0.00017536306382781973,
+      "se": 0.0003864915280921958,
+      "shots": 7726,
+      "games": 184,
+      "gain": 0.0009352254993876387,
+      "seeds_positive": 6,
+      "gain_per_seed": [
+        0.0008557282515588849,
+        0.0008585345584656012,
+        0.0009156625603810586,
+        0.0009397494254502203,
+        0.0009105163331861732,
+        0.0009453548164023717
+      ],
+      "brier_candidate": 0.1952621148766674,
+      "brier_baseline": 0.196197340376055
+    },
+    {
+      "comparison": "C7 - B (K2 causal, standard CV)",
+      "role": "grid",
+      "candidate": "C7_std",
+      "baseline": "B_std",
+      "delta": -0.0015283047661562147,
+      "lo": -0.0023083521952523274,
+      "hi": -0.0007142836092761874,
+      "se": 0.0004066501494837092,
+      "shots": 7726,
+      "games": 184,
+      "gain": 0.0015283047661562147,
+      "seeds_positive": 6,
+      "gain_per_seed": [
+        0.0014998391605437478,
+        0.0015915612895777143,
+        0.0013282875372916947,
+        0.00155969032810796,
+        0.001436951019936794,
+        0.0015732209037776779
+      ],
+      "brier_candidate": 0.19466903560989882,
+      "brier_baseline": 0.196197340376055
+    },
+    {
+      "comparison": "C7 - C7-old (pipeline change, forward-only)",
+      "role": "grid",
+      "candidate": "C7_fwd",
+      "baseline": "C7old_fwd",
+      "delta": -0.0005452642172701699,
+      "lo": -0.0012516237256502691,
+      "hi": 0.00011649708208874178,
+      "se": 0.0003490104101375028,
+      "shots": 6061,
+      "games": 145,
+      "gain": 0.0005452642172701699,
+      "seeds_positive": 6,
+      "gain_per_seed": [
+        0.0008117480341680028,
+        0.0004289991292189266,
+        0.00029724439603692754,
+        0.0006167439554959353,
+        0.00046804009624815124,
+        0.0006554891882042946
+      ],
+      "brier_candidate": 0.19599510448887916,
+      "brier_baseline": 0.1965403687061493
+    },
+    {
+      "comparison": "C7 - B, single-episode shots (robustness, forward-only)",
+      "role": "robustness",
+      "candidate": "C7_fwd_single",
+      "baseline": "B_fwd_single",
+      "delta": 0.0007787065276434768,
+      "lo": -0.0006183764928303335,
+      "hi": 0.0023948389901362072,
+      "se": 0.0007686774191241175,
+      "shots": 2601,
+      "games": 144,
+      "gain": -0.0007787065276434768,
+      "seeds_positive": 0,
+      "gain_per_seed": [
+        -0.0009155922968056285,
+        -0.00044311671105048966,
+        -0.0006245972671861388,
+        -0.0009415996827786266,
+        -0.000980236441615101,
+        -0.0009790810232176983
+      ],
+      "brier_candidate": 0.1943378738026073,
+      "brier_baseline": 0.19355916727496383
+    }
+  ],
+  "test_split_scored": false,
+  "detect": {
+    "protocol": "docs/h1_round4.md",
+    "cohort_shots": 7726,
+    "games": 184,
+    "old_pipeline_reproduced": {
+      "release_frames": 7726,
+      "max_feature_diff": {
+        "defender_closing_bhps": 0.0,
+        "defender_distance_bh": 0.0,
+        "defender_hand_up": 0.0,
+        "defenders_within_1bh": 0.0,
+        "jump_bh": 0.0,
+        "release_height_bh": 0.0,
+        "shooter_speed_bhps": 0.0
+      }
+    },
+    "detector_variants": [
+      {
+        "detector": "K7 last, whole-clip steady (current)",
+        "lookahead_frames": 7,
+        "selection": "last",
+        "causal_filter": false,
+        "found_rate": 1.0,
+        "same_frame_as_cohort": 1.0,
+        "within_3_of_cohort": 1.0,
+        "audit_scorable": 43,
+        "audit_within_3": 29,
+        "audit_early": 9,
+        "audit_late": 4,
+        "audit_missing": 1
+      },
+      {
+        "detector": "K7 last, causal steady",
+        "lookahead_frames": 7,
+        "selection": "last",
+        "causal_filter": true,
+        "found_rate": 0.999870566916904,
+        "same_frame_as_cohort": 0.9940460781775822,
+        "within_3_of_cohort": 0.9983173699197515,
+        "audit_scorable": 43,
+        "audit_within_3": 29,
+        "audit_early": 9,
+        "audit_late": 4,
+        "audit_missing": 1
+      },
+      {
+        "detector": "K2 last, causal steady (round 4)",
+        "lookahead_frames": 2,
+        "selection": "last",
+        "causal_filter": true,
+        "found_rate": 0.9985762360859436,
+        "same_frame_as_cohort": 0.772974372249547,
+        "within_3_of_cohort": 0.9303650012943309,
+        "audit_scorable": 43,
+        "audit_within_3": 33,
+        "audit_early": 6,
+        "audit_late": 3,
+        "audit_missing": 1
+      },
+      {
+        "detector": "K1 first, causal steady",
+        "lookahead_frames": 1,
+        "selection": "first",
+        "causal_filter": true,
+        "found_rate": 0.9989645353352317,
+        "same_frame_as_cohort": 0.00401242557597722,
+        "within_3_of_cohort": 0.013072741392699974,
+        "audit_scorable": 43,
+        "audit_within_3": 0,
+        "audit_early": 42,
+        "audit_late": 0,
+        "audit_missing": 1
+      },
+      {
+        "detector": "K2 first, causal steady",
+        "lookahead_frames": 2,
+        "selection": "first",
+        "causal_filter": true,
+        "found_rate": 0.9985762360859436,
+        "same_frame_as_cohort": 0.003753559409785141,
+        "within_3_of_cohort": 0.01177841056173958,
+        "audit_scorable": 43,
+        "audit_within_3": 0,
+        "audit_early": 42,
+        "audit_late": 0,
+        "audit_missing": 1
+      },
+      {
+        "detector": "K3 first, causal steady",
+        "lookahead_frames": 3,
+        "selection": "first",
+        "causal_filter": true,
+        "found_rate": 0.9977996375873673,
+        "same_frame_as_cohort": 0.003753559409785141,
+        "within_3_of_cohort": 0.0121667098110277,
+        "audit_scorable": 43,
+        "audit_within_3": 0,
+        "audit_early": 42,
+        "audit_late": 0,
+        "audit_missing": 1
+      },
+      {
+        "detector": "K7 first, causal steady",
+        "lookahead_frames": 7,
+        "selection": "first",
+        "causal_filter": true,
+        "found_rate": 0.999870566916904,
+        "same_frame_as_cohort": 0.0041418586590732595,
+        "within_3_of_cohort": 0.01177841056173958,
+        "audit_scorable": 43,
+        "audit_within_3": 0,
+        "audit_early": 42,
+        "audit_late": 0,
+        "audit_missing": 1
+      },
+      {
+        "detector": "K2 first, causal, ball above box top",
+        "lookahead_frames": 2,
+        "selection": "first",
+        "causal_filter": true,
+        "found_rate": 0.9319181982914833,
+        "same_frame_as_cohort": 0.055915091897489,
+        "within_3_of_cohort": 0.22521356458710848,
+        "audit_scorable": 43,
+        "audit_within_3": 10,
+        "audit_early": 27,
+        "audit_late": 1,
+        "audit_missing": 5
+      },
+      {
+        "detector": "K2 first, causal, ball in top 15% of box",
+        "lookahead_frames": 2,
+        "selection": "first",
+        "causal_filter": true,
+        "found_rate": 0.9870566916903961,
+        "same_frame_as_cohort": 0.00983691431529899,
+        "within_3_of_cohort": 0.04594874449909397,
+        "audit_scorable": 43,
+        "audit_within_3": 1,
+        "audit_early": 40,
+        "audit_late": 0,
+        "audit_missing": 2
+      },
+      {
+        "detector": "K2 first, causal, ball in top 35% of box",
+        "lookahead_frames": 2,
+        "selection": "first",
+        "causal_filter": true,
+        "found_rate": 0.9908102511001812,
+        "same_frame_as_cohort": 0.0064716541548019675,
+        "within_3_of_cohort": 0.028604711364224697,
+        "audit_scorable": 43,
+        "audit_within_3": 1,
+        "audit_early": 40,
+        "audit_late": 0,
+        "audit_missing": 2
+      }
+    ],
+    "missingness": [
+      {
+        "pipeline": "old (K7, whole-clip)",
+        "population": "cohort dev jump shots",
+        "events": 7726,
+        "found": 7726,
+        "not_found": 0,
+        "make_rate_found": 0.27452756924669947,
+        "make_rate_not_found": null
+      },
+      {
+        "pipeline": "causal K7",
+        "population": "cohort dev jump shots",
+        "events": 7726,
+        "found": 7725,
+        "not_found": 1,
+        "make_rate_found": 0.2745631067961165,
+        "make_rate_not_found": 0.0
+      },
+      {
+        "pipeline": "causal K2 (round 4)",
+        "population": "cohort dev jump shots",
+        "events": 7726,
+        "found": 7715,
+        "not_found": 11,
+        "make_rate_found": 0.2746597537265068,
+        "make_rate_not_found": 0.18181818181818182
+      },
+      {
+        "pipeline": "old (K7, whole-clip)",
+        "population": "all dev clip events with a ball",
+        "events": 13956,
+        "found": 13146,
+        "not_found": 810,
+        "make_rate_found": 0.3729651605050966,
+        "make_rate_not_found": 0.38641975308641974
+      },
+      {
+        "pipeline": "causal K2 (round 4)",
+        "population": "all dev clip events with a ball",
+        "events": 13956,
+        "found": 13274,
+        "not_found": 682,
+        "make_rate_found": 0.3739641404248908,
+        "make_rate_not_found": 0.36950146627565983
+      }
+    ],
+    "selection_check": {
+      "episodes_counts": {
+        "0": 11,
+        "1": 3274,
+        "2": 1868,
+        "3": 1053,
+        "4": 665,
+        "5": 427,
+        "6": 259,
+        "7": 100,
+        "8": 43,
+        "9": 17,
+        "10": 4,
+        "11": 4,
+        "12": 1
+      },
+      "share_two_or_more_episodes": 0.5748123220295107,
+      "make_rate_one_or_fewer": 0.26057838660578386,
+      "make_rate_two_or_more": 0.28484575546048185,
+      "gap_to_previous_episode_frames": {
+        "count": 4441.0,
+        "mean": 50.316145012384595,
+        "std": 33.99902003225595,
+        "min": 11.0,
+        "25%": 28.0,
+        "50%": 37.0,
+        "75%": 59.0,
+        "max": 270.0
+      },
+      "frames_after_release": {
+        "count": 7715.0,
+        "mean": 103.83810758263124,
+        "std": 37.97214362553306,
+        "min": 2.0,
+        "25%": 81.0,
+        "50%": 103.0,
+        "75%": 126.0,
+        "max": 349.0
+      },
+      "k2_later_than_old_by_more_than_10": 0.03002847527828113,
+      "k2_earlier_than_old_by_more_than_10": 0.0064716541548019675,
+      "k2_same_as_old": 0.772974372249547
+    },
+    "release_angle_pre": {
+      "measured": 4753,
+      "status": {
+        "ok": 4753,
+        "toward_or_away_from_camera": 2731,
+        "too_close": 175,
+        "ball_missing": 43,
+        "no_camera_reference": 12,
+        "no_release": 11,
+        "too_early_in_clip": 1
+      },
+      "median_deg": 60.23844697585183,
+      "iqr_deg": [
+        52.33571538123453,
+        68.5095480935401
+      ],
+      "share_20_to_75": 0.8163265306122449,
+      "range_pass": false,
+      "split_half": {
+        "measured": 4736,
+        "rho": 0.5084219279224174,
+        "ci": [
+          0.48312957462463485,
+          0.5310814430454814
+        ],
+        "median_early": 67.93477502799254,
+        "median_late": 55.227104249307914
+      },
+      "reliability_pass": true,
+      "usable": false
+    },
+    "feature_summary": {
+      "defender_closing_bhps": {
+        "old_mean": 0.8323942058384842,
+        "k2_mean": 0.8520555145519624,
+        "k2_missing": 0.01799119855034947,
+        "spearman_old_vs_k2": 0.8771100491793956
+      },
+      "defender_distance_bh": {
+        "old_mean": 0.950293215680422,
+        "k2_mean": 0.9420959113942432,
+        "k2_missing": 0.005436189490033653,
+        "spearman_old_vs_k2": 0.9386860816270727
+      },
+      "defender_hand_up": {
+        "old_mean": 1.1995866781306967,
+        "k2_mean": 1.2023670132435174,
+        "k2_missing": 0.007248252653378203,
+        "spearman_old_vs_k2": 0.9196496576517564
+      },
+      "defenders_within_1bh": {
+        "old_mean": 0.8094619183779569,
+        "k2_mean": 0.8137688703800104,
+        "k2_missing": 0.005436189490033653,
+        "spearman_old_vs_k2": 0.9253950433935779
+      },
+      "jump_bh": {
+        "old_mean": 0.0988723865788043,
+        "k2_mean": 0.09535420500390449,
+        "k2_missing": 0.0058244887393217705,
+        "spearman_old_vs_k2": 0.9164921351895539
+      },
+      "release_height_bh": {
+        "old_mean": 1.5047244828018749,
+        "k2_mean": 1.530122564744263,
+        "k2_missing": 0.0014237639140564327,
+        "spearman_old_vs_k2": 0.8744045603404776
+      },
+      "shooter_speed_bhps": {
+        "old_mean": 0.8412013391985768,
+        "k2_mean": 0.826000817196502,
+        "k2_missing": 0.008154284235050479,
+        "spearman_old_vs_k2": 0.8585874393562135
+      }
+    }
+  }
+}

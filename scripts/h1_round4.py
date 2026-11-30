@@ -720,5 +720,43 @@ def detection_figure(variants: pd.DataFrame) -> None:
     fig.savefig(REPORT / "detection_by_k.png")
 
 
+def explore() -> None:
+    """Exploratory, after dev (no refits): where the forward-only C7 gain comes from."""
+    cohort, _, _ = build()
+    runs = {
+        n: seed_mean(pd.read_csv(WORK / "cv" / f"{n}.csv", dtype={"game_id": str}))
+        for n in ["B_fwd", "C7_fwd", "C7old_fwd"]
+    }
+    info = cohort.set_index("shot_id")
+    same = info["k2_release_frame"].eq(info["old_release_frame"])
+    later = (info["k2_release_frame"] - info["old_release_frame"]).gt(10)
+    groups = {
+        "K2 release = old release": same,
+        "K2 release differs from old": ~same,
+        "K2 release > 10 frames later than old": later,
+        "one or no episode": info["k2_episodes"].le(1),
+        "two or more episodes": info["k2_episodes"].ge(2),
+    }
+    shots = dev_shots()[["shot_id", "y_true"]].set_index("shot_id")
+    rows = []
+    for label, mask in groups.items():
+        ids = set(mask[mask].index)
+        part = {n: r.loc[r.shot_id.isin(ids)] for n, r in runs.items()}
+        scored = part["B_fwd"]["shot_id"]
+        for cand, base in [("C7_fwd", "B_fwd"), ("C7old_fwd", "B_fwd"), ("C7_fwd", "C7old_fwd")]:
+            c = compare(part[cand], part[base])
+            rows.append(
+                {
+                    "subgroup": label,
+                    "comparison": f"{cand} - {base}",
+                    "make_rate": float(shots.loc[scored, "y_true"].mean()),
+                    **c,
+                }
+            )
+    table = pd.DataFrame(rows)
+    table.to_csv(REPORT / "exploratory_subgroups.csv", index=False)
+    print(table.round(5).to_string())
+
+
 if __name__ == "__main__":
-    {"detect": detect, "dev": dev}[sys.argv[1]]()
+    {"detect": detect, "dev": dev, "explore": explore}[sys.argv[1]]()
