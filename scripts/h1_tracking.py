@@ -78,7 +78,9 @@ def tracking_features(
     finite = np.isfinite(by[start : r + 1]) & np.isfinite(mid[start : r + 1])
     states = low[finite].astype(int)
     out["box_dribbles"] = float((np.diff(states) == -1).sum()) if len(states) > 1 else 0.0
-    out["catch_and_shoot"] = float(out["touch_s"] <= 1.0 and out["box_dribbles"] == 0 and not truncated)
+    out["catch_and_shoot"] = float(
+        out["touch_s"] <= 1.0 and out["box_dribbles"] == 0 and not truncated
+    )
 
     # Defence over the last second.
     opponents = [t for t, o in others if o]
@@ -238,5 +240,140 @@ def dev() -> None:
     print(by_drib.to_string())
 
 
+# ---------------------------------------------------------------- window-safe check (addendum)
+
+BACK = 75  # 3 s
+SAFE_POSSESSION = ["touch_s3", "box_dribbles3", "catch_and_shoot3"]
+T3 = [*SAFE_POSSESSION, "def_min_1s_bh", "def_mean_1s_bh", "second_def_bh", "shooter_move_1s_bh"]
+
+
+def window_possession(shooter: np.ndarray, ball: np.ndarray, r: int, back: int = BACK) -> dict:
+    """Possession features that never look further back than r - back."""
+    held = possession(shooter, ball, r)
+    lo = max(0, r - back)
+    start, gap = r, 0
+    for t in range(r, lo - 1, -1):
+        if held[t]:
+            start, gap = t, 0
+        else:
+            gap += 1
+            if gap > GAP:
+                break
+    by = be._centre(ball[: r + 1])[:, 1]
+    mid = shooter[: r + 1, 1] + MID * shooter[: r + 1, 3]
+    with np.errstate(invalid="ignore"):
+        low = by[start : r + 1] > mid[start : r + 1]
+    finite = np.isfinite(by[start : r + 1]) & np.isfinite(mid[start : r + 1])
+    states = low[finite].astype(int)
+    dribbles = float((np.diff(states) == -1).sum()) if len(states) > 1 else 0.0
+    touch = (r - start) / be.FPS
+    return {
+        "touch_s3": touch,
+        "box_dribbles3": dribbles,
+        "catch_and_shoot3": float(touch <= 1.0 and dribbles == 0),
+    }
+
+
+def build_safe() -> pd.DataFrame:
+    path = WORK / "tracking_safe.parquet"
+    if path.exists():
+        return pd.read_parquet(path)
+    shots = r4.dev_shots()
+    labels = r4.DevLabels(set(shots["game_id"]))
+    feats = pd.read_parquet(r4.COHORT / "box_features.parquet")
+    cohort = models.select_shots(
+        shots.merge(feats[["shot_id", "clip", "release_frame"]], on="shot_id"), r4.CONFIG
+    )
+    rows = []
+    for i, (game, part) in enumerate(cohort.groupby("game_id")):
+        clips = labels(game)
+        for row in part.itertuples():
+            clip = clips[row.clip]
+            key = r4.shooter_keys(clip)[0]
+            r = int(row.release_frame)
+            rows.append(
+                {
+                    "shot_id": row.shot_id,
+                    "release_frame": r,
+                    **window_possession(
+                        be.steady_causal(be.boxes(clip[key])), be.boxes(clip.get("ball") or {}), r
+                    ),
+                }
+            )
+        print(f"{i + 1}/{cohort.game_id.nunique()} {game}", flush=True)
+    table = pd.DataFrame(rows)
+    table.to_parquet(path, index=False)
+    return table
+
+
+def safe() -> None:
+    first = build()
+    table = build_safe()
+    r4.allow([*T3, *TRACKING])
+    r4.WORK = WORK
+    cohort4 = pd.read_parquet(Path("artifacts/h1_round4/cohort.parquet"))
+    pool = r4.dev_pool(cohort4)
+    pool = pool.merge(first, on="shot_id", validate="one_to_one").merge(
+        table, on="shot_id", validate="one_to_one"
+    )
+    sub = pool.loc[pool["release_frame"].ge(BACK)]
+    print(f"window-safe subset: {len(sub)} of {len(pool)} shots", flush=True)
+    runs = {
+        "B_safe": r4.cv_predictions(sub, "B_safe", None, True),
+        "BT3_safe": r4.cv_predictions(sub, "BT3_safe", T3, True),
+        "BT_safe": r4.cv_predictions(sub, "BT_safe", TRACKING, True),
+    }
+    rows = []
+    for label, cand in [
+        ("B + T3 - B (window-safe; decides)", "BT3_safe"),
+        ("B + T - B (same subset)", "BT_safe"),
+    ]:
+        c = r4.compare(r4.seed_mean(runs[cand]), r4.seed_mean(runs["B_safe"]))
+        seeds = r4.per_seed_gains(runs[cand], runs["B_safe"])
+        rows.append(
+            {
+                "comparison": label,
+                **c,
+                "seeds_positive": sum(g > 0 for g in seeds),
+                "gain_per_seed": seeds,
+                "brier_candidate": r4._brier(runs[cand]),
+                "brier_baseline": r4._brier(runs["B_safe"]),
+            }
+        )
+        print({k: (round(v, 5) if isinstance(v, float) else v) for k, v in rows[-1].items()})
+    decide = rows[0]
+    verdict = bool(decide["hi"] < 0 and decide["seeds_positive"] >= 5)
+    y = sub[["y_true", *SAFE_POSSESSION]]
+    write_json(
+        REPORT / "window_safe.json",
+        r4.clean(
+            {
+                "protocol": "docs/h1_tracking_features.md (addendum)",
+                "subset_shots": len(sub),
+                "pool_shots": len(pool),
+                "make_rate_subset": float(sub["y_true"].mean()),
+                "make_rate_excluded": float(
+                    pool.loc[pool["release_frame"].lt(BACK), "y_true"].mean()
+                ),
+                "release_frame_median_by_outcome": pool.groupby("y_true")["release_frame"]
+                .median()
+                .to_dict(),
+                "comparisons": rows,
+                "tracking_gain_established": verdict,
+                "make_rate_by_catch_and_shoot3": y.groupby("catch_and_shoot3")["y_true"]
+                .agg(["size", "mean"])
+                .reset_index()
+                .to_dict(orient="records"),
+                "make_rate_by_dribbles3": y.assign(d=y["box_dribbles3"].clip(upper=3))
+                .groupby("d")["y_true"]
+                .agg(["size", "mean"])
+                .reset_index()
+                .to_dict(orient="records"),
+            }
+        ),
+    )
+    print("tracking gain established:", verdict)
+
+
 if __name__ == "__main__":
-    {"build": build, "dev": dev}[sys.argv[1]]()
+    {"build": build, "dev": dev, "safe": safe}[sys.argv[1]]()

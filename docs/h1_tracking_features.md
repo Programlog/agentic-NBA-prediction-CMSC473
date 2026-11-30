@@ -92,3 +92,70 @@ outcome. Added check, fixed before running:
 - The tracking gain counts as real only if **B + T3 - B on the window-safe subset** is negative,
   with an interval that excludes zero, and positive for at least 5 of 6 seeds. Otherwise the
   first run's gain is reported as not established.
+
+
+## Results
+
+Development games only; the test split was not read and OpenRouter was not used ($0 spent).
+Script: `scripts/h1_tracking.py build`, `dev`, `safe`. Output: `reports/basketevent_h1_tracking/`
+(`comparisons.csv`, `summary.json`, `window_safe.json`). The forward-only CV scored blocks 1-4:
+6,061 shots in 145 games, six seeds averaged. Negative = candidate better.
+
+### First run (plan as written)
+
+| Comparison | Brier difference | 95% interval | Seeds better | Rule | Agree subset | Single subset |
+|---|---|---|---|---|---|---|
+| **C7T - B (main)** | **-0.00131** | -0.00231 to -0.00036 | 6 / 6 | **kept** | -0.00108 | -0.00074 |
+| BT - B | -0.00142 | -0.00219 to -0.00057 | 6 / 6 | | -0.00119 | -0.00154 |
+| C7T - C7 (T's own effect) | -0.00089 | -0.00139 to -0.00030 | 6 / 6 | **kept** | -0.00085 | -0.00108 |
+| C7 - B (reference, round 4) | -0.00042 | -0.00140 to +0.00049 | 6 / 6 | | -0.00023 | +0.00035 |
+
+Brier: B 0.19696, C7 0.19654, BT 0.19553, C7T 0.19565. Both pre-registered leak checks pass. The
+eight tracking features on their own (BT) do at least as well as with the seven release-frame box
+features added (C7T).
+
+### Window-safe check (addendum, fixed before running)
+
+**Clip cutting depends on the outcome.** Made shots release at a median frame of 143 in their clip,
+misses at 125. Shots whose release falls in the first 75 frames are made 9.9% of the time, against
+29.5% for the rest. On the 6,920 shots with r >= 75, refit by forward-only CV (5,449 scored):
+
+| Comparison | Brier difference | 95% interval | Seeds better |
+|---|---|---|---|
+| **B + T3 - B (window-safe; decides)** | **-0.00143** | **-0.00238 to -0.00041** | **6 / 6** |
+| B + T - B (same subset) | -0.00138 | -0.00232 to -0.00036 | 6 / 6 |
+
+**Tracking gain established** by the addendum's rule. The same predictions on round 4's leak-check
+subsets (descriptive, no refits): both detectors agree, -0.00130 (-0.00248 to -0.00013); single
+episode, -0.00199 (-0.00364 to -0.00042); both, -0.00187 (-0.00373 to -0.00012).
+
+## Interpretation
+
+- **The box model's leak-free development gain roughly triples**, from -0.00042 (interval
+  includes zero) to about -0.0014 (interval excludes zero). It holds when no feature can see the
+  clip start, on the shots where the release choice cannot have leaked, and for all six seeds.
+- **The gain comes from how the shot came about, not the release frame.** On its own, the 1-second
+  and 3-second context (possession, dribbles, defence over the last second, shooter movement) beats
+  the seven release-frame features, and adding those seven does not help further.
+- **The direction is not the textbook one.** Box-measured catch-and-shoot shots are made *less*
+  often (28.2% vs 30.6% on the window-safe subset), and more dribbles go with more makes (28% with
+  none, 33-35% with 2 or more). In public NBA data catch-and-shoot threes are made more often. Here
+  it may reflect who takes pull-ups (better shooters), or that the box measure of possession is
+  noisy. The features have **not been checked against video**.
+- **In absolute terms the gain is still small:** about 0.0014 Brier, or 0.7% of plain XGBoost's
+  0.197.
+
+## Limitations
+
+- Exploratory: the features were fixed before running, but after four earlier rounds on the same
+  development games. The window-safe check was added after seeing the first run (written down before
+  it ran).
+- Development only. To confirm it, the test split would have to be scored once, which is not done
+  here.
+- The release frame is still the current detector's, chosen with clip-level selection (round 4).
+  The leak-check subsets suggest this is not driving the gain, but they cannot rule it out
+  entirely.
+- The outcome-related clip cut means any box feature, here or in the frozen H1, that can see the
+  clip start or end can carry the outcome. The frozen H1 features have not been re-audited for this.
+- OpenRouter was not used: video exists only for training-game clips, so a vision-model feature
+  could not be scored on validation or test shots.
