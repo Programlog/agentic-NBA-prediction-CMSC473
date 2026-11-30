@@ -357,7 +357,11 @@ def dev() -> None:
         "BS10": r4.cv_predictions(pool, "BS10", [f for f in S_ALL if f != "sv_release_z_ft"], True),
     }
     rows = []
-    for label, cand in [("BS - B (primary)", "BS"), ("BS7 - B (T3 analogue)", "BS7")]:
+    for label, cand in [
+        ("BS - B (primary)", "BS"),
+        ("BS7 - B (T3 analogue)", "BS7"),
+        ("BS10 - B (no release height; sensitivity)", "BS10"),
+    ]:
         c = r4.compare(r4.seed_mean(runs[cand]), r4.seed_mean(runs["B"]))
         seeds = r4.per_seed_gains(runs[cand], runs["B"])
         rows.append(
