@@ -103,7 +103,7 @@ def main(results: Path) -> None:
         ax.text(m + 0.005, i, f"{m:.1%}", va="center", fontsize=8)
     ax.set_xlim(0, max(means) + 0.1)
     ax.set_xlabel("Mean predicted P(make)")
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper right")
     ax.set_title(f"Mean prediction vs actual ({tag})")
     fig.tight_layout()
     fig.savefig(figs / "mean_vs_actual.png", dpi=150)
