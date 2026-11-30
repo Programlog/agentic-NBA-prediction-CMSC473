@@ -179,3 +179,33 @@ using `scripts/h1_tracking.py final`, which refuses a non-empty output directory
   (-0.00080, -0.00254 to +0.00079), without replacing either.
 - Exploratory: the test games were already used by H1 and rounds 3 and 4, and this design was
   chosen on development games after those results.
+
+
+### Test results (scored once)
+
+`scripts/h1_tracking.py final`. Both models were fit on the 152 training games (6,442 shots) and
+scored on 1,546 test shots in 34 games, six seeds averaged. Output:
+`reports/basketevent_h1_tracking/test/`. Plain XGBoost scored 0.20101, the same as the frozen H1
+run.
+
+| Comparison | Brier difference | 95% interval | Seeds better |
+|---|---|---|---|
+| **B + T3 - B (primary)** | **-0.00172** | **-0.00348 to -0.00017** | **6 / 6** |
+| B + T3 - B, window-safe subset (1,379 shots) | -0.00168 | -0.00380 to +0.00021 | 6 / 6 |
+| B + T - B (original eight) | -0.00256 | -0.00442 to -0.00093 | 6 / 6 |
+| Frozen H1, D0 nine boxes (reference) | -0.00067 | -0.00237 to +0.00096 | |
+| Round 3 P0, seven boxes (reference) | -0.00080 | -0.00254 to +0.00079 | |
+
+Brier: plain 0.20101, B + T3 0.19929, B + T 0.19846.
+
+**Reading.** This is the first box-based model whose test interval excludes zero. The primary
+gain (-0.0017, 0.9% of plain XGBoost's Brier) is about 2.5 times the frozen H1 effect and matches
+the development estimate (-0.0014). On the window-safe subset the estimate is the same size, but
+with fewer shots its interval just reaches zero (+0.0002). B + T's larger gain should not be
+preferred: T includes `touch_truncated` and uncapped possession, which can see the
+outcome-related clip start. The primary T3 set was built to avoid exactly that.
+
+**Still exploratory.** These test games were already scored for H1 and rounds 3 and 4, and the
+features were designed after those results. The features have not been checked against video, and
+their direction (catch-and-shoot made less often) is unusual. This does not replace the frozen H1
+result.

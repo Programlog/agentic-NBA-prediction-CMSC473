@@ -375,5 +375,125 @@ def safe() -> None:
     print("tracking gain established:", verdict)
 
 
+# ---------------------------------------------------------------- the one-time test scoring
+
+
+def shot_features(clip: dict, release: int) -> dict:
+    """T and T3 for one clip at release `release` (frames <= release only)."""
+    key = r4.shooter_keys(clip)[0]
+    team = clip[key].get("jersey_color")
+    shooter = be.steady_causal(be.boxes(clip[key]))
+    ball = be.boxes(clip.get("ball") or {})
+    others = [
+        (
+            be.steady_causal(be.boxes(v)),
+            team is not None and v.get("jersey_color") not in (None, team),
+        )
+        for k, v in clip.items()
+        if k not in (key, "ball") and isinstance(v, dict)
+    ]
+    return {
+        **tracking_features(shooter, ball, others, release),
+        **window_possession(shooter, ball, release),
+    }
+
+
+def final() -> None:
+    import gzip
+    import json
+
+    out = REPORT / "test"
+    if out.exists() and any(out.iterdir()):
+        raise ValueError(f"{out} is not empty; the test split is scored once")
+    r4.allow([*T3, *TRACKING])
+    shots = pd.read_parquet(r4.COHORT / "shots.parquet")
+    models.validate_splits(shots)
+    feats = pd.read_parquet(r4.COHORT / "box_features.parquet")
+    shots = models.select_shots(
+        shots.merge(
+            feats[["shot_id", "clip", "release_frame"]], on="shot_id", validate="one_to_one"
+        ),
+        r4.CONFIG,
+    )
+    # Development features come from the cached build; test features are computed now.
+    dev_t = (
+        build()
+        .merge(build_safe(), on="shot_id", validate="one_to_one")
+        .drop(columns="release_frame")
+    )
+    test_rows = shots.loc[shots["split"].eq("test")]
+    rows = []
+    for game, part in test_rows.groupby("game_id"):
+        with gzip.open(r4.LABELS / f"{game}_labels.json.gz", "rt") as stream:
+            clips = json.load(stream)
+        for row in part.itertuples():
+            rows.append(
+                {"shot_id": row.shot_id, **shot_features(clips[row.clip], int(row.release_frame))}
+            )
+    test_t = pd.DataFrame(rows)
+    table = pd.concat([dev_t, test_t[dev_t.columns]], ignore_index=True)
+    shots = shots.merge(table, on="shot_id", how="left", validate="one_to_one")
+    train, test = shots.loc[shots["split"].eq("train")], shots.loc[shots["split"].eq("test")]
+    if train[T3].isna().all().any() or test[T3].isna().all().any():
+        raise ValueError("a T3 feature is empty in train or test")
+    lineup = [
+        ("plain", None, False),
+        ("bt3", T3, False),
+        ("bt", TRACKING, False),
+        ("plain_safe", None, True),
+        ("bt3_safe", T3, True),
+    ]
+    out.mkdir(parents=True, exist_ok=True)
+    frames = []
+    for seed in r4.SEEDS:
+        for name, box, safe_only in lineup:
+            fit, held = (train, test)
+            if safe_only:
+                fit, held = (
+                    train.loc[train.release_frame.ge(BACK)],
+                    test.loc[test.release_frame.ge(BACK)],
+                )
+            p = r4.fit_predict(fit, held, box, seed)
+            frames.append(held[r4.ID].assign(model=name, seed=seed, p_make=p, status="ok"))
+        print(f"seed {seed} done", flush=True)
+    preds = pd.concat(frames, ignore_index=True)
+    preds.to_csv(out / "test_predictions_by_seed.csv", index=False)
+    mean = r4.seed_mean(preds)
+    mean.to_csv(out / "test_predictions_seed_mean.csv", index=False)
+
+    def pair(cand, base):
+        c = r4.compare(mean.loc[mean.model.eq(cand)], mean.loc[mean.model.eq(base)])
+        per_seed = [
+            r4.compare(
+                preds[preds.model.eq(cand) & preds.seed.eq(s)],
+                preds[preds.model.eq(base) & preds.seed.eq(s)],
+            )["delta"]
+            for s in r4.SEEDS
+        ]
+        return {**c, "per_seed": per_seed, "seeds_better": sum(d < 0 for d in per_seed)}
+
+    result = {
+        "protocol": "docs/h1_tracking_features.md (test scoring)",
+        "seeds": r4.SEEDS,
+        "fit_on": "training games only",
+        "train_shots": len(train),
+        "test_shots": len(test),
+        "test_games": int(test["game_id"].nunique()),
+        "test_window_safe_shots": int(test.release_frame.ge(BACK).sum()),
+        "brier": {m: float(((g.p_make - g.y_true) ** 2).mean()) for m, g in mean.groupby("model")},
+        "primary_bt3_minus_plain": pair("bt3", "plain"),
+        "secondary": {
+            "bt3_minus_plain_window_safe": pair("bt3_safe", "plain_safe"),
+            "bt_minus_plain": pair("bt", "plain"),
+        },
+        "references": {
+            "frozen_h1_d0": {"delta": -0.00067, "lo": -0.00237, "hi": 0.00096},
+            "round3_p0": {"delta": -0.00080, "lo": -0.00254, "hi": 0.00079},
+        },
+    }
+    write_json(out / "summary.json", r4.clean(result))
+    print(json.dumps(r4.clean(result), indent=1))
+
+
 if __name__ == "__main__":
-    {"build": build, "dev": dev, "safe": safe}[sys.argv[1]]()
+    {"build": build, "dev": dev, "safe": safe, "final": final}[sys.argv[1]]()
