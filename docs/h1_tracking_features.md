@@ -209,3 +209,13 @@ outcome-related clip start. The primary T3 set was built to avoid exactly that.
 features were designed after those results. The features have not been checked against video, and
 their direction (catch-and-shoot made less often) is unusual. This does not replace the frozen H1
 result.
+
+
+## Follow-ups
+
+- **Clip-position audit** (`h1_clip_position_audit.md`): the frozen H1 box effect is not explained
+  by the outcome-related clip cut (restricted estimates keep 90-140% of their size).
+- **Video spot-check** (`h1_tracking_video_check.md`): **failed** its pre-set rule. Catch-and-shoot
+  agreement was 78% (passes 75%), but dribbles were within +/-1 on only 72% of shots: the box
+  dribble count undercounts. The features predict, but they measure possession continuity of the
+  ball box more than true touch time and dribbles. Describe them that way.

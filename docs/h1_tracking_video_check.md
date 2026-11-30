@@ -40,3 +40,52 @@ this is a coarse check: a pass means the features are not grossly mismeasured, n
 accurate. The references are a single assistant's visual annotations, not human ground truth.
 
 Script: `scripts/h1_tracking_video_check.py` (`sheets`, `compare`).
+
+
+## Results
+
+`python -m scripts.h1_tracking_video_check compare`. The references were committed (`a03630f`)
+before the key was read. Output: `reports/basketevent_h1_tracking_video/` (`references.json`,
+`comparison.csv`, `summary.json`). 31 sheets, 4 training games.
+
+| Check | Clear shots | Result | Threshold |
+|---|---|---|---|
+| Catch-and-shoot agreement | 27 | **78%** (kappa 0.50) | >= 75%: met |
+| Dribbles within +/-1 | 29 | **72%** (exact 45%; Spearman 0.55) | >= 75%: **not met** |
+
+**Verdict: fail** (by the rule fixed above, both checks must pass).
+
+Rows are video, columns are the feature:
+
+| Dribbles: video \ feature | 0 | 1 | 2 | 3+ |
+|---|---|---|---|---|
+| 0 | 9 | 2 | 0 | 0 |
+| 1 | 1 | 2 | 0 | 0 |
+| 2 | 2 | 2 | 0 | 0 |
+| 3+ | 3 | 3 | 3 | 2 |
+
+| Catch-and-shoot: video \ feature | no | yes |
+|---|---|---|
+| no | 15 | 3 |
+| yes | 3 | 6 |
+
+**Reading.**
+- The features carry real signal: the dribble count rises with the true count (Spearman 0.55),
+  and catch-and-shoot agrees on about four shots in five.
+- **The box dribble count heavily undercounts.** Of 11 shots with 3 or more dribbles on video, the
+  feature says 0 or 1 for six. The ball box is often lost or misplaced while the ball is low and
+  fast, so bounces are missed.
+- The same gaps make possession look shorter: two long dribbling possessions were labelled
+  catch-and-shoot (S31: `touch_s3` 0.44 s).
+- So what the tracking features measure is closer to "how continuously the ball box stays with
+  the shooter before release" than to true touch time and dribbles. This may explain their
+  unexpected direction (box "catch-and-shoot" made less often).
+
+**Limits.** 31 shots from 4 games and a single assistant's annotations. Coarse frame sampling
+(every 3rd frame) can also miss bounces in the reference. The check fails narrowly on dribbles and
+passes narrowly on catch-and-shoot. Neither margin is decisive with this many shots.
+
+**Implication for the tracking result.** The test gain (-0.00172) is not undone by this: the
+features predict, whatever they measure. But they should not be described as "touch time and
+dribbles". A fair name is box-derived possession-continuity and defence-context features, and the
+mechanism behind the gain is not established.
