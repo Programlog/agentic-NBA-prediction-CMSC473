@@ -18,6 +18,24 @@ lies entirely below zero. Under the frozen decision rule, multi-agent orchestrat
 100 shots, 50 games (2 per game), all shots paired; 1,000 game resamples, seed 42.
 Negative Δ favors the multi-agent system.
 
+## Replication (experiment 12, added Nov 30, 2026)
+
+[Experiment 12](../12_replication_of_02/README.md) repeated this test exactly (same frozen code,
+model, prompts and decision rule) on 544 Kaggle test shots that no model had seen.
+
+| Experiment | Shots (games) | Δ Brier, `llm_multi` − `llm_single_budget` | 95% interval |
+|---|---|---:|---|
+| 02 | 100 (50) | −0.0252 | [−0.0441, −0.0073] |
+| 12 | 544 (136) | −0.0135 | [−0.0215, −0.0056] |
+| Pooled 02 + 12 (fixed effect) | 644 | −0.0152 | [−0.0225, −0.0080] |
+
+**Verdict: replicated.**
+Most of the gain is lower overprediction of makes: with each condition's mean shifted to the
+actual make rate, Δ is −0.0027 [−0.0097, +0.0044].
+Neither LLM beats the tabular references (constant, logistic regression or XGBoost).
+
+Nothing above this section has been changed.
+
 ## All models on the same 100 test shots
 
 Make rate on these shots: 42% (42 made, 58 missed).

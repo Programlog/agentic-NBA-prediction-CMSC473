@@ -13,6 +13,7 @@ For a quick review of the project, use the following resources:
 | --- | --- |
 | [H1 results](docs/h1_results.md) | Frozen computer-vision comparison, Brier scores, confidence intervals, calibration, and limitations |
 | [H2 results](experiments/h2/02_final_test_100/README.md) | Frozen multi-agent versus single-agent comparison, statistical evidence, and traditional ML baselines |
+| [H2 replication (experiment 12)](experiments/h2/12_replication_of_02/README.md) | Pre-registered replication of the frozen H2 test on 544 fresh Kaggle test shots; the multi-agent advantage replicated, mostly through calibration |
 | [Matched-input comparison (experiment 10)](experiments/h2/10_matched_feature_comparison/README.md) | Exploratory: XGBoost, single LLM and multi-agent LLM, each with and without CV features, on the same 500 BasketEvent test shots with identical predictor information |
 | [Player-skill retrieval (experiment 11)](experiments/h2/11_player_skill_retrieval/README.md) | Exploratory: prior-season shooting statistics and player names; none of five planned comparisons detected a difference |
 | [H1 round 3](docs/h1_round3.md) and [pose study](docs/h1_pose_round.md) | Completed exploratory checks of tuning, box quality, and single-frame pose; no detectable additional improvement |
@@ -30,7 +31,7 @@ For a quick review of the project, use the following resources:
 ### Important interpretation boundaries
 
 - H1 found a small improvement from video-box-derived features, but its held-out confidence interval includes zero.
-- H2 found a multi-agent advantage over the budget-matched single-agent LLM in the frozen experiment, but XGBoost remained the stronger predictor.
+- H2 found a multi-agent advantage over the budget-matched single-agent LLM in the frozen experiment, and it replicated on 544 fresh test shots (experiment 12). The advantage is mostly lower overprediction of makes, and XGBoost remained the stronger predictor.
 - H1 and H2 use different datasets and shot cohorts. Their scores must not be presented as a unified, directly comparable model leaderboard.
 - Exploratory experiments 08–11 compare XGBoost and the LLMs on BasketEvent test shots; experiment 10 also matches their predictor inputs within each feature condition. Those shots come from the H1 test games, so these comparisons do not replace the frozen H1 or H2 results. Experiments 10 and 11 detected no difference in their planned comparisons; this does not establish equivalence.
 - The video-box features are image-based proxies, not independently validated physical shooting measurements.
@@ -44,7 +45,7 @@ For setup commands and detailed experiment instructions, see [Setup and reproduc
 | Hypothesis | Comparison | Main finding |
 | --- | --- | --- |
 | **H1 — Computer vision** | XGBoost with vs. without video-derived features | Small improvement across development and held-out games; held-out confidence interval includes zero. |
-| **H2 — Agentic AI** | Multi-agent vs. single-agent LLMs with matched inputs and call budgets; XGBoost reference | Frozen small-model test supports H2 against the budget-matched LLM, but not against XGBoost. Later stronger-model and calibration experiments limit the generality of the advantage. |
+| **H2 — Agentic AI** | Multi-agent vs. single-agent LLMs with matched inputs and call budgets; XGBoost reference | Frozen small-model test supports H2 against the budget-matched LLM, and the advantage replicated on 544 fresh shots (experiment 12: −0.0135 [−0.0215, −0.0056]). It is mostly calibration (lower overprediction of makes), and no LLM beats XGBoost. Later stronger-model and calibration experiments limit the generality of the advantage. |
 
 Both primary held-out evaluations are complete. Follow-up experiments are reported separately from frozen results. The exploratory [matched-input comparison](experiments/h2/10_matched_feature_comparison/README.md) (experiment 10) runs all three architectures with and without CV features on the same 500 BasketEvent test shots; none of its nine planned comparisons showed a detectable difference.
 
@@ -148,6 +149,8 @@ The release-angle pilot measured 4,779 of 7,726 development shots and passed its
 
 Primary paired Brier difference (multi − budget-matched single): **−0.0252**, 95% game-bootstrap CI **[−0.0441, −0.0073]**. Both used three calls per shot. This supports the frozen H2 decision against the matched LLM control, but no LLM beat XGBoost. Later exploratory results suggest the benefit is largely model- and calibration-dependent.
 
+**Replication (experiment 12):** the same frozen code, model and decision rule on 544 fresh Kaggle test shots from 136 games gave **−0.0135 [−0.0215, −0.0056]**, so the advantage **replicated**, at about half 02's size. Pooled with 02: −0.0152 [−0.0225, −0.0080]. Most of it is lower overprediction of makes (with means shifted to the make rate: −0.0027 [−0.0097, +0.0044]), and neither LLM beats the constant, logistic regression or XGBoost. [Replication results](experiments/h2/12_replication_of_02/README.md)
+
 [Full H2 results](experiments/h2/02_final_test_100/README.md) · [Frozen protocol](experiments/h2/02_final_test_100/protocol.md) · [Metrics](experiments/h2/02_final_test_100/report/combined_metrics.csv) · [Predictions](experiments/h2/02_final_test_100/report/predictions.csv) · [Figures](experiments/h2/02_final_test_100/report/figures/)
 
 ### H2 experiment index
@@ -165,8 +168,9 @@ Primary paired Brier difference (multi − budget-matched single): **−0.0252**
 | 09 | [Anchored multi-agent on fresh H1 test shots](experiments/h2/09_anchored_multi_agent/README.md) | Complete, exploratory; 400 test shots; base rates fix overprediction; multi = single; anchored single LLM ties XGBoost + boxes |
 | 10 | [Matched inputs, with and without CV](experiments/h2/10_matched_feature_comparison/README.md) | Complete, exploratory; 500 test shots, 10 models, identical inputs within each condition; no detectable difference in any of 9 planned comparisons |
 | 11 | [Player-skill retrieval](experiments/h2/11_player_skill_retrieval/README.md) | Complete, exploratory; 446 test shots; prior-season shooting and names produced no detectable difference in 5 planned comparisons |
+| 12 | [Pre-registered replication of 02](experiments/h2/12_replication_of_02/README.md) | Complete, pre-registered; 544 fresh Kaggle test shots; multi-agent beats matched single LLM again (−0.0135 [−0.0215, −0.0056]), mostly through calibration; no LLM beats XGBoost |
 
-[Complete H2 experiment directory and reproduction index](experiments/h2/README.md). Only experiment 02 determines the frozen H2 decision.
+[Complete H2 experiment directory and reproduction index](experiments/h2/README.md). Only experiment 02 determines the frozen H2 decision; experiment 12 is its pre-registered replication.
 
 ## Repository structure
 
