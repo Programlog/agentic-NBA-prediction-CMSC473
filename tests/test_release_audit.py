@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -190,6 +191,10 @@ def test_sampling_stage_does_not_expose_automatic_information(tmp_path, monkeypa
         },
     )
     monkeypatch.setattr(audit, "video_metadata", lambda path: {"frame_count": 10})
+    # This test is about blinding. The detector guard (tested below) refuses to sample when
+    # basketevent.py differs from the audited 8a45ea0 detector, which it does on main.
+    detector = Path(audit.__file__).with_name("basketevent.py")
+    monkeypatch.setattr(audit, "DETECTOR_SHA256", audit.sha256(detector))
     destination = tmp_path / "audit"
     result = audit.sample_audit(pool, destination)
     assert result["population"] == 851 and result["sample_size"] == 50
@@ -201,3 +206,11 @@ def test_sampling_stage_does_not_expose_automatic_information(tmp_path, monkeypa
     refs = json.loads((destination / "blind/references.json").read_text())
     assert len(refs) == 50 and all(r["release_frame"] is None for r in refs)
     assert set(audit.read_csv(destination / "blind/manifest.csv")[0]) == set(BLIND_COLUMNS)
+
+
+def test_sampling_refuses_a_detector_other_than_the_audited_one(tmp_path, monkeypatch):
+    from nba_shots import release_audit as audit
+
+    monkeypatch.setattr(audit, "DETECTOR_SHA256", "0" * 64)
+    with pytest.raises(ValueError, match="Detector differs"):
+        audit.sample_audit(tmp_path / "pool.csv", tmp_path / "audit")
