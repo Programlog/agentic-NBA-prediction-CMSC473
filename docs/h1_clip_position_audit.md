@@ -35,3 +35,37 @@ unrestricted estimate). It is called "possibly driven by clip position" if they 
 or change sign.
 
 Script: `scripts/h1_clip_position_audit.py`. Output: `reports/basketevent_h1_clip_position/`.
+
+
+## Results
+
+`python -m scripts.h1_clip_position_audit`. Output: `reports/basketevent_h1_clip_position/`
+(`comparisons.csv`, `summary.json`). The frozen test predictions were read, not refit.
+
+**Exposure.**
+- Make rate by release position: r < 20, 10.3% (39 shots); r 20-74, 9.9% (767); r >= 75, 29.5%
+  (6,920).
+- Fewer than 5 frames after release: 8.7% (23 shots), against 27.5% otherwise.
+- The clip-safe subset (r >= 75 and >= 5 frames after release) has 6,897 development shots. On
+  test, 1,376 of 1,546 shots are clip-safe, made 31.8% against 9.4% for the rest.
+- Missing rates are below 2% for every frozen feature and differ between makes and misses by at
+  most 0.4 points (`defender_hand_up`: 0.75% for misses, 0.38% for makes).
+
+**Effect with and without clip-position exposure** (Brier difference, B = plain XGBoost):
+
+| Where | Comparison | All shots | Clip-safe shots | Safe / all |
+|---|---|---|---|---|
+| Development, forward-only (refit) | C9 - B | -0.00026 (-0.00128 to +0.00069) | -0.00029 (-0.00154 to +0.00085) | 1.10 |
+| Development, forward-only (refit) | C7 - B | -0.00042 (-0.00140 to +0.00049) | -0.00058 (-0.00179 to +0.00057) | 1.40 |
+| Frozen H1 test (no refit) | C9 - B | -0.00067 (-0.00237 to +0.00096) | -0.00060 (-0.00255 to +0.00123) | 0.90 |
+
+**Verdict (by the rule fixed above): not explained by clip position.** Every restricted estimate
+keeps its direction and at least 90% of its size. The frozen features barely depend on the clip
+edges (missingness under 2%, nearly outcome-neutral), so the outcome-related clip cut does not
+reach them in a way that matters. The audit does not make the frozen effect any more certain: every
+interval still includes zero.
+
+**What the cut does affect.** Release position itself is strongly outcome-related: shots released
+in a clip's first 3 s are made a third as often. This affects features that can see the clip start
+(the tracking study's `touch_truncated`), and any rule that keeps or drops shots by release
+position.
