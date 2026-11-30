@@ -95,6 +95,11 @@ Paired game bootstrap; a positive value means the LLM is worse.
 Both LLMs are worse than all three references. Multi-agent is even slightly worse than
 predicting the training make rate for every shot.
 
+A descriptive [failure analysis](failure_analysis.md) of 02's and 12's saved predictions (no
+LLM calls) shows where the LLMs fail. Their costliest errors are misses near the rim with a close
+defender that they called likely makes. They overpredict makes in every distance, defender and
+shot-clock bin, and multi-agent's advantage appears in every bin.
+
 ## Power (pre-registered table)
 
 | True effect | Power at N = 100 (02) | Power at N = 544 (12) |
@@ -174,6 +179,7 @@ No deviation arose during the run:
 | `results/summary.json` | all numbers in this README |
 | `results/experiment.json` | run manifest: hashes, digest, GPU, Ollama, timings |
 | `results/figures/` | the three figures above |
+| [failure_analysis.md](failure_analysis.md), `failure_analysis.py` | descriptive failure analysis of 02 and 12 (added after the analysis; not pre-registered) |
 
 ## Reproduction
 
