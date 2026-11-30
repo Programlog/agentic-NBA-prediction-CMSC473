@@ -49,6 +49,14 @@ def test_any_n_is_a_prefix_of_one_fixed_ordering_without_outcomes():
         selection.select(order, len(order) + 1)
 
 
+def test_selection_digest_ignores_line_endings(tmp_path):
+    lf, crlf = tmp_path / "lf.csv", tmp_path / "crlf.csv"
+    lf.write_bytes(b"order,shot_id,game_id\n1,kaggle:a,g1\n2,kaggle:b,g2\n")
+    crlf.write_bytes(lf.read_bytes().replace(b"\n", b"\r\n"))
+    assert run_frozen.selection_digest(lf) == run_frozen.selection_digest(crlf)
+    assert run_frozen.selection_digest(lf) == hashlib.sha256(b"kaggle:a\nkaggle:b").hexdigest()
+
+
 def test_ordering_uses_02s_hash_ranks():
     assert selection.rank("game", "0021400001") == hashlib.sha256(b"42:game:0021400001").hexdigest()
 
@@ -242,7 +250,7 @@ def test_validation_rejects_a_run_with_the_wrong_call_count(tmp_path, monkeypatc
     )
     monkeypatch.setattr(analyze, "HERE", sel)
     manifest = {
-        "selection_sha256": analyze.sha256(sel / "selection.csv"),
+        "selection_sha256": run_frozen.selection_digest(sel / "selection.csv"),
         "agents_sha256": run_frozen.FROZEN_AGENTS_SHA256,
     }
     (run / "manifest.json").write_text(json.dumps(manifest))

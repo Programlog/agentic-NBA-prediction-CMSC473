@@ -155,7 +155,7 @@ def validate(run: Path, selection: list[str]) -> tuple[pd.DataFrame, dict]:
         else pd.read_csv(run / "predictions.csv", dtype={"shot_id": str, "game_id": str})
     )
     problems = []
-    if manifest["selection_sha256"] != sha256(HERE / "selection.csv"):
+    if manifest["selection_sha256"] != frozen.selection_digest(HERE / "selection.csv"):
         problems.append("the run's selection is not the committed selection.csv")
     if manifest["agents_sha256"] != frozen.FROZEN_AGENTS_SHA256:
         problems.append("agents.py hash differs from 02's")

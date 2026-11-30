@@ -73,12 +73,19 @@ def equivalence_ids() -> list[str]:
     return list(dict.fromkeys(ids))[:EQUIVALENCE_SHOTS]
 
 
+def selection_digest(path) -> str:
+    """SHA-256 of the selected shot IDs, one per line in file order. Independent of line endings
+    (git converts them between the Windows laptop and Colab's Linux checkout)."""
+    ids = pd.read_csv(path, dtype={"shot_id": str}).shot_id
+    return hashlib.sha256("\n".join(ids).encode()).hexdigest()
+
+
 def selected_ids() -> list[str]:
     """The committed selection; refuses to run unless the protocol records its checksum."""
     selection, protocol = HERE / "selection.csv", HERE / "protocol.md"
     if not selection.exists() or not protocol.exists():
         raise SystemExit("STOP: protocol.md and selection.csv must be committed before cell 9")
-    digest = sha256(selection)
+    digest = selection_digest(selection)
     if digest not in protocol.read_text(encoding="utf-8"):
         raise SystemExit(f"STOP: selection.csv ({digest}) is not the one recorded in protocol.md")
     return pd.read_csv(selection, dtype={"shot_id": str}).shot_id.tolist()
@@ -290,7 +297,7 @@ def package(run_root: Path) -> None:
     executions = [json.loads(x) for x in (out / "executions.jsonl").read_text().splitlines()]
     manifest = {
         "experiment": "h2/12_replication_of_02",
-        "selection_sha256": sha256(HERE / "selection.csv"),
+        "selection_sha256": selection_digest(HERE / "selection.csv"),
         "protocol_sha256": sha256(HERE / "protocol.md"),
         "agents_sha256": FROZEN_AGENTS_SHA256,
         "frozen_commit": FROZEN_COMMIT,

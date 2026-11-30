@@ -128,11 +128,11 @@ def main() -> None:
     (HERE / "pool.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
     if args.n:
-        select(order, args.n).to_csv(HERE / "selection.csv", index=False)
-        print(
-            f"selection.csv: first {args.n} of the ordering, "
-            f"sha256 {sha256(HERE / 'selection.csv')}"
-        )
+        chosen = select(order, args.n)
+        chosen.to_csv(HERE / "selection.csv", index=False, lineterminator="\n")
+        # The same line-ending-independent digest as run_frozen.selection_digest.
+        digest = hashlib.sha256("\n".join(chosen.shot_id).encode()).hexdigest()
+        print(f"selection.csv: first {args.n} of the ordering, shot-ID digest {digest}")
 
 
 if __name__ == "__main__":
