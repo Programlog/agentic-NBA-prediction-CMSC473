@@ -240,7 +240,14 @@ def build() -> None:
         TMP.mkdir(parents=True)
         with py7zr.SevenZipFile(RAW / name) as z:
             z.extractall(TMP)
-        (path,) = list(TMP.glob("*.json"))
+        found = list(TMP.glob("*.json"))
+        if not found:  # an empty archive in the source repository: no tracking for this game
+            skipped = WORK / "skipped_games.json"
+            names = json.loads(skipped.read_text()) if skipped.exists() else []
+            skipped.write_text(json.dumps(sorted(set(names) | {name}), indent=1))
+            print(f"{i}/{len(games)} {name}: empty archive, game excluded", flush=True)
+            continue
+        (path,) = found
         game = json.loads(path.read_text())
         shutil.rmtree(TMP, ignore_errors=True)
         game_id = game["gameid"]
@@ -277,6 +284,10 @@ def cohort() -> pd.DataFrame:
     from nba_api.stats.static import teams
 
     games = json.loads((WORK / "games.json").read_text())
+    skipped = WORK / "skipped_games.json"
+    games = [
+        g for g in games if g not in (json.loads(skipped.read_text()) if skipped.exists() else [])
+    ]
     tables = [pd.read_parquet(WORK / "games" / g.replace(".7z", ".parquet")) for g in games]
     track = pd.concat(tables, ignore_index=True)
     ids = sorted(track["game_id"].unique())
