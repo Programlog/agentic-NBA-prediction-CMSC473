@@ -54,6 +54,14 @@ quality-feature model had −0.00046 [−0.00212, +0.00122]. Neither established
 The [pose study](h1_pose_round.md) found no detectable benefit from five single-frame pose
 features on 911 development shots in 22 games; no test-split shot had video.
 
+A [blind release-detection audit](../reports/release_audit_50/report.md) of 50 randomly
+sampled video shots ([method](release_audit.md)) found the automatic release frame within ±3
+frames of a reviewed reference on 27 of 43 scorable shots (62.8%, 95% Wilson CI 47.9–75.6%);
+8 were early, 5 late and 3 missing. The references are assistant visual annotations, not
+independent human ground truth, and the audit tested the detector at commit `8a45ea0`, before
+later changes to `basketevent.py` (glitch filtering, blocked-shot flags). It supports the
+conclusion above that the detected release frame is often slightly off.
+
 The development CV loop uses precomputed earlier-date player history while fitting on the other
 date folds. Later training rows can therefore include outcomes from the held-out fold in their
 history. The development intervals should not be interpreted as independent confirmation until
