@@ -431,6 +431,21 @@ P0 minus plain -0.00080 (-0.00254 to +0.00079); Q minus P0 +0.00034 (-0.00073 to
   reasonable changes have not widened the gap; the box features' small effect (about -0.0008) looks
   like what release-time 2D boxes carry, and only more shots would narrow its interval.
 
+## 30. Pose features: elbow and wrist from video (exploratory, after the test run)
+
+Plan fixed before extracting keypoints (`h1_pose_round.md`). YOLO pose (`yolo11x-pose`) on the
+release frame of the 911 unblocked jump shots with video (22 games, all training; no validation or
+test shot has video). Five features: shooting-arm elbow angle, wrist and elbow height above the
+shoulder, pose release height, knee angle. Each video shot predicted by models fit on every other
+development shot (video folds by date), 6 seeds averaged. Pose matched 788 shots (86.5%); make rate
+30.8% with pose vs 30.1% without.
+
+- Pose vs plain: +0.00080 (-0.00058 to +0.00246), worse for all 6 seeds.
+- Pose added to boxes: +0.00048 (-0.00052 to +0.00176), worse for all 6 seeds.
+- **Intuition:** single-frame 2D pose angles are noisy, and about 730 pose-carrying training shots
+  per fold cannot learn a small effect from five of them. The proposal's elbow-angle idea is now
+  tested and gives nothing detectable here; it cannot reach the test split.
+
 ## What is left
 
 - Optional: recover the multi-shot clips with the leak audit, to tighten the interval.

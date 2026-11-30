@@ -68,4 +68,38 @@ coverage is the headline limitation.
 
 ## Results
 
-(Filled in after the runs.)
+Script: `scripts/h1_pose_round.py`. Output: `reports/basketevent_h1_pose_round/` (summary, per-shot
+pose features, seed-averaged predictions). Keypoints: `artifacts/h1_pose_round/pose.jsonl` (local).
+
+**Extraction.** All 911 clips were measured. The first pass lost 617 downloads to a Hugging Face
+storage error (HTTP 401 from the Xet transfer service, as in the measurement check); they were
+retried with `HF_HUB_DISABLE_XET=1` (plain HTTP download of the same files and revision), and the
+last 7 on a second retry. One retry was stopped partway by the computer running low on memory and
+resumed. No shot was dropped.
+
+**Coverage and missingness.** Pose matched the shooter on 788 of 911 shots (86.5%); each feature is
+measured on 84-86%. Make rate: 30.8% with pose, 30.1% without (123 shots), so pose missingness
+does not track the outcome.
+
+**Feature ranges** (median, 5th-95th percentile): elbow angle 155 degrees (89-177), wrist above
+shoulder 0.92 torso (-0.47 to 1.19), elbow above shoulder 0.42 (-0.38 to 0.61), release height
+3.54 (2.02-3.98), knee angle 170 degrees (142-178). Mostly extended arms and nearly straight legs,
+as expected at release; the low tail is likely early release frames or wrong-arm choices.
+
+**Comparisons** (911 shots, 22 games, 6 seeds averaged; negative = candidate better):
+
+| Comparison | Brier difference | 95% interval | 97.5% (Bonferroni) | Seeds better |
+|---|---|---|---|---|
+| **C - A: pose vs plain** | +0.00080 | -0.00058 to +0.00246 | -0.00069 to +0.00272 | 0 of 6 |
+| **D - B: pose added to boxes** | +0.00048 | -0.00052 to +0.00176 | -0.00069 to +0.00194 | 0 of 6 |
+| B - A: boxes vs plain (context) | -0.00033 | -0.00319 to +0.00249 | | 5 of 6 |
+| D - A: boxes + pose vs plain (context) | +0.00015 | -0.00280 to +0.00318 | | 2 of 6 |
+
+Brier: A 0.21003, B 0.20970, C 0.21083, D 0.21018.
+
+**Reading.** Pose features did not improve XGBoost: both primary comparisons point the wrong way,
+for every seed, though both intervals include zero. With about 730 training shots carrying pose
+per fold, five noisy 2D angles from a single frame mostly add variance. This does not show that
+release mechanics are irrelevant, only that single-frame 2D pose on 911 broadcast shots carries no
+detectable signal beyond the tabular features, and adds nothing to the boxes. Nothing here was
+scored on the test split, which has no video.
