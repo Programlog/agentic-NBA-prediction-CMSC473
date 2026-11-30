@@ -257,7 +257,7 @@ def main(results: Path) -> None:
     ax.set_ylim(-0.6, len(order) + 0.4)
     ax.set_xlabel("Mean predicted make probability")
     ax.set_title("Average prediction vs. how often the shots went in", fontsize=10, loc="left")
-    legend(ax, plt, loc="lower right")
+    legend(ax, plt, loc="upper left")
     tidy(ax)
     fig.tight_layout()
     fig.savefig(out / "mean_vs_actual.png", dpi=170)

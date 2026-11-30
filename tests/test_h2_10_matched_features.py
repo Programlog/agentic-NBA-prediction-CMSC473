@@ -342,3 +342,22 @@ def test_experiment_09_prompts_and_layout_are_untouched():
     assert prompts09.instructions(FULL) == agents.BOX_INSTRUCTIONS + prompts09.anchor_text(FULL)
     assert prompts09.PROMPT_VERSION == "h1-boxes-anchored-v1"
     assert [r for r, _ in features.LAYOUTS["cv"]] == [r for r, _ in agents.FOUR_AGENT_LAYOUT]
+
+
+def test_time_limit_reports_conditions_it_never_reached(tmp_path, monkeypatch):
+    """Regression: a deadline passing during a condition's last shot must not exit as complete."""
+    import time as _time
+
+    rows = [{**FULL, "shot_id": "nba:1:1", "game_id": "g1", "player_id": 9, "y_true": 1}]
+    monkeypatch.setattr(runner, "load_rows", lambda split: rows)
+
+    def slow(condition, feats, client):
+        _time.sleep(0.3)
+        return [{"role": "r", "p_make": 0.3, "rationale": "x"}]
+
+    monkeypatch.setattr(runner, "run_condition", slow)
+    out = tmp_path / "h2_10_deadline"
+    args = ["--split", "validation", "--output", str(out), "--workers", "1", "--max-seconds", "0.1"]
+    assert runner.main([*args, "--conditions", "llm_single_tab", "llm_single_cv"]) == 3
+    lines = (out / "predictions.jsonl").read_text().splitlines()
+    assert [json.loads(x)["condition"] for x in lines] == ["llm_single_tab"]

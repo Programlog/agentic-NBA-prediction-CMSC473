@@ -294,6 +294,11 @@ def main(argv=None) -> int:
                 json.dumps(first, indent=2) + "\n", encoding="utf-8"
             )
         if caller.fatal or (deadline and time.time() > deadline):
+            # Count the conditions this execution will not reach, so the exit status says so.
+            for later in args.conditions[args.conditions.index(condition) + 1 :]:
+                skipped.extend(
+                    (later, r["shot_id"]) for r in rows if (later, r["shot_id"]) not in done
+                )
             break
 
     record = {
