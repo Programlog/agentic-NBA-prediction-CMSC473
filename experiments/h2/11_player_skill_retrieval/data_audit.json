@@ -1,0 +1,164 @@
+{
+  "endpoint": "stats.nba.com/stats/leaguedashplayershotlocations (nba_api LeagueDashPlayerShotLocations)",
+  "request": {
+    "season": "2024-25",
+    "season_type_all_star": "Regular Season",
+    "distance_range": "By Zone",
+    "per_mode_detailed": "Totals"
+  },
+  "response_parameters": {
+    "LeagueID": "00",
+    "Season": "2024-25",
+    "SeasonType": "Regular Season",
+    "MeasureType": "Base",
+    "PerMode": "Totals",
+    "DistanceRange": "By Zone",
+    "College": null,
+    "Conference": null,
+    "Country": null,
+    "DateFrom": "",
+    "DateTo": "",
+    "Division": null,
+    "DraftPick": null,
+    "DraftYear": null,
+    "GameScope": null,
+    "GameSegment": null,
+    "Height": null,
+    "ISTRound": null,
+    "LastNGames": 0,
+    "Location": null,
+    "Month": 0,
+    "OpponentTeamID": 0,
+    "Outcome": null,
+    "PORound": null,
+    "PaceAdjust": "N",
+    "Period": 0,
+    "PlayerExperience": null,
+    "PlayerPosition": null,
+    "PlusMinus": "N",
+    "Rank": "N",
+    "SeasonSegment": null,
+    "ShotClockRange": null,
+    "StarterBench": null,
+    "TeamID": null,
+    "VsConference": null,
+    "VsDivision": null,
+    "Weight": null
+  },
+  "raw_cache": "data/h2_11_prior_season/leaguedashplayershotlocations_2024-25_by_zone.json",
+  "pulled_at": "2026-11-30T09:16:51.635310+00:00",
+  "player_names": "nba_api.stats.static.players (bundled list), by player_id",
+  "unresolved_names": [],
+  "season_last_day": "2025-04-13",
+  "cohort_first_day": "2025-10-22",
+  "zone_definition": "SHOT_ZONE_BASIC (cohort shot_zone); 'Corner 3' (both corners) unused",
+  "players_in_response": 569,
+  "league_rates_2024_25": {
+    "Restricted Area": 0.6635561366236313,
+    "In The Paint (Non-RA)": 0.44370994940978076,
+    "Mid-Range": 0.4170171012054948,
+    "Left Corner 3": 0.38611749261568756,
+    "Right Corner 3": 0.3898394314293235,
+    "Above the Break 3": 0.35318470405804736,
+    "Backcourt": 0.02321083172147002,
+    "overall": 0.46721360014941216
+  },
+  "league_attempts_2024_25": {
+    "Restricted Area": 61190,
+    "In The Paint (Non-RA)": 44475,
+    "Mid-Range": 21402,
+    "Left Corner 3": 12188,
+    "Right Corner 3": 11397,
+    "Above the Break 3": 68358,
+    "Backcourt": 517,
+    "overall": 219527
+  },
+  "k": {
+    "zone": 400,
+    "overall": 6400
+  },
+  "k_method": "Grid [0, 5, 10, 25, 50, 100, 200, 400, 800, 1600, 3200, 6400]; for each rate separately, the k whose shrunk rate has the lowest Brier score as a prediction of the training-split H1 shots' outcomes (6,442 shots); ties go to the smaller k. No validation or test shot is read.",
+  "k_recalibrated_log_loss_by_grid": {
+    "zone": {
+      "0": 0.5872833383402468,
+      "5": 0.5837563517834569,
+      "10": 0.5833032040028471,
+      "25": 0.5825746440076388,
+      "50": 0.5819703977249944,
+      "100": 0.5814335184093803,
+      "200": 0.5810749309415384,
+      "400": 0.5809610173262868,
+      "800": 0.5810623758365369,
+      "1600": 0.581250136612143,
+      "3200": 0.5814188861623901,
+      "6400": 0.5815336892652574
+    },
+    "overall": {
+      "0": 0.5882171487601404,
+      "5": 0.5881284811648823,
+      "10": 0.5881367356921406,
+      "25": 0.5881535316474267,
+      "50": 0.5881661160547295,
+      "100": 0.588174671031269,
+      "200": 0.5881737238822065,
+      "400": 0.5881664132645193,
+      "800": 0.5881545097937502,
+      "1600": 0.588142101386588,
+      "3200": 0.5881324345839175,
+      "6400": 0.5881273322478614
+    }
+  },
+  "k_raw_brier_by_grid": {
+    "zone": {
+      "0": 0.21137356144209873,
+      "5": 0.2095458969031357,
+      "10": 0.20917552709251785,
+      "25": 0.20875065456224778,
+      "50": 0.20850203069698853,
+      "100": 0.20831725019559144,
+      "200": 0.2081757706705992,
+      "400": 0.20806351395374106,
+      "800": 0.20798119490220426,
+      "1600": 0.2079267600838249,
+      "3200": 0.20789549832350204,
+      "6400": 0.2078791166159578
+    },
+    "overall": {
+      "0": 0.2345912846258926,
+      "5": 0.23449693448618444,
+      "10": 0.2345201482257063,
+      "25": 0.23460881716392423,
+      "50": 0.23472380817447996,
+      "100": 0.23487352800683017,
+      "200": 0.23505510217013348,
+      "400": 0.23527292098882335,
+      "800": 0.23552777897392113,
+      "1600": 0.23578015833592056,
+      "3200": 0.2359893455277864,
+      "6400": 0.23613340255821175
+    }
+  },
+  "coverage_by_split": {
+    "test": {
+      "shots": 1546,
+      "players": 284,
+      "shots_without_prior_season": 137,
+      "players_without_prior_season": 28,
+      "shots_with_zero_zone_attempts": 146
+    },
+    "train": {
+      "shots": 6442,
+      "players": 388,
+      "shots_without_prior_season": 436,
+      "players_without_prior_season": 43,
+      "shots_with_zero_zone_attempts": 445
+    },
+    "validation": {
+      "shots": 1284,
+      "players": 285,
+      "shots_without_prior_season": 93,
+      "players_without_prior_season": 25,
+      "shots_with_zero_zone_attempts": 102
+    }
+  }
+}

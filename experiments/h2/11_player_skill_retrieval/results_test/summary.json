@@ -1,0 +1,1093 @@
+{
+  "protocol": "experiments/h2/11_player_skill_retrieval/protocol.md",
+  "split": "test",
+  "shots": 446,
+  "games": 34,
+  "make_rate": 0.26905829596412556,
+  "shots_every_model_succeeded": 446,
+  "metrics_common_shots": [
+    {
+      "model": "constant",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.19670206816801813,
+      "log_loss": 0.5824109799899726,
+      "roc_auc": 0.5,
+      "accuracy": 0.7309417040358744,
+      "mean_p_make": 0.2750698540825831,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.0060115581184575495,
+      "calibration": {
+        "intercept": null,
+        "slope": null
+      }
+    },
+    {
+      "model": "logistic_regression_cv_ps",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.1918904874961693,
+      "log_loss": 0.5700163805237948,
+      "roc_auc": 0.5986196319018405,
+      "accuracy": 0.7331838565022422,
+      "mean_p_make": 0.28145424312725753,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.02227305552070198,
+      "calibration": {
+        "intercept": -0.07267539947983705,
+        "slope": 0.9903340354198745
+      }
+    },
+    {
+      "model": "xgboost_cv",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.19162289414514358,
+      "log_loss": 0.5692835487781958,
+      "roc_auc": 0.603859918200409,
+      "accuracy": 0.7309417040358744,
+      "mean_p_make": 0.27906660192683674,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.012998238701501385,
+      "calibration": {
+        "intercept": 0.0019096617984058265,
+        "slope": 1.0580666699685295
+      }
+    },
+    {
+      "model": "xgboost_cv_ps",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.1905366773428899,
+      "log_loss": 0.5667279406881928,
+      "roc_auc": 0.6137525562372188,
+      "accuracy": 0.7286995515695067,
+      "mean_p_make": 0.27679721205892044,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.016089949717881625,
+      "calibration": {
+        "intercept": 0.0794254510923275,
+        "slope": 1.1283250593192748
+      }
+    },
+    {
+      "model": "llm_single_budget_ps",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.19493207623318387,
+      "log_loss": 0.5778965372338347,
+      "roc_auc": 0.5888675869120654,
+      "accuracy": 0.7331838565022422,
+      "mean_p_make": 0.3141614349775784,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.04660986547085204,
+      "calibration": {
+        "intercept": -0.24059343400791364,
+        "slope": 0.9769638530282427
+      }
+    },
+    {
+      "model": "llm_multi_ps",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.19284358968609866,
+      "log_loss": 0.5732341673527782,
+      "roc_auc": 0.5866820040899795,
+      "accuracy": 0.7331838565022422,
+      "mean_p_make": 0.2802130044843049,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.023181614349775795,
+      "calibration": {
+        "intercept": -0.007270949862190231,
+        "slope": 1.053837349813436
+      }
+    },
+    {
+      "model": "llm_single_budget_ps_name",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.19416129372197308,
+      "log_loss": 0.5761833919708008,
+      "roc_auc": 0.6047418200408998,
+      "accuracy": 0.7331838565022422,
+      "mean_p_make": 0.32252690582959637,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.057594170403587476,
+      "calibration": {
+        "intercept": -0.11599909308445729,
+        "slope": 1.2046778835771077
+      }
+    },
+    {
+      "model": "llm_multi_ps_name",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.19317514349775786,
+      "log_loss": 0.5741105659397935,
+      "roc_auc": 0.5713829243353784,
+      "accuracy": 0.7331838565022422,
+      "mean_p_make": 0.28942600896860987,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.029973094170403607,
+      "calibration": {
+        "intercept": -0.03139311049270818,
+        "slope": 1.0814020053214848
+      }
+    },
+    {
+      "model": "llm_multi_ps_avg",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.1928794889331474,
+      "log_loss": 0.5732151854958462,
+      "roc_auc": 0.5903885480572597,
+      "accuracy": 0.7309417040358744,
+      "mean_p_make": 0.2786421215221273,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.011268566654505785,
+      "calibration": {
+        "intercept": 0.07426140919183444,
+        "slope": 1.13186118156138
+      }
+    },
+    {
+      "model": "llm_multi_ps_name_avg",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.1928809852067551,
+      "log_loss": 0.5732422315379189,
+      "roc_auc": 0.5907592024539877,
+      "accuracy": 0.7309417040358744,
+      "mean_p_make": 0.27954309001403216,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.012932066478429236,
+      "calibration": {
+        "intercept": 0.07274671196960866,
+        "slope": 1.135745767847492
+      }
+    }
+  ],
+  "metrics_all_attempted": [
+    {
+      "model": "constant",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.19670206816801813,
+      "log_loss": 0.5824109799899726,
+      "roc_auc": 0.5,
+      "accuracy": 0.7309417040358744,
+      "mean_p_make": 0.2750698540825831,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.0060115581184575495,
+      "calibration": {
+        "intercept": null,
+        "slope": null
+      }
+    },
+    {
+      "model": "logistic_regression_cv_ps",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.1918904874961693,
+      "log_loss": 0.5700163805237948,
+      "roc_auc": 0.5986196319018405,
+      "accuracy": 0.7331838565022422,
+      "mean_p_make": 0.28145424312725753,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.02227305552070198,
+      "calibration": {
+        "intercept": -0.07267539947983705,
+        "slope": 0.9903340354198745
+      }
+    },
+    {
+      "model": "xgboost_cv",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.19162289414514358,
+      "log_loss": 0.5692835487781958,
+      "roc_auc": 0.603859918200409,
+      "accuracy": 0.7309417040358744,
+      "mean_p_make": 0.27906660192683674,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.012998238701501385,
+      "calibration": {
+        "intercept": 0.0019096617984058265,
+        "slope": 1.0580666699685295
+      }
+    },
+    {
+      "model": "xgboost_cv_ps",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.1905366773428899,
+      "log_loss": 0.5667279406881928,
+      "roc_auc": 0.6137525562372188,
+      "accuracy": 0.7286995515695067,
+      "mean_p_make": 0.27679721205892044,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.016089949717881625,
+      "calibration": {
+        "intercept": 0.0794254510923275,
+        "slope": 1.1283250593192748
+      }
+    },
+    {
+      "model": "llm_single_budget_ps",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.19493207623318387,
+      "log_loss": 0.5778965372338347,
+      "roc_auc": 0.5888675869120654,
+      "accuracy": 0.7331838565022422,
+      "mean_p_make": 0.3141614349775784,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.04660986547085204,
+      "calibration": {
+        "intercept": -0.24059343400791364,
+        "slope": 0.9769638530282427
+      }
+    },
+    {
+      "model": "llm_multi_ps",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.19284358968609866,
+      "log_loss": 0.5732341673527782,
+      "roc_auc": 0.5866820040899795,
+      "accuracy": 0.7331838565022422,
+      "mean_p_make": 0.2802130044843049,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.023181614349775795,
+      "calibration": {
+        "intercept": -0.007270949862190231,
+        "slope": 1.053837349813436
+      }
+    },
+    {
+      "model": "llm_single_budget_ps_name",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.19416129372197308,
+      "log_loss": 0.5761833919708008,
+      "roc_auc": 0.6047418200408998,
+      "accuracy": 0.7331838565022422,
+      "mean_p_make": 0.32252690582959637,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.057594170403587476,
+      "calibration": {
+        "intercept": -0.11599909308445729,
+        "slope": 1.2046778835771077
+      }
+    },
+    {
+      "model": "llm_multi_ps_name",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.19317514349775786,
+      "log_loss": 0.5741105659397935,
+      "roc_auc": 0.5713829243353784,
+      "accuracy": 0.7331838565022422,
+      "mean_p_make": 0.28942600896860987,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.029973094170403607,
+      "calibration": {
+        "intercept": -0.03139311049270818,
+        "slope": 1.0814020053214848
+      }
+    },
+    {
+      "model": "llm_multi_ps_avg",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.1928794889331474,
+      "log_loss": 0.5732151854958462,
+      "roc_auc": 0.5903885480572597,
+      "accuracy": 0.7309417040358744,
+      "mean_p_make": 0.2786421215221273,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.011268566654505785,
+      "calibration": {
+        "intercept": 0.07426140919183444,
+        "slope": 1.13186118156138
+      }
+    },
+    {
+      "model": "llm_multi_ps_name_avg",
+      "shots": 446,
+      "succeeded": 446,
+      "failed": 0,
+      "brier": 0.1928809852067551,
+      "log_loss": 0.5732422315379189,
+      "roc_auc": 0.5907592024539877,
+      "accuracy": 0.7309417040358744,
+      "mean_p_make": 0.27954309001403216,
+      "make_rate": 0.26905829596412556,
+      "ece": 0.012932066478429236,
+      "calibration": {
+        "intercept": 0.07274671196960866,
+        "slope": 1.135745767847492
+      }
+    }
+  ],
+  "primary_family": {
+    "comparisons": 5,
+    "bonferroni_level": 0.99
+  },
+  "primary": [
+    {
+      "estimate": -0.001086216802253678,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        -0.003359955565734625,
+        0.0014329279239046716
+      ],
+      "interval_0.9900": [
+        -0.003909190486323506,
+        0.002118346263067037
+      ],
+      "baseline": "xgboost_cv",
+      "candidate": "xgboost_cv_ps",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    },
+    {
+      "estimate": -0.0009861502242152478,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        -0.005274033621780764,
+        0.004038308552148719
+      ],
+      "interval_0.9900": [
+        -0.008223941594759407,
+        0.00516795514230544
+      ],
+      "baseline": "llm_single_budget_ps_name",
+      "candidate": "llm_multi_ps_name",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    },
+    {
+      "estimate": 0.0026384661548679586,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        -0.001314008597232639,
+        0.006857753048046118
+      ],
+      "interval_0.9900": [
+        -0.0027516698347501323,
+        0.008379486862932061
+      ],
+      "baseline": "xgboost_cv_ps",
+      "candidate": "llm_multi_ps_name",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    },
+    {
+      "estimate": 0.0036246163790832077,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        -0.0011007497740790951,
+        0.00829334503808559
+      ],
+      "interval_0.9900": [
+        -0.002204225495591605,
+        0.010550337951882325
+      ],
+      "baseline": "xgboost_cv_ps",
+      "candidate": "llm_single_budget_ps_name",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    },
+    {
+      "estimate": 0.0003315538116591901,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        -0.000916487962889232,
+        0.001500792476069817
+      ],
+      "interval_0.9900": [
+        -0.0013434589526929801,
+        0.0018902009029661865
+      ],
+      "baseline": "llm_multi_ps",
+      "candidate": "llm_multi_ps_name",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    }
+  ],
+  "secondary": [
+    {
+      "estimate": -0.002088486547085202,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        -0.006118537752447508,
+        0.002304168458812594
+      ],
+      "baseline": "llm_single_budget_ps",
+      "candidate": "llm_multi_ps",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference"
+    },
+    {
+      "estimate": 0.0023069123432087686,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        -0.002022041005178049,
+        0.006919964571364791
+      ],
+      "baseline": "xgboost_cv_ps",
+      "candidate": "llm_multi_ps",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference"
+    },
+    {
+      "estimate": 0.004395398890293971,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        0.000451476849115628,
+        0.008020466536320816
+      ],
+      "baseline": "xgboost_cv_ps",
+      "candidate": "llm_single_budget_ps",
+      "excluded_failed": 0,
+      "verdict_95": "worse"
+    },
+    {
+      "estimate": -0.0007707825112107638,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        -0.003268568146643525,
+        0.0018113651952247184
+      ],
+      "baseline": "llm_single_budget_ps",
+      "candidate": "llm_single_budget_ps_name",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference"
+    },
+    {
+      "estimate": 3.589924704875258e-05,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        -0.002571622835447745,
+        0.0027688104326200878
+      ],
+      "baseline": "llm_multi_ps",
+      "candidate": "llm_multi_ps_avg",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference"
+    },
+    {
+      "estimate": -0.00029415829100274933,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        -0.0030662897146215696,
+        0.002340025479586444
+      ],
+      "baseline": "llm_multi_ps_name",
+      "candidate": "llm_multi_ps_name_avg",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference"
+    },
+    {
+      "estimate": -0.00205258730003645,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        -0.006109166190041493,
+        0.00216876389387802
+      ],
+      "baseline": "llm_single_budget_ps",
+      "candidate": "llm_multi_ps_avg",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference"
+    },
+    {
+      "estimate": -0.0012803085152179982,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        -0.006532263818614725,
+        0.004021209737473702
+      ],
+      "baseline": "llm_single_budget_ps_name",
+      "candidate": "llm_multi_ps_name_avg",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference"
+    },
+    {
+      "estimate": 0.0023443078638652084,
+      "n_shots": 446,
+      "n_games": 34,
+      "interval_0.9500": [
+        -0.0010455102792075917,
+        0.005998930985302968
+      ],
+      "baseline": "xgboost_cv_ps",
+      "candidate": "llm_multi_ps_name_avg",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference"
+    }
+  ],
+  "brier_by_prior_season_zone_attempts": {
+    "0": {
+      "shots": 38,
+      "make_rate": 0.18421052631578946,
+      "constant": 0.15853242575248297,
+      "logistic_regression_cv_ps": 0.16123493300266634,
+      "xgboost_cv": 0.15642065664242205,
+      "xgboost_cv_ps": 0.14880274682744293,
+      "llm_single_budget_ps": 0.16585260526315793,
+      "llm_multi_ps": 0.14928752631578948,
+      "llm_single_budget_ps_name": 0.16520734210526314,
+      "llm_multi_ps_name": 0.14868026315789476,
+      "llm_multi_ps_avg": 0.1619999897222754,
+      "llm_multi_ps_name_avg": 0.16176775626016796
+    },
+    "1-99": {
+      "shots": 160,
+      "make_rate": 0.2625,
+      "constant": 0.19375175123165742,
+      "logistic_regression_cv_ps": 0.19020913101450015,
+      "xgboost_cv": 0.19157601887388537,
+      "xgboost_cv_ps": 0.18765813953872276,
+      "llm_single_budget_ps": 0.19266526875,
+      "llm_multi_ps": 0.19207231249999998,
+      "llm_single_budget_ps_name": 0.19036689375,
+      "llm_multi_ps_name": 0.19252258125000002,
+      "llm_multi_ps_avg": 0.18932544683935632,
+      "llm_multi_ps_name_avg": 0.18924574826460142
+    },
+    "100+": {
+      "shots": 248,
+      "make_rate": 0.2862903225806452,
+      "constant": 0.2044540726906313,
+      "logistic_regression_cv_ps": 0.1976724556728635,
+      "xgboost_cv": 0.19704702748588848,
+      "xgboost_cv_ps": 0.1987885136664936,
+      "llm_single_budget_ps": 0.20085025806451612,
+      "llm_multi_ps": 0.20001510080645163,
+      "llm_single_budget_ps_name": 0.20104578629032258,
+      "llm_multi_ps_name": 0.20041391532258065,
+      "llm_multi_ps_avg": 0.19990395548564624,
+      "llm_multi_ps_name_avg": 0.19999364895963775
+    }
+  },
+  "roles": {
+    "llm_multi_ps": {
+      "mean_p_make": {
+        "Game context analyst": 0.2773,
+        "Player history analyst": 0.3203,
+        "Shot mechanics analyst": 0.2877,
+        "Defensive context analyst": 0.2362,
+        "Shot probability aggregator": 0.2802
+      },
+      "sd_p_make": {
+        "Game context analyst": 0.0601,
+        "Player history analyst": 0.0559,
+        "Shot mechanics analyst": 0.0651,
+        "Defensive context analyst": 0.0622,
+        "Shot probability aggregator": 0.0598
+      },
+      "plain_average_mean": 0.2786,
+      "mean_base_rate": 0.2773,
+      "aggregator_copies_a_specialist": 0.2646,
+      "aggregator_within_half_point_of_base_rate": 0.0762
+    },
+    "llm_multi_ps_name": {
+      "mean_p_make": {
+        "Game context analyst": 0.2773,
+        "Player history analyst": 0.3243,
+        "Shot mechanics analyst": 0.2877,
+        "Defensive context analyst": 0.2362,
+        "Shot probability aggregator": 0.2894
+      },
+      "sd_p_make": {
+        "Game context analyst": 0.0601,
+        "Player history analyst": 0.0562,
+        "Shot mechanics analyst": 0.0651,
+        "Defensive context analyst": 0.0622,
+        "Shot probability aggregator": 0.0589
+      },
+      "plain_average_mean": 0.2795,
+      "mean_base_rate": 0.2773,
+      "aggregator_copies_a_specialist": 0.2534,
+      "aggregator_within_half_point_of_base_rate": 0.0583
+    }
+  },
+  "failures": [],
+  "llm_costs": {
+    "llm_single_budget_ps": {
+      "shots": 446,
+      "calls_per_shot_counts": {
+        "5": 446
+      },
+      "prompt_tokens_per_shot": 16021.984304932736,
+      "completion_tokens_per_shot": 1388.2556053811659,
+      "cost_usd_per_shot": 0.001858455269058296,
+      "latency_seconds_per_shot": 43.530622547088846
+    },
+    "llm_multi_ps": {
+      "shots": 446,
+      "calls_per_shot_counts": {
+        "5": 446
+      },
+      "prompt_tokens_per_shot": 13100.86995515695,
+      "completion_tokens_per_shot": 913.6345291479821,
+      "cost_usd_per_shot": 0.0014531686547085204,
+      "latency_seconds_per_shot": 35.65473885874075
+    },
+    "llm_single_budget_ps_name": {
+      "shots": 446,
+      "calls_per_shot_counts": {
+        "5": 446
+      },
+      "prompt_tokens_per_shot": 16335.32735426009,
+      "completion_tokens_per_shot": 1379.1322869955156,
+      "cost_usd_per_shot": 0.0018839191479820628,
+      "latency_seconds_per_shot": 51.45942801233478
+    },
+    "llm_multi_ps_name": {
+      "shots": 446,
+      "calls_per_shot_counts": {
+        "5": 446
+      },
+      "prompt_tokens_per_shot": 13247.890134529149,
+      "completion_tokens_per_shot": 941.4775784753364,
+      "cost_usd_per_shot": 0.001474753385650224,
+      "latency_seconds_per_shot": 39.78463367152006
+    }
+  },
+  "supervised_timing": {
+    "reproduces_experiment_10_xgboost_cv": {
+      "validation": {
+        "shots": 200,
+        "max_abs_difference": 8.326672684688674e-17
+      },
+      "test": {
+        "shots": 500,
+        "max_abs_difference": 8.326672684688674e-17
+      }
+    },
+    "constant": {
+      "features": [
+        "game_clock_seconds",
+        "location",
+        "period",
+        "player_prior_attempts",
+        "player_prior_make_rate",
+        "shot_distance",
+        "shot_value"
+      ],
+      "fit_seconds_per_seed_mean": 0.06954253332999845,
+      "predict_seconds_per_shot": 1.9644693548405494e-05,
+      "seeds": [
+        42,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "hardware": "laptop CPU (Intel i5-8250U), single process"
+    },
+    "xgboost_cv": {
+      "features": [
+        "defender_closing_bhps",
+        "defender_distance_bh",
+        "defender_hand_up",
+        "defenders_within_1bh",
+        "game_clock_seconds",
+        "jump_bh",
+        "location",
+        "period",
+        "player_prior_attempts",
+        "player_prior_make_rate",
+        "release_height_bh",
+        "shooter_speed_bhps",
+        "shot_distance",
+        "shot_value"
+      ],
+      "fit_seconds_per_seed_mean": 0.2777498833214243,
+      "predict_seconds_per_shot": 2.0261771276715713e-05,
+      "seeds": [
+        42,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "hardware": "laptop CPU (Intel i5-8250U), single process"
+    },
+    "xgboost_cv_ps": {
+      "features": [
+        "defender_closing_bhps",
+        "defender_distance_bh",
+        "defender_hand_up",
+        "defenders_within_1bh",
+        "game_clock_seconds",
+        "jump_bh",
+        "location",
+        "period",
+        "player_prior_attempts",
+        "player_prior_make_rate",
+        "ps_overall_attempts",
+        "ps_overall_make_rate",
+        "ps_zone_attempts",
+        "ps_zone_make_rate",
+        "release_height_bh",
+        "shooter_speed_bhps",
+        "shot_distance",
+        "shot_value"
+      ],
+      "fit_seconds_per_seed_mean": 0.21510838333051652,
+      "predict_seconds_per_shot": 2.8541629284102417e-05,
+      "seeds": [
+        42,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "hardware": "laptop CPU (Intel i5-8250U), single process"
+    },
+    "logistic_regression_cv_ps": {
+      "features": [
+        "defender_closing_bhps",
+        "defender_distance_bh",
+        "defender_hand_up",
+        "defenders_within_1bh",
+        "game_clock_seconds",
+        "jump_bh",
+        "location",
+        "period",
+        "player_prior_attempts",
+        "player_prior_make_rate",
+        "ps_overall_attempts",
+        "ps_overall_make_rate",
+        "ps_zone_attempts",
+        "ps_zone_make_rate",
+        "release_height_bh",
+        "shooter_speed_bhps",
+        "shot_distance",
+        "shot_value"
+      ],
+      "fit_seconds_per_seed_mean": 0.08564318334295724,
+      "predict_seconds_per_shot": 2.421147229361539e-05,
+      "seeds": [
+        42,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "hardware": "laptop CPU (Intel i5-8250U), single process"
+    }
+  },
+  "spend_this_run": {
+    "new_calls": 7550,
+    "cost_usd": 2.6111,
+    "providers": [
+      "SiliconFlow"
+    ]
+  },
+  "executions": [
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_budget_ps",
+        "llm_multi_ps",
+        "llm_single_budget_ps_name",
+        "llm_multi_ps_name"
+      ],
+      "shots": 446,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "ps": "h1-cv-ps-anchored-v1",
+        "ps_name": "h1-cv-ps-name-anchored-v1"
+      },
+      "git_commit": "b1d51938c54c06527fd4f53e87a4df02a1ab13f5",
+      "sha256": {
+        "features.py": "125ef8b2e5954360037d758df589e9c3c85854c180de49b5912ec329a31d5940",
+        "prompts_ps.py": "4ce8840eff36ba5fa4baa103dd80b40a6a397ce3615e7cec5ea45e921bfdeeac",
+        "player_skill.py": "77931dac19b23711c9a2027b902f9518b030d66dbd18160847e42a23a6671f61",
+        "player_prior_season.csv": "698e7f861ebb89f659e2a042a994a74834bd52a67f03a47940121c1529374756",
+        "data_audit.json": "f497768be9c6b8dfdac7f99eff1c51d66e122b1a6a82ff1822d93418dccc51d6",
+        "run_experiments.py": "418db755a4ef90bf5b8536e164469514738c29d8ee231e424f966e3898b5ba55",
+        "10/prompts_matched.py": "8d33fcd258b07c3d7912f235f0e67ceaaa5595c6534b2a7fb777a52d3612ee16",
+        "10/run_experiments.py": "84a315cb7ba1e2be6679ef140ecba071260d2e3e40770e47af7f832df5ea8760",
+        "selection_test.csv": "df964fa59f37b69c9a248cd9e9ad61ba81acf93ea757a459edfb8b36dda48fe6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-30T10:39:45.091960+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 1550,
+      "fresh_calls_this_execution": 1170,
+      "cost_usd_this_execution": 0.43495,
+      "experiment_11_spend_usd_after": 1.63935
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_budget_ps",
+        "llm_multi_ps",
+        "llm_single_budget_ps_name",
+        "llm_multi_ps_name"
+      ],
+      "shots": 446,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "ps": "h1-cv-ps-anchored-v1",
+        "ps_name": "h1-cv-ps-name-anchored-v1"
+      },
+      "git_commit": "b1d51938c54c06527fd4f53e87a4df02a1ab13f5",
+      "sha256": {
+        "features.py": "125ef8b2e5954360037d758df589e9c3c85854c180de49b5912ec329a31d5940",
+        "prompts_ps.py": "4ce8840eff36ba5fa4baa103dd80b40a6a397ce3615e7cec5ea45e921bfdeeac",
+        "player_skill.py": "77931dac19b23711c9a2027b902f9518b030d66dbd18160847e42a23a6671f61",
+        "player_prior_season.csv": "698e7f861ebb89f659e2a042a994a74834bd52a67f03a47940121c1529374756",
+        "data_audit.json": "f497768be9c6b8dfdac7f99eff1c51d66e122b1a6a82ff1822d93418dccc51d6",
+        "run_experiments.py": "418db755a4ef90bf5b8536e164469514738c29d8ee231e424f966e3898b5ba55",
+        "10/prompts_matched.py": "8d33fcd258b07c3d7912f235f0e67ceaaa5595c6534b2a7fb777a52d3612ee16",
+        "10/run_experiments.py": "84a315cb7ba1e2be6679ef140ecba071260d2e3e40770e47af7f832df5ea8760",
+        "selection_test.csv": "df964fa59f37b69c9a248cd9e9ad61ba81acf93ea757a459edfb8b36dda48fe6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-30T10:47:12.123775+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 1338,
+      "fresh_calls_this_execution": 1060,
+      "cost_usd_this_execution": 0.39392,
+      "experiment_11_spend_usd_after": 2.03327
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_budget_ps",
+        "llm_multi_ps",
+        "llm_single_budget_ps_name",
+        "llm_multi_ps_name"
+      ],
+      "shots": 446,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "ps": "h1-cv-ps-anchored-v1",
+        "ps_name": "h1-cv-ps-name-anchored-v1"
+      },
+      "git_commit": "b1d51938c54c06527fd4f53e87a4df02a1ab13f5",
+      "sha256": {
+        "features.py": "125ef8b2e5954360037d758df589e9c3c85854c180de49b5912ec329a31d5940",
+        "prompts_ps.py": "4ce8840eff36ba5fa4baa103dd80b40a6a397ce3615e7cec5ea45e921bfdeeac",
+        "player_skill.py": "77931dac19b23711c9a2027b902f9518b030d66dbd18160847e42a23a6671f61",
+        "player_prior_season.csv": "698e7f861ebb89f659e2a042a994a74834bd52a67f03a47940121c1529374756",
+        "data_audit.json": "f497768be9c6b8dfdac7f99eff1c51d66e122b1a6a82ff1822d93418dccc51d6",
+        "run_experiments.py": "418db755a4ef90bf5b8536e164469514738c29d8ee231e424f966e3898b5ba55",
+        "10/prompts_matched.py": "8d33fcd258b07c3d7912f235f0e67ceaaa5595c6534b2a7fb777a52d3612ee16",
+        "10/run_experiments.py": "84a315cb7ba1e2be6679ef140ecba071260d2e3e40770e47af7f832df5ea8760",
+        "selection_test.csv": "df964fa59f37b69c9a248cd9e9ad61ba81acf93ea757a459edfb8b36dda48fe6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-30T10:55:03.469302+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 1066,
+      "fresh_calls_this_execution": 1345,
+      "cost_usd_this_execution": 0.39117,
+      "experiment_11_spend_usd_after": 2.42444
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_budget_ps",
+        "llm_multi_ps",
+        "llm_single_budget_ps_name",
+        "llm_multi_ps_name"
+      ],
+      "shots": 446,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "ps": "h1-cv-ps-anchored-v1",
+        "ps_name": "h1-cv-ps-name-anchored-v1"
+      },
+      "git_commit": "b1d51938c54c06527fd4f53e87a4df02a1ab13f5",
+      "sha256": {
+        "features.py": "125ef8b2e5954360037d758df589e9c3c85854c180de49b5912ec329a31d5940",
+        "prompts_ps.py": "4ce8840eff36ba5fa4baa103dd80b40a6a397ce3615e7cec5ea45e921bfdeeac",
+        "player_skill.py": "77931dac19b23711c9a2027b902f9518b030d66dbd18160847e42a23a6671f61",
+        "player_prior_season.csv": "698e7f861ebb89f659e2a042a994a74834bd52a67f03a47940121c1529374756",
+        "data_audit.json": "f497768be9c6b8dfdac7f99eff1c51d66e122b1a6a82ff1822d93418dccc51d6",
+        "run_experiments.py": "418db755a4ef90bf5b8536e164469514738c29d8ee231e424f966e3898b5ba55",
+        "10/prompts_matched.py": "8d33fcd258b07c3d7912f235f0e67ceaaa5595c6534b2a7fb777a52d3612ee16",
+        "10/run_experiments.py": "84a315cb7ba1e2be6679ef140ecba071260d2e3e40770e47af7f832df5ea8760",
+        "selection_test.csv": "df964fa59f37b69c9a248cd9e9ad61ba81acf93ea757a459edfb8b36dda48fe6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-30T11:03:08.326023+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 806,
+      "fresh_calls_this_execution": 1291,
+      "cost_usd_this_execution": 0.41315,
+      "experiment_11_spend_usd_after": 2.83758
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_budget_ps",
+        "llm_multi_ps",
+        "llm_single_budget_ps_name",
+        "llm_multi_ps_name"
+      ],
+      "shots": 446,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "ps": "h1-cv-ps-anchored-v1",
+        "ps_name": "h1-cv-ps-name-anchored-v1"
+      },
+      "git_commit": "b1d51938c54c06527fd4f53e87a4df02a1ab13f5",
+      "sha256": {
+        "features.py": "125ef8b2e5954360037d758df589e9c3c85854c180de49b5912ec329a31d5940",
+        "prompts_ps.py": "4ce8840eff36ba5fa4baa103dd80b40a6a397ce3615e7cec5ea45e921bfdeeac",
+        "player_skill.py": "77931dac19b23711c9a2027b902f9518b030d66dbd18160847e42a23a6671f61",
+        "player_prior_season.csv": "698e7f861ebb89f659e2a042a994a74834bd52a67f03a47940121c1529374756",
+        "data_audit.json": "f497768be9c6b8dfdac7f99eff1c51d66e122b1a6a82ff1822d93418dccc51d6",
+        "run_experiments.py": "418db755a4ef90bf5b8536e164469514738c29d8ee231e424f966e3898b5ba55",
+        "10/prompts_matched.py": "8d33fcd258b07c3d7912f235f0e67ceaaa5595c6534b2a7fb777a52d3612ee16",
+        "10/run_experiments.py": "84a315cb7ba1e2be6679ef140ecba071260d2e3e40770e47af7f832df5ea8760",
+        "selection_test.csv": "df964fa59f37b69c9a248cd9e9ad61ba81acf93ea757a459edfb8b36dda48fe6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-30T11:11:08.046968+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 605,
+      "fresh_calls_this_execution": 1005,
+      "cost_usd_this_execution": 0.37827,
+      "experiment_11_spend_usd_after": 3.21585
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_budget_ps",
+        "llm_multi_ps",
+        "llm_single_budget_ps_name",
+        "llm_multi_ps_name"
+      ],
+      "shots": 446,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "ps": "h1-cv-ps-anchored-v1",
+        "ps_name": "h1-cv-ps-name-anchored-v1"
+      },
+      "git_commit": "b1d51938c54c06527fd4f53e87a4df02a1ab13f5",
+      "sha256": {
+        "features.py": "125ef8b2e5954360037d758df589e9c3c85854c180de49b5912ec329a31d5940",
+        "prompts_ps.py": "4ce8840eff36ba5fa4baa103dd80b40a6a397ce3615e7cec5ea45e921bfdeeac",
+        "player_skill.py": "77931dac19b23711c9a2027b902f9518b030d66dbd18160847e42a23a6671f61",
+        "player_prior_season.csv": "698e7f861ebb89f659e2a042a994a74834bd52a67f03a47940121c1529374756",
+        "data_audit.json": "f497768be9c6b8dfdac7f99eff1c51d66e122b1a6a82ff1822d93418dccc51d6",
+        "run_experiments.py": "418db755a4ef90bf5b8536e164469514738c29d8ee231e424f966e3898b5ba55",
+        "10/prompts_matched.py": "8d33fcd258b07c3d7912f235f0e67ceaaa5595c6534b2a7fb777a52d3612ee16",
+        "10/run_experiments.py": "84a315cb7ba1e2be6679ef140ecba071260d2e3e40770e47af7f832df5ea8760",
+        "selection_test.csv": "df964fa59f37b69c9a248cd9e9ad61ba81acf93ea757a459edfb8b36dda48fe6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-30T11:18:39.400830+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 422,
+      "fresh_calls_this_execution": 843,
+      "cost_usd_this_execution": 0.31542,
+      "experiment_11_spend_usd_after": 3.53128
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_budget_ps",
+        "llm_multi_ps",
+        "llm_single_budget_ps_name",
+        "llm_multi_ps_name"
+      ],
+      "shots": 446,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "ps": "h1-cv-ps-anchored-v1",
+        "ps_name": "h1-cv-ps-name-anchored-v1"
+      },
+      "git_commit": "b1d51938c54c06527fd4f53e87a4df02a1ab13f5",
+      "sha256": {
+        "features.py": "125ef8b2e5954360037d758df589e9c3c85854c180de49b5912ec329a31d5940",
+        "prompts_ps.py": "4ce8840eff36ba5fa4baa103dd80b40a6a397ce3615e7cec5ea45e921bfdeeac",
+        "player_skill.py": "77931dac19b23711c9a2027b902f9518b030d66dbd18160847e42a23a6671f61",
+        "player_prior_season.csv": "698e7f861ebb89f659e2a042a994a74834bd52a67f03a47940121c1529374756",
+        "data_audit.json": "f497768be9c6b8dfdac7f99eff1c51d66e122b1a6a82ff1822d93418dccc51d6",
+        "run_experiments.py": "418db755a4ef90bf5b8536e164469514738c29d8ee231e424f966e3898b5ba55",
+        "10/prompts_matched.py": "8d33fcd258b07c3d7912f235f0e67ceaaa5595c6534b2a7fb777a52d3612ee16",
+        "10/run_experiments.py": "84a315cb7ba1e2be6679ef140ecba071260d2e3e40770e47af7f832df5ea8760",
+        "selection_test.csv": "df964fa59f37b69c9a248cd9e9ad61ba81acf93ea757a459edfb8b36dda48fe6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-30T11:25:37.153181+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 0,
+      "fresh_calls_this_execution": 836,
+      "cost_usd_this_execution": 0.28421,
+      "experiment_11_spend_usd_after": 3.81549
+    }
+  ]
+}

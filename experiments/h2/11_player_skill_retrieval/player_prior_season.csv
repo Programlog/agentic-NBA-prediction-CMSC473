@@ -1,0 +1,409 @@
+player_id,player_name,name_in_response,Restricted Area|FGM,Restricted Area|FGA,In The Paint (Non-RA)|FGM,In The Paint (Non-RA)|FGA,Mid-Range|FGM,Mid-Range|FGA,Left Corner 3|FGM,Left Corner 3|FGA,Right Corner 3|FGM,Right Corner 3|FGA,Above the Break 3|FGM,Above the Break 3|FGA,Backcourt|FGM,Backcourt|FGA,overall|FGM,overall|FGA,has_prior_season
+101108,Chris Paul,Chris Paul,14,17,34,65,61,130,7,24,10,25,123,320,0,2,249,583,True
+1626145,Tyus Jones,Tyus Jones,43,57,74,167,23,58,44,83,27,66,95,252,0,0,306,683,True
+1626156,D'Angelo Russell,D'Angelo Russell,52,84,65,138,19,56,5,15,4,18,104,325,0,2,249,638,True
+1626157,Karl-Anthony Towns,Karl-Anthony Towns,344,514,118,261,35,102,3,11,4,11,135,316,0,0,639,1215,True
+1626162,Kelly Oubre Jr.,Kelly Oubre Jr.,193,290,74,183,10,26,14,40,16,45,41,157,0,0,348,741,True
+1626164,Devin Booker,Devin Booker,139,202,164,342,168,325,11,32,15,43,157,476,0,0,654,1420,True
+1626167,Myles Turner,Myles Turner,130,187,64,157,40,73,9,15,19,41,128,338,0,0,390,811,True
+1626171,Bobby Portis Jr.,Bobby Portis Jr.,84,128,57,119,71,170,8,20,13,28,44,130,0,0,277,595,True
+1626172,Kevon Looney,Kevon Looney,119,186,17,59,5,28,1,1,1,1,0,2,0,1,143,278,True
+1626181,Norman Powell,Norman Powell,160,246,90,194,28,77,13,35,13,31,153,359,0,3,457,945,True
+1626192,Pat Connaughton,Pat Connaughton,43,68,10,22,4,6,1,8,3,12,22,61,0,0,83,177,True
+1626204,Larry Nance Jr.,Larry Nance Jr.,33,48,10,24,3,7,5,11,8,17,21,46,0,2,80,155,True
+1626220,Royce O'Neale,Royce O'Neale,42,66,17,51,3,12,30,63,27,49,122,326,0,3,241,570,True
+1627734,Domantas Sabonis,Domantas Sabonis,330,475,103,198,29,64,1,1,3,7,61,148,0,0,527,893,True
+1627739,Kris Dunn,Kris Dunn,62,89,50,112,5,12,19,55,20,57,36,111,0,1,192,437,True
+1627741,Buddy Hield,Buddy Hield,73,112,34,72,18,53,27,81,25,54,151,413,0,1,328,786,True
+1627742,Brandon Ingram,Brandon Ingram,38,53,28,64,46,101,2,6,1,5,40,104,0,0,155,333,True
+1627747,Caris LeVert,Caris LeVert,126,195,40,90,8,30,20,46,18,44,68,194,0,0,280,599,True
+1627750,Jamal Murray,Jamal Murray,138,214,112,232,125,278,10,27,5,13,141,354,0,3,531,1121,True
+1627751,Jakob Poeltl,Jakob Poeltl,229,311,109,220,24,45,0,0,1,1,0,1,0,1,363,579,True
+1627752,Taurean Prince,Taurean Prince,58,99,20,55,10,25,48,94,30,79,69,160,0,2,235,514,True
+1627759,Jaylen Brown,Jaylen Brown,206,305,132,295,64,160,13,33,18,38,85,287,0,0,518,1118,True
+1627780,Gary Payton II,Gary Payton II,112,141,27,58,1,4,9,23,13,31,9,41,0,0,171,298,True
+1627783,Pascal Siakam,Pascal Siakam,249,342,159,310,79,206,18,41,21,56,87,226,0,1,613,1182,True
+1627824,Guerschon Yabusele,Guerschon Yabusele,154,216,21,61,3,12,11,32,14,39,79,200,0,3,282,563,True
+1627884,Derrick Jones Jr.,Derrick Jones Jr.,182,259,46,98,4,13,17,59,26,60,35,99,0,1,310,589,True
+1627936,Alex Caruso,Alex Caruso,70,109,8,25,2,10,11,28,15,35,34,107,0,0,140,314,True
+1628366,Lonzo Ball,Lonzo Ball,11,20,8,18,3,10,12,24,5,20,50,147,0,4,89,243,True
+1628368,De'Aaron Fox,De'Aaron Fox,160,243,181,345,80,194,19,47,4,19,95,313,0,2,539,1163,True
+1628370,Malik Monk,Malik Monk,114,185,122,235,37,91,13,33,11,20,115,373,0,2,412,939,True
+1628371,Jonathan Isaac,Jonathan Isaac,77,119,5,11,13,43,8,36,22,61,9,54,0,0,134,324,True
+1628374,Lauri Markkanen,Lauri Markkanen,90,141,54,117,14,43,16,39,14,34,108,325,0,1,296,700,True
+1628378,Donovan Mitchell,Donovan Mitchell,152,251,116,239,84,197,19,36,11,29,203,565,0,3,585,1320,True
+1628379,Luke Kennard,Luke Kennard,33,46,35,71,24,51,19,30,15,36,80,196,0,1,206,431,True
+1628381,John Collins,John Collins,118,174,83,162,20,47,8,24,17,34,34,90,0,0,280,531,True
+1628384,OG Anunoby,OG Anunoby,256,390,37,99,25,78,49,128,33,88,89,243,0,1,489,1027,True
+1628386,Jarrett Allen,Jarrett Allen,331,429,110,186,11,20,0,0,0,2,0,3,0,0,452,640,True
+1628389,Bam Adebayo,Bam Adebayo,187,267,192,444,82,181,19,42,11,24,49,155,0,0,540,1113,True
+1628392,Isaiah Hartenstein,Isaiah Hartenstein,147,203,124,238,8,20,0,2,0,1,0,16,0,0,279,480,True
+1628396,Tony Bradley,Tony Bradley,20,31,7,10,1,1,1,2,0,1,0,0,0,0,29,45,True
+1628398,Kyle Kuzma,Kyle Kuzma,165,236,81,213,28,85,21,46,8,39,66,225,1,4,370,848,True
+1628401,Derrick White,Derrick White,74,103,62,110,23,55,29,63,24,60,212,568,0,0,424,959,True
+1628404,Josh Hart,Josh Hart,246,348,50,117,24,52,10,35,10,31,64,186,0,1,404,770,True
+1628415,Dillon Brooks,Dillon Brooks,76,138,72,179,50,109,22,59,23,59,141,350,0,1,384,895,True
+1628418,Thomas Bryant,Thomas Bryant,84,125,23,38,8,10,9,25,13,28,26,95,0,0,163,321,True
+1628449,Chris Boucher,Chris Boucher,86,119,17,40,9,18,16,38,18,49,36,106,0,0,182,370,True
+1628467,Maxi Kleber,Maxi Kleber,13,23,4,14,7,10,1,5,3,12,9,32,0,0,37,96,True
+1628502,Nigel Hayes-Davis,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1628960,Grayson Allen,Grayson Allen,47,74,21,57,2,8,31,60,18,39,100,251,0,0,219,489,True
+1628963,Marvin Bagley III,Marvin Bagley III,42,59,8,23,2,5,1,4,0,2,2,13,0,0,55,106,True
+1628969,Mikal Bridges,Mikal Bridges,182,241,139,268,107,211,38,98,55,121,71,233,0,11,592,1183,True
+1628970,Miles Bridges,Miles Bridges,216,330,95,253,17,56,18,55,24,56,99,333,0,6,469,1089,True
+1628971,Bruce Brown,Bruce Brown,61,99,32,103,10,26,1,6,16,36,10,38,0,1,130,309,True
+1628973,Jalen Brunson,Jalen Brunson,145,226,186,350,102,227,7,25,17,34,128,338,0,0,585,1200,True
+1628975,Jevon Carter,Jevon Carter,8,15,6,13,6,13,6,19,4,6,25,80,0,0,55,146,True
+1628976,Wendell Carter Jr.,Wendell Carter Jr.,130,187,37,90,22,56,10,37,5,21,22,100,0,0,226,491,True
+1628978,Donte DiVincenzo,Donte DiVincenzo,53,91,20,57,3,7,29,57,9,32,136,347,0,2,250,593,True
+1628983,Shai Gilgeous-Alexander,Shai Gilgeous-Alexander,294,422,229,451,174,348,4,12,1,3,158,419,0,1,860,1656,True
+1628988,Aaron Holiday,Aaron Holiday,16,22,18,43,11,22,13,24,4,12,55,144,0,1,117,268,True
+1628989,Kevin Huerter,Kevin Huerter,74,101,40,84,11,28,17,45,22,51,93,294,0,1,257,604,True
+1628991,Jaren Jackson Jr.,Jaren Jackson Jr.,128,199,284,552,34,73,15,40,18,44,113,300,0,5,592,1213,True
+1628997,Caleb Martin,Caleb Martin,50,86,19,54,23,61,10,19,11,25,16,57,0,2,129,304,True
+1629004,Svi Mykhailiuk,Svi Mykhailiuk,20,36,18,41,10,22,10,32,8,19,52,150,0,2,118,302,True
+1629006,Josh Okogie,Josh Okogie,48,73,12,39,2,8,9,27,10,22,13,43,0,0,94,212,True
+1629008,Michael Porter Jr.,Michael Porter Jr.,216,293,65,134,54,132,17,31,15,32,161,418,0,8,528,1048,True
+1629012,Collin Sexton,Collin Sexton,112,180,158,314,36,102,15,33,13,28,82,209,0,1,416,867,True
+1629013,Landry Shamet,Landry Shamet,24,35,10,18,10,21,9,24,20,40,33,91,0,1,106,230,True
+1629014,Anfernee Simons,Anfernee Simons,115,187,83,205,66,140,13,38,8,21,194,529,0,5,479,1125,True
+1629018,Gary Trent Jr.,Gary Trent Jr.,31,58,36,76,36,90,29,62,22,45,129,326,0,0,283,657,True
+1629020,Jarred Vanderbilt,Jarred Vanderbilt,48,79,2,10,0,0,2,9,7,17,0,5,0,1,59,121,True
+1629023,P.J. Washington,P.J. Washington,125,188,73,204,12,34,21,54,11,31,59,154,0,0,301,665,True
+1629027,Trae Young,Trae Young,115,219,163,360,70,155,8,19,14,32,195,586,1,5,566,1376,True
+1629028,Deandre Ayton,Deandre Ayton,140,189,75,151,44,96,0,8,1,8,5,16,0,0,265,468,True
+1629029,Luka Dončić,Luka Dončić,112,158,111,229,61,157,7,18,3,7,167,454,0,2,461,1025,True
+1629048,Goga Bitadze,Goga Bitadze,175,241,28,58,1,12,0,1,0,5,3,21,0,1,207,339,True
+1629057,Robert Williams III,Robert Williams III,45,60,3,12,1,3,0,1,1,1,0,1,0,0,50,78,True
+1629060,Rui Hachimura,Rui Hachimura,134,188,37,97,20,44,22,57,27,53,53,137,0,0,293,576,True
+1629111,Jock Landale,Jock Landale,44,68,18,40,8,18,0,1,0,1,11,24,0,0,81,152,True
+1629130,Duncan Robinson,Duncan Robinson,63,97,32,70,5,13,19,45,22,54,149,384,0,0,290,663,True
+1629162,Jordan McLaughlin,Jordan McLaughlin,6,10,3,10,3,6,0,8,3,5,16,32,0,1,31,72,True
+1629216,Gabe Vincent,Gabe Vincent,27,42,17,40,15,29,21,65,23,47,65,196,0,1,168,420,True
+1629234,Drew Eubanks,Drew Eubanks,69,97,42,85,1,6,1,2,2,3,0,1,0,0,115,194,True
+1629599,Amir Coffey,Amir Coffey,69,106,39,95,31,62,16,44,27,50,58,153,0,0,240,510,True
+1629611,Terance Mann,Terance Mann,91,126,34,72,20,52,10,34,23,44,27,85,0,0,205,413,True
+1629614,Andrew Nembhard,Andrew Nembhard,83,119,57,123,56,122,8,26,6,21,37,127,0,1,247,539,True
+1629618,Jalen Pickett,Jalen Pickett,16,22,13,28,8,29,8,18,9,20,23,62,0,1,77,180,True
+1629627,Zion Williamson,Zion Williamson,182,284,102,203,1,8,0,1,0,0,3,11,0,1,288,508,True
+1629628,RJ Barrett,RJ Barrett,245,403,91,233,17,40,12,32,17,39,78,234,0,1,460,982,True
+1629630,Ja Morant,Ja Morant,164,261,120,276,32,67,12,33,5,20,71,227,0,5,404,889,True
+1629631,De'Andre Hunter,De'Andre Hunter,87,141,74,152,40,81,21,55,22,61,114,270,0,2,358,762,True
+1629632,Coby White,Coby White,185,289,72,157,35,91,23,54,8,27,185,495,0,8,508,1121,True
+1629636,Darius Garland,Darius Garland,129,212,139,264,74,169,17,43,15,41,180,444,0,1,554,1174,True
+1629638,Nickeil Alexander-Walker,Nickeil Alexander-Walker,78,123,34,88,17,35,29,56,36,81,76,229,0,4,270,616,True
+1629640,Keldon Johnson,Keldon Johnson,216,324,67,162,1,10,9,47,18,52,60,175,0,0,371,770,True
+1629651,Nic Claxton,Nic Claxton,231,323,72,191,12,33,1,4,1,4,3,13,0,0,320,568,True
+1629652,Luguentz Dort,Luguentz Dort,54,94,18,52,16,34,20,52,27,60,123,301,0,0,258,593,True
+1629656,Quentin Grimes,Quentin Grimes,156,228,29,75,37,99,33,66,16,35,113,320,0,0,384,823,True
+1629661,Cameron Johnson,Cameron Johnson,120,168,43,92,33,79,22,54,18,39,119,315,0,0,355,747,True
+1629673,Jordan Poole,Jordan Poole,150,221,47,140,25,74,12,23,7,34,216,562,0,3,457,1057,True
+1629674,Neemias Queta,Neemias Queta,103,145,26,51,3,4,0,0,0,1,0,1,0,1,132,203,True
+1629675,Naz Reid,Naz Reid,147,223,92,210,12,28,25,63,17,48,133,349,0,2,426,923,True
+1629680,Matisse Thybulle,Matisse Thybulle,13,19,8,19,0,2,5,14,6,12,10,22,0,0,42,88,True
+1629723,John Konchar,John Konchar,17,24,1,3,0,2,9,24,3,9,11,28,0,1,41,91,True
+1629731,Dean Wade,Dean Wade,27,36,4,9,1,4,18,48,20,43,42,131,0,0,112,271,True
+1629750,Javonte Green,Javonte Green,64,101,13,39,0,6,6,28,16,42,24,71,0,0,123,287,True
+1630162,Anthony Edwards,Anthony Edwards,230,363,92,228,79,210,26,61,17,39,277,701,0,10,721,1612,True
+1630163,LaMelo Ball,LaMelo Ball,96,179,98,211,33,85,7,23,9,27,163,471,0,7,406,1003,True
+1630166,Deni Avdija,Deni Avdija,213,327,52,145,12,30,10,31,11,37,104,273,0,1,402,844,True
+1630167,Obi Toppin,Obi Toppin,160,204,41,73,6,21,35,78,19,42,56,176,0,5,317,599,True
+1630168,Onyeka Okongwu,Onyeka Okongwu,263,375,74,156,3,5,7,15,21,66,20,66,0,1,388,684,True
+1630170,Devin Vassell,Devin Vassell,93,150,56,118,87,191,24,60,22,46,112,323,0,1,394,889,True
+1630171,Isaac Okoro,Isaac Okoro,63,99,5,14,0,3,21,45,15,48,20,58,0,0,124,267,True
+1630172,Patrick Williams,Patrick Williams,61,122,35,79,13,43,12,28,11,33,73,211,0,0,205,516,True
+1630173,Precious Achiuwa,Precious Achiuwa,119,192,29,86,6,13,7,22,1,6,2,8,0,0,164,327,True
+1630174,Aaron Nesmith,Aaron Nesmith,68,100,25,51,15,33,16,36,23,42,45,117,0,0,192,379,True
+1630175,Cole Anthony,Cole Anthony,61,100,63,143,29,82,9,23,6,11,62,182,0,2,230,543,True
+1630178,Tyrese Maxey,Tyrese Maxey,188,319,86,198,42,96,6,18,8,27,147,430,0,3,477,1091,True
+1630180,Saddiq Bey,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1630183,Jaden McDaniels,Jaden McDaniels,176,249,88,201,34,81,28,91,24,72,48,137,0,3,398,834,True
+1630188,Jalen Smith,Jalen Smith,97,141,19,35,2,10,7,22,6,16,58,183,1,1,190,408,True
+1630191,Isaiah Stewart,Isaiah Stewart,124,182,32,73,3,7,1,6,2,3,14,44,0,0,176,315,True
+1630192,Zeke Nnaji,Zeke Nnaji,47,70,3,13,3,6,3,12,6,16,8,24,0,0,70,141,True
+1630193,Immanuel Quickley,Immanuel Quickley,37,64,45,107,17,42,2,10,8,15,75,199,0,1,184,438,True
+1630194,Paul Reed,Paul Reed,45,65,10,30,9,19,0,0,1,5,7,23,0,0,72,142,True
+1630198,Isaiah Joe,Isaiah Joe,38,50,14,34,15,38,32,53,18,36,142,377,0,0,259,588,True
+1630200,Tre Jones,Tre Jones,72,106,32,71,5,13,5,13,6,11,8,24,0,0,128,238,True
+1630202,Payton Pritchard,Payton Pritchard,98,130,32,57,24,53,16,39,32,65,207,514,0,8,409,866,True
+1630208,Nick Richards,Nick Richards,156,220,41,108,8,17,0,0,0,2,0,0,0,0,205,347,True
+1630214,Xavier Tillman,Xavier Tillman,7,10,0,10,1,1,0,8,1,5,4,19,0,0,13,53,True
+1630217,Desmond Bane,Desmond Bane,172,254,99,229,58,117,16,50,10,33,138,335,0,0,493,1018,True
+1630224,Jalen Green,Jalen Green,224,349,71,209,79,218,8,30,20,44,206,587,0,0,608,1437,True
+1630228,Jonathan Kuminga,Jonathan Kuminga,126,176,73,187,13,54,8,26,5,20,33,103,0,2,258,568,True
+1630230,Naji Marshall,Naji Marshall,148,209,131,245,23,40,21,58,10,48,29,104,0,8,362,712,True
+1630241,Sam Merrill,Sam Merrill,27,38,5,12,3,6,22,55,11,29,104,284,0,0,172,424,True
+1630245,Ayo Dosunmu,Ayo Dosunmu,126,190,31,62,2,8,12,35,15,42,35,112,0,0,221,449,True
+1630249,Vít Krejčí,Vít Krejčí,31,43,21,37,3,6,9,24,16,22,65,160,0,0,145,292,True
+1630256,Jae'Sean Tate,Jae'Sean Tate,37,55,16,45,1,2,7,15,7,16,2,15,0,0,70,148,True
+1630264,Anthony Gill,Anthony Gill,20,32,13,23,0,2,2,8,2,5,6,18,0,0,43,88,True
+1630311,Pat Spencer,Pat Spencer,15,31,16,38,5,10,1,3,0,0,4,19,0,0,41,101,True
+1630314,Brandon Williams,Brandon Williams,51,80,15,33,8,15,2,5,4,8,18,45,0,2,98,188,True
+1630322,Lindy Waters III,Lindy Waters III,13,23,8,20,7,20,11,29,8,29,45,128,0,0,92,249,True
+1630526,Jeremiah Robinson-Earl,Jeremiah Robinson-Earl,76,118,16,41,10,24,20,42,20,50,16,72,0,0,158,347,True
+1630529,Herbert Jones,Herbert Jones,35,57,11,33,7,10,9,21,5,16,8,34,0,1,75,172,True
+1630530,Trey Murphy III,Trey Murphy III,149,212,58,144,16,45,21,41,13,32,124,364,0,1,381,839,True
+1630532,Franz Wagner,Franz Wagner,220,330,169,372,44,107,10,25,9,18,85,306,0,3,537,1161,True
+1630533,Ziaire Williams,Ziaire Williams,89,150,17,51,5,17,18,54,22,75,63,171,0,2,214,520,True
+1630534,Ochai Agbaji,Ochai Agbaji,145,221,14,44,6,16,29,68,30,76,42,109,0,0,266,534,True
+1630538,Bones Hyland,Bones Hyland,8,15,2,8,5,13,3,6,1,2,28,73,0,1,47,118,True
+1630540,Miles McBride,Miles McBride,46,91,18,57,43,87,21,51,13,40,81,218,0,3,222,547,True
+1630541,Moses Moody,Moses Moody,82,113,33,87,5,31,27,61,28,67,71,209,0,0,246,568,True
+1630543,Isaiah Jackson,Isaiah Jackson,13,21,1,2,0,0,0,0,0,0,0,0,0,0,14,23,True
+1630544,Tre Mann,Tre Mann,23,52,16,32,7,17,4,7,2,8,18,45,0,0,70,161,True
+1630545,Terrence Shannon Jr,Terrence Shannon Jr,33,48,10,27,1,8,4,7,4,14,3,10,0,0,55,114,True
+1630548,Johnny Juzang,Johnny Juzang,36,54,34,74,16,33,23,61,30,68,65,185,0,0,204,475,True
+1630549,Day'Ron Sharpe,Day'Ron Sharpe,118,190,28,69,8,13,1,4,4,9,6,32,0,0,165,317,True
+1630551,Justin Champagnie,Justin Champagnie,111,153,20,55,5,10,13,42,10,22,51,128,0,1,210,411,True
+1630552,Jalen Johnson,Jalen Johnson,159,221,54,141,14,39,5,17,9,27,30,95,0,2,271,542,True
+1630557,Corey Kispert,Corey Kispert,91,133,42,89,2,13,11,28,10,29,99,268,0,5,255,565,True
+1630558,Davion Mitchell,Davion Mitchell,93,158,39,82,7,25,9,27,9,16,66,164,0,4,223,476,True
+1630559,Austin Reaves,Austin Reaves,139,201,112,241,26,64,15,39,17,30,168,455,0,7,477,1037,True
+1630560,Cam Thomas,Cam Thomas,46,80,43,93,42,86,4,16,2,8,62,170,0,1,199,454,True
+1630567,Scottie Barnes,Scottie Barnes,183,283,135,298,80,202,11,32,3,9,62,234,0,5,474,1063,True
+1630568,Luka Garza,Luka Garza,26,38,14,24,2,7,0,2,0,1,10,33,0,0,52,105,True
+1630570,Trendon Watford,Trendon Watford,79,131,54,119,2,12,2,13,5,11,22,63,0,1,164,350,True
+1630572,Sandro Mamukelashvili,Sandro Mamukelashvili,64,84,13,29,4,7,4,14,6,21,50,125,0,1,141,281,True
+1630573,Sam Hauser,Sam Hauser,23,32,8,16,17,27,25,57,26,56,115,285,0,1,214,474,True
+1630577,Julian Champagnie,Julian Champagnie,80,126,11,42,7,17,37,84,25,68,116,328,0,0,276,665,True
+1630578,Alperen Sengun,Alperen Sengun,312,481,194,466,40,106,2,2,0,4,19,84,0,0,567,1143,True
+1630581,Josh Giddey,Josh Giddey,147,255,100,207,19,58,19,46,12,33,73,198,1,1,371,798,True
+1630583,Santi Aldama,Santi Aldama,114,156,66,134,13,32,22,52,14,38,84,232,0,4,313,648,True
+1630587,Isaiah Livers,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1630591,Jalen Suggs,Jalen Suggs,62,84,36,91,23,64,12,28,4,8,60,202,0,4,197,481,True
+1630592,Jalen Wilson,Jalen Wilson,89,144,31,103,4,11,15,48,23,65,84,248,0,1,246,620,True
+1630595,Cade Cunningham,Cade Cunningham,207,364,241,483,86,191,4,12,4,9,142,394,0,4,684,1457,True
+1630596,Evan Mobley,Evan Mobley,329,432,83,210,8,34,9,24,11,24,65,181,0,1,505,906,True
+1630598,Aaron Wiggins,Aaron Wiggins,166,240,45,113,14,36,24,72,17,44,89,222,0,1,355,728,True
+1630604,E.J. Liddell,E.J. Liddell,2,2,3,3,0,0,0,0,0,0,3,10,0,0,8,15,True
+1630611,Gui Santos,Gui Santos,39,52,7,22,2,2,4,13,11,26,19,63,0,1,82,179,True
+1630621,Hunter Dickinson,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1630623,Tyson Etienne,Tyson Etienne,2,6,1,1,1,1,3,5,3,9,7,30,0,0,17,52,True
+1630631,Jose Alvarado,Jose Alvarado,43,79,41,112,9,21,12,25,11,39,88,244,0,1,204,521,True
+1630643,Jay Huff,Jay Huff,64,79,10,17,3,10,8,26,10,24,62,149,0,0,157,305,True
+1630644,Mac McClung,Mac McClung,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,2,True
+1630692,Jordan Goodwin,Jordan Goodwin,14,27,18,37,5,12,4,16,9,17,13,35,0,0,63,144,True
+1630696,Dru Smith,Dru Smith,10,14,5,15,0,2,4,7,3,4,9,19,0,0,31,61,True
+1630700,Dyson Daniels,Dyson Daniels,208,318,160,345,7,25,6,21,19,36,55,172,0,6,455,923,True
+1630702,Jaden Hardy,Jaden Hardy,44,78,44,89,16,50,7,19,12,30,57,147,0,1,180,414,True
+1630811,Keaton Wallace,Keaton Wallace,9,16,25,46,4,18,2,5,2,5,23,71,0,1,65,162,True
+1631094,Paolo Banchero,Paolo Banchero,160,242,74,179,91,218,2,9,5,17,80,241,0,5,412,911,True
+1631095,Jabari Smith Jr.,Jabari Smith Jr.,80,124,43,90,27,75,9,21,14,44,75,212,0,0,248,566,True
+1631096,Chet Holmgren,Chet Holmgren,88,122,27,76,8,27,6,13,3,7,35,95,0,1,167,341,True
+1631097,Bennedict Mathurin,Bennedict Mathurin,181,294,72,162,40,109,5,11,13,34,80,240,0,3,391,853,True
+1631099,Keegan Murray,Keegan Murray,120,155,66,152,24,64,34,81,17,54,103,313,0,1,364,820,True
+1631101,Shaedon Sharpe,Shaedon Sharpe,209,294,63,164,80,174,18,45,12,39,117,384,0,4,499,1104,True
+1631103,Malaki Branham,Malaki Branham,32,42,13,39,8,25,4,11,4,6,26,67,0,0,87,190,True
+1631104,Blake Wesley,Blake Wesley,54,91,8,23,2,14,3,8,4,13,10,37,0,0,81,186,True
+1631105,Jalen Duren,Jalen Duren,316,434,59,109,3,3,0,0,0,0,0,0,0,0,378,546,True
+1631106,Tari Eason,Tari Eason,161,241,40,108,8,26,9,26,17,45,37,112,0,1,272,559,True
+1631107,Nikola Jović,Nikola Jović,61,89,26,60,7,18,20,37,18,43,40,130,0,0,172,377,True
+1631108,Max Christie,Max Christie,82,110,34,106,21,60,27,63,18,54,70,195,0,2,252,590,True
+1631109,Mark Williams,Mark Williams,215,302,49,130,6,11,0,1,0,0,0,3,0,0,270,447,True
+1631110,Jeremy Sochan,Jeremy Sochan,198,291,22,71,3,16,6,15,5,23,17,53,0,0,251,469,True
+1631117,Walker Kessler,Walker Kessler,237,322,35,61,0,2,4,7,0,1,2,25,0,1,278,419,True
+1631119,Jaylin Williams,Jaylin Williams,25,39,7,17,4,12,7,10,7,13,47,129,0,1,97,221,True
+1631120,JD Davison,JD Davison,4,6,4,6,0,4,0,0,1,3,3,15,0,0,12,34,True
+1631121,Bryce McGowens,Bryce McGowens,2,2,2,7,0,1,0,0,0,1,0,3,0,0,4,14,True
+1631124,Julian Strawther,Julian Strawther,58,89,48,104,10,24,14,26,7,16,73,227,0,0,210,486,True
+1631126,Caleb Love,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1631127,Harrison Ingram,Harrison Ingram,1,1,1,1,0,1,0,0,0,0,0,1,0,0,2,4,True
+1631128,Christian Braun,Christian Braun,306,428,65,130,16,39,20,46,6,28,63,149,0,1,476,821,True
+1631133,Jabari Walker,Jabari Walker,79,119,9,30,2,8,7,13,10,22,11,36,0,1,118,229,True
+1631157,Ryan Rollins,Ryan Rollins,48,72,22,47,13,32,16,31,9,21,24,68,0,0,132,271,True
+1631159,Leonard Miller,Leonard Miller,5,7,1,2,0,1,0,0,0,0,0,5,0,0,6,15,True
+1631165,Keon Ellis,Keon Ellis,50,63,28,50,10,30,36,69,18,39,85,213,0,0,227,464,True
+1631169,Josh Minott,Josh Minott,25,39,5,7,0,1,6,20,3,6,5,17,0,0,44,90,True
+1631170,Jaime Jaquez Jr.,Jaime Jaquez Jr.,119,194,48,125,9,24,13,36,5,28,19,53,0,2,213,462,True
+1631172,Ousmane Dieng,Ousmane Dieng,19,29,9,18,3,7,0,6,7,16,16,49,0,0,54,125,True
+1631199,Ron Harper Jr.,Ron Harper Jr.,0,1,1,1,0,0,0,1,0,2,0,3,0,0,1,8,True
+1631200,Kris Murray,Kris Murray,78,125,10,32,2,2,5,29,12,32,10,59,0,0,117,279,True
+1631207,Dalen Terry,Dalen Terry,68,117,14,40,1,7,11,26,6,21,20,57,0,0,120,268,True
+1631212,Peyton Watson,Peyton Watson,124,195,29,80,3,17,22,49,12,27,14,59,0,1,204,428,True
+1631213,Tyrese Martin,Tyrese Martin,55,79,25,77,10,27,18,46,18,46,63,188,0,2,189,465,True
+1631216,Caleb Houstan,Caleb Houstan,6,11,6,8,4,11,11,33,7,23,46,104,0,0,80,190,True
+1631217,Moussa Diabaté,Moussa Diabaté,132,200,33,71,2,3,0,1,0,1,0,4,0,0,167,280,True
+1631221,Collin Gillespie,Collin Gillespie,12,25,12,32,5,11,7,13,4,8,28,67,0,2,68,158,True
+1631222,Jake LaRavia,Jake LaRavia,74,110,23,75,3,10,8,21,6,17,45,102,1,2,160,337,True
+1631230,Dominick Barlow,Dominick Barlow,38,53,11,23,4,10,1,11,3,11,3,5,0,0,60,113,True
+1631243,Mouhamed Gueye,Mouhamed Gueye,39,61,10,24,2,5,6,22,6,27,9,32,0,0,72,171,True
+1631245,Quenton Jackson,Quenton Jackson,37,64,5,11,1,7,3,9,1,4,11,27,0,0,58,122,True
+1631246,Vince Williams Jr.,Vince Williams Jr.,19,31,18,34,4,7,8,17,4,12,14,65,0,1,67,167,True
+1631247,Luke Travers,Luke Travers,5,11,0,0,0,0,0,2,0,3,0,4,0,0,5,20,True
+1631248,Baylor Scheierman,Baylor Scheierman,8,12,2,10,3,6,4,13,4,12,18,57,0,0,39,110,True
+1631250,Pete Nance,Pete Nance,4,5,0,1,1,2,0,1,1,1,8,21,0,1,14,32,True
+1631255,Karlo Matković,Karlo Matković,85,112,26,50,3,7,5,15,8,21,8,30,0,0,135,235,True
+1631260,AJ Green,AJ Green,8,13,6,11,13,37,23,48,36,64,95,248,1,3,182,424,True
+1631321,Sidy Cissoko,Sidy Cissoko,6,8,4,8,0,1,1,2,1,3,1,8,0,0,13,30,True
+1631323,Simone Fontecchio,Simone Fontecchio,46,79,19,41,9,26,12,39,12,46,52,140,0,2,150,373,True
+1631451,Javonte Cooke,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1641705,Victor Wembanyama,Victor Wembanyama,156,207,53,105,57,142,5,20,4,7,133,370,0,6,408,857,True
+1641706,Brandon Miller,Brandon Miller,44,65,37,90,13,43,5,20,3,6,96,263,0,4,198,491,True
+1641707,Taylor Hendricks,Taylor Hendricks,1,2,0,3,0,1,1,3,2,4,0,5,0,0,4,18,True
+1641708,Amen Thompson,Amen Thompson,257,357,80,181,26,68,8,17,12,37,5,35,0,2,388,697,True
+1641709,Ausar Thompson,Ausar Thompson,190,282,41,117,4,12,3,13,4,13,4,19,0,4,246,460,True
+1641710,Anthony Black,Anthony Black,124,215,59,154,17,56,10,34,21,44,31,116,0,1,262,620,True
+1641711,Gradey Dick,Gradey Dick,83,158,30,73,38,90,12,42,18,46,84,237,0,1,265,647,True
+1641712,Rayan Rupert,Rayan Rupert,25,44,13,34,4,5,5,15,4,8,7,36,0,0,58,142,True
+1641713,GG Jackson,GG Jackson,27,57,12,42,3,5,5,17,3,10,24,68,0,0,74,199,True
+1641715,Cam Whitmore,Cam Whitmore,77,122,23,66,14,32,8,21,9,21,48,141,0,0,179,403,True
+1641716,Jarace Walker,Jarace Walker,46,81,36,65,13,29,9,23,10,23,56,138,0,1,170,360,True
+1641717,Cason Wallace,Cason Wallace,106,161,45,97,7,23,19,58,13,38,42,112,0,0,232,489,True
+1641718,Keyonte George,Keyonte George,62,101,94,229,29,82,16,32,20,42,138,433,0,0,359,919,True
+1641722,Jordan Hawkins,Jordan Hawkins,32,58,27,69,38,97,18,52,17,35,75,245,0,0,207,556,True
+1641724,Jett Howard,Jett Howard,23,32,8,20,12,24,10,27,7,19,38,138,0,2,98,262,True
+1641729,Brice Sensabaugh,Brice Sensabaugh,39,62,55,113,24,52,33,66,28,55,96,250,0,1,275,599,True
+1641730,Noah Clowney,Noah Clowney,35,61,10,44,1,6,12,36,12,33,63,191,0,1,133,372,True
+1641731,Bilal Coulibaly,Bilal Coulibaly,139,198,45,140,16,62,12,35,7,21,44,168,0,0,263,624,True
+1641733,Nick Smith Jr.,Nick Smith Jr.,26,45,61,143,31,74,15,42,8,22,81,241,0,1,222,568,True
+1641737,Adem Bona,Adem Bona,119,163,16,26,0,2,0,1,0,0,0,0,0,0,135,192,True
+1641738,Kobe Brown,Kobe Brown,20,32,7,14,0,0,2,4,1,2,3,20,0,0,33,72,True
+1641739,Toumani Camara,Toumani Camara,159,255,34,99,0,2,28,78,29,83,78,198,0,1,328,716,True
+1641740,Jaylen Clark,Jaylen Clark,22,43,11,22,1,4,9,17,3,12,10,20,0,2,56,120,True
+1641748,Andre Jackson Jr.,Andre Jackson Jr.,51,78,8,33,5,10,6,17,10,26,14,33,0,0,94,197,True
+1641752,Bobi Klintman,Bobi Klintman,2,2,1,2,1,1,0,1,1,1,1,3,0,0,6,10,True
+1641757,Jordan Miller,Jordan Miller,33,58,16,33,1,5,1,9,1,4,6,25,0,0,58,134,True
+1641763,Julian Phillips,Julian Phillips,63,103,14,29,1,2,20,50,21,53,9,50,0,0,128,287,True
+1641764,Brandin Podziemski,Brandin Podziemski,67,101,65,139,33,80,18,33,4,22,93,250,0,4,280,629,True
+1641765,Olivier-Maxence Prosper,Olivier-Maxence Prosper,45,75,11,38,2,10,3,14,6,21,3,16,0,0,70,174,True
+1641767,Ben Sheppard,Ben Sheppard,41,60,6,18,5,10,15,50,25,68,28,81,0,0,120,287,True
+1641772,Nae'Qwan Tomlin,Nae'Qwan Tomlin,9,17,2,5,0,0,0,0,0,1,2,9,0,0,13,32,True
+1641774,Tristan Vukčević,Tristan Vukčević,45,60,22,55,15,25,3,9,1,3,34,88,0,2,120,242,True
+1641775,Jordan Walsh,Jordan Walsh,12,18,3,10,0,0,3,14,3,10,9,31,0,0,30,83,True
+1641783,Tristan da Silva,Tristan da Silva,75,128,35,88,9,28,15,44,20,53,45,141,0,1,199,483,True
+1641790,PJ Hall,PJ Hall,8,11,3,4,1,1,0,0,0,0,2,8,0,0,14,24,True
+1641796,Pelle Larsson,Pelle Larsson,48,80,9,25,0,3,6,16,7,17,19,62,0,0,89,203,True
+1641816,Hunter Tyson,Hunter Tyson,17,26,2,13,3,7,4,11,2,12,17,51,0,0,45,120,True
+1641824,Matas Buzelis,Matas Buzelis,121,205,30,67,5,17,35,81,14,54,47,131,0,0,252,555,True
+1641842,Ronald Holland II,Ronald Holland II,105,158,49,88,7,19,6,28,9,47,21,73,0,3,197,416,True
+1641854,Craig Porter Jr.,Craig Porter Jr.,37,56,11,24,3,12,2,7,3,6,15,33,1,2,72,140,True
+1641871,Duop Reath,Duop Reath,32,43,4,14,0,3,1,8,7,17,26,81,0,0,70,166,True
+1641989,Elijah Harkless,Elijah Harkless,3,4,1,5,0,1,3,5,0,3,4,17,0,0,11,35,True
+1642066,Myron Gardner,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642258,Zaccharie Risacher,Zaccharie Risacher,163,263,56,131,16,41,34,73,30,73,58,198,0,0,357,779,True
+1642259,Alex Sarr,Alex Sarr,122,192,72,222,27,73,12,35,7,18,86,288,0,0,326,828,True
+1642261,Dalton Knecht,Dalton Knecht,84,111,30,73,15,33,25,57,18,41,85,240,0,2,257,557,True
+1642262,Cody Williams,Cody Williams,18,36,25,64,5,22,14,44,6,36,15,55,0,0,83,257,True
+1642263,Reed Sheppard,Reed Sheppard,15,24,10,38,11,35,4,12,2,12,42,118,0,0,84,239,True
+1642264,Stephon Castle,Stephon Castle,230,367,64,187,34,101,5,16,12,34,78,279,0,4,423,988,True
+1642265,Rob Dillingham,Rob Dillingham,37,59,23,48,8,30,4,7,2,5,19,62,0,0,93,211,True
+1642266,Ja'Kobe Walter,Ja'Kobe Walter,53,111,28,66,13,30,11,39,8,19,46,126,0,2,159,393,True
+1642267,Bub Carrington,Bub Carrington,49,92,45,106,68,143,6,18,15,45,117,343,0,1,300,748,True
+1642269,Devin Carter,Devin Carter,17,28,10,33,2,5,3,7,2,9,13,45,0,0,47,127,True
+1642270,Donovan Clingan,Donovan Clingan,151,238,14,42,1,5,2,4,0,1,12,44,0,0,180,334,True
+1642271,Kyle Filipowski,Kyle Filipowski,104,156,74,132,5,10,14,34,15,43,48,142,0,1,260,518,True
+1642272,Jared McCain,Jared McCain,41,70,25,53,9,18,5,17,5,13,41,103,0,0,126,274,True
+1642273,Kyshawn George,Kyshawn George,63,110,19,56,7,26,17,48,9,26,88,277,0,3,203,546,True
+1642274,Yves Missi,Yves Missi,227,385,38,97,4,9,0,0,0,0,0,0,0,1,269,492,True
+1642275,Tidjane Salaün,Tidjane Salaün,44,77,8,50,4,13,12,26,4,20,42,159,0,0,114,345,True
+1642276,Kel'el Ware,Kel'el Ware,162,231,48,92,12,30,3,13,1,8,31,88,0,2,257,464,True
+1642277,Johnny Furphy,Johnny Furphy,17,31,3,9,0,2,4,14,4,8,7,28,0,0,35,92,True
+1642278,Tyler Kolek,Tyler Kolek,6,15,5,17,2,3,1,4,3,7,10,35,0,1,27,82,True
+1642281,Jaylon Tyson,Jaylon Tyson,28,51,13,31,3,9,1,13,8,14,11,31,0,0,64,149,True
+1642285,Cam Spencer,Cam Spencer,6,9,6,12,3,9,2,5,0,1,17,46,0,0,34,82,True
+1642346,Ryan Dunn,Ryan Dunn,70,99,49,102,4,12,25,73,26,81,31,110,0,0,205,477,True
+1642347,Jamal Shead,Jamal Shead,63,107,58,135,11,39,9,20,5,15,58,184,0,4,204,504,True
+1642348,Justin Edwards,Justin Edwards,59,93,27,57,17,38,11,33,9,17,49,140,0,0,172,378,True
+1642349,Ajay Mitchell,Ajay Mitchell,34,54,28,56,6,14,5,13,2,5,16,41,0,1,91,184,True
+1642352,Keshad Johnson,Keshad Johnson,15,18,0,1,0,0,0,1,0,0,3,6,0,0,18,26,True
+1642353,Cam Christie,Cam Christie,4,8,1,2,0,1,0,3,0,0,2,10,0,0,7,24,True
+1642354,KJ Simpson,KJ Simpson,39,63,24,78,8,30,3,10,2,9,28,111,0,0,104,301,True
+1642355,Bronny James,Bronny James,5,7,5,21,2,7,1,4,1,4,7,24,0,0,21,67,True
+1642359,Pacôme Dadiet,Pacôme Dadiet,2,4,0,3,2,5,0,3,1,5,5,11,0,0,10,31,True
+1642363,Nique Clifford,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642366,Quinten Post,Quinten Post,26,52,19,35,5,8,9,23,12,26,52,129,0,1,123,274,True
+1642368,N'Faly Dante,N'Faly Dante,7,9,3,3,0,1,0,0,0,0,0,0,0,0,10,13,True
+1642377,Jaylen Wells,Jaylen Wells,79,114,43,104,27,66,35,100,21,54,82,238,0,0,287,676,True
+1642382,Branden Carlson,Branden Carlson,14,18,6,10,1,3,2,9,5,11,15,46,0,0,43,97,True
+1642383,Walter Clayton Jr.,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642403,Isaac Jones,Isaac Jones,35,46,16,28,0,1,2,4,1,2,0,2,0,0,54,83,True
+1642404,Chaz Lanier,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642419,Jamison Battle,Jamison Battle,22,41,12,25,10,22,28,64,16,44,61,151,0,0,149,347,True
+1642434,Riley Minix,Riley Minix,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,True
+1642443,Jahmir Young,Jahmir Young,3,3,0,0,0,0,0,0,0,0,1,2,0,0,4,5,True
+1642450,Daniss Jenkins,Daniss Jenkins,2,3,0,0,0,0,0,1,0,1,1,5,0,0,3,10,True
+1642461,Spencer Jones,Spencer Jones,4,7,5,8,1,2,0,7,0,4,1,6,0,0,11,34,True
+1642484,RayJ Dennis,RayJ Dennis,2,2,1,8,2,2,0,1,0,2,6,17,0,1,11,33,True
+1642843,Cooper Flagg,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642844,Dylan Harper,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642845,VJ Edgecombe,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642846,Ace Bailey,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642847,Jeremiah Fears,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642848,Tre Johnson,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642849,Nolan Traore,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642851,Kon Knueppel,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642852,Derik Queen,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642853,Rasheer Fleming,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642854,Asa Newell,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642856,Egor Dëmin,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642860,Will Riley,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642862,Liam McNeeley,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642864,Hugo González,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642867,Collin Murray-Boyles,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642868,Carter Bryant,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642875,Maxime Raynaud,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642877,Micah Peavy,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642878,Tyrese Proctor,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642879,Ben Saraf,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642883,Sion James,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642885,Mohamed Diawara,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642886,Koby Brea,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642905,Yang Hansen,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642907,Cedric Coward,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642914,Javon Small,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642920,Kobe Sanders,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642939,Miles Kelly,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642948,Ryan Nembhard,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642954,Will Richard,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642959,Chris Youngblood,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1642962,Drake Powell,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1643007,Taelon Peter,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+1643024,Chris Mañon,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False
+201142,Kevin Durant,Kevin Durant,98,124,182,342,152,286,22,42,22,46,116,284,0,0,592,1124,True
+201143,Al Horford,Al Horford,53,76,26,59,2,12,18,44,22,62,74,207,0,1,195,461,True
+201144,Mike Conley,Mike Conley,30,56,25,75,5,27,19,40,25,48,83,221,0,1,187,468,True
+201145,Jeff Green,Jeff Green,13,17,9,13,10,12,7,22,9,21,13,36,0,0,61,121,True
+201566,Russell Westbrook,Russell Westbrook,208,323,48,136,23,81,18,50,27,56,49,184,0,1,373,831,True
+201567,Kevin Love,Kevin Love,11,27,4,14,2,7,3,11,2,3,19,52,0,1,41,115,True
+201569,Eric Gordon,Eric Gordon,21,38,8,24,2,5,5,11,5,8,46,116,0,2,87,204,True
+201572,Brook Lopez,Brook Lopez,155,199,72,140,28,62,7,16,15,23,117,334,0,0,394,774,True
+201587,Nicolas Batum,Nicolas Batum,12,21,1,7,3,7,22,48,25,54,41,101,0,0,104,238,True
+201935,James Harden,James Harden,121,205,126,312,49,110,4,9,8,21,223,638,0,0,531,1295,True
+201939,Stephen Curry,Stephen Curry,104,162,84,182,65,130,24,55,17,30,269,693,1,6,564,1258,True
+201942,DeMar DeRozan,DeMar DeRozan,87,121,160,291,293,640,23,65,8,20,53,165,0,6,624,1308,True
+201950,Jrue Holiday,Jrue Holiday,93,132,35,95,18,40,18,60,13,42,77,204,0,0,254,573,True
+202331,Paul George,Paul George,59,80,25,67,65,155,7,21,7,28,82,218,0,1,245,570,True
+202685,Jonas Valanciunas,Jonas Valanciunas,177,260,113,218,47,112,0,1,0,2,8,34,0,0,345,627,True
+202691,Klay Thompson,Klay Thompson,48,71,29,85,68,168,17,57,43,99,156,397,0,0,361,877,True
+202695,Kawhi Leonard,Kawhi Leonard,84,116,78,171,70,146,8,17,3,11,67,162,0,0,310,623,True
+202696,Nikola Vučević,Nikola Vučević,180,273,194,336,47,108,7,16,4,11,118,293,0,1,550,1038,True
+202699,Tobias Harris,Tobias Harris,130,177,111,236,52,128,13,42,34,80,44,142,0,0,384,805,True
+202710,Jimmy Butler III,Jimmy Butler III,177,254,61,152,31,87,7,22,14,33,11,47,0,2,301,597,True
+203076,Anthony Davis,Anthony Davis,237,328,119,272,79,186,1,8,0,3,34,113,0,0,470,910,True
+203078,Bradley Beal,Bradley Beal,98,133,89,164,56,133,23,50,13,37,66,177,0,0,345,694,True
+203083,Andre Drummond,Andre Drummond,90,152,20,53,4,9,2,5,0,3,1,10,0,2,117,234,True
+203084,Harrison Barnes,Harrison Barnes,137,208,42,91,12,24,46,102,51,103,59,153,0,2,347,683,True
+203110,Draymond Green,Draymond Green,74,127,51,114,11,22,10,52,24,49,46,144,0,1,216,509,True
+203114,Khris Middleton,Khris Middleton,20,32,41,71,51,101,4,15,3,7,41,110,0,1,160,337,True
+203468,CJ McCollum,CJ McCollum,116,187,101,219,56,135,13,27,11,41,147,391,0,0,444,1000,True
+203471,Dennis Schröder,Dennis Schröder,87,155,58,162,64,138,10,23,8,13,109,332,0,4,336,827,True
+203482,Kelly Olynyk,Kelly Olynyk,70,110,23,53,8,26,3,3,3,7,27,69,0,0,134,268,True
+203484,Kentavious Caldwell-Pope,Kentavious Caldwell-Pope,56,76,15,34,55,104,20,67,21,52,72,211,0,0,239,544,True
+203501,Tim Hardaway Jr.,Tim Hardaway Jr.,50,73,27,62,31,88,18,43,25,70,125,344,0,0,276,680,True
+203507,Giannis Antetokounmpo,Giannis Antetokounmpo,561,749,93,224,125,283,0,1,0,2,14,59,0,1,793,1319,True
+203897,Zach LaVine,Zach LaVine,235,343,66,131,85,213,26,50,18,44,195,442,0,0,625,1223,True
+203903,Jordan Clarkson,Jordan Clarkson,34,59,64,154,19,48,6,12,6,14,72,203,0,3,201,493,True
+203914,Gary Harris,Gary Harris,9,14,3,13,3,5,11,27,5,16,20,58,0,0,51,133,True
+203924,Jerami Grant,Jerami Grant,68,147,18,76,20,56,15,39,28,76,65,180,0,0,214,574,True
+203926,Doug McDermott,Doug McDermott,4,8,1,3,1,5,10,20,3,8,31,73,0,0,50,117,True
+203932,Aaron Gordon,Aaron Gordon,139,215,24,58,26,52,17,38,14,27,44,106,0,1,264,497,True
+203935,Marcus Smart,Marcus Smart,17,26,27,77,8,13,8,24,5,16,36,98,0,3,101,257,True
+203944,Julius Randle,Julius Randle,206,294,108,256,33,75,9,38,13,36,86,239,0,1,455,939,True
+203952,Andrew Wiggins,Andrew Wiggins,112,194,95,203,39,94,14,36,11,24,105,288,0,0,376,839,True
+203954,Joel Embiid,Joel Embiid,49,78,36,77,32,83,0,0,0,0,23,77,0,0,140,315,True
+203967,Dario Saric,Dario Saric,11,20,2,9,1,3,1,2,1,2,5,22,0,0,21,58,True
+203992,Bogdan Bogdanović,Bogdan Bogdanović,37,68,43,82,25,53,11,30,12,32,82,226,0,1,210,492,True
+203994,Jusuf Nurkić,Jusuf Nurkić,85,136,49,102,2,9,2,4,3,8,27,92,0,1,168,352,True
+203999,Nikola Jokić,Nikola Jokić,310,431,278,486,60,116,4,5,4,10,128,294,2,22,786,1364,True
+204001,Kristaps Porziņģis,Kristaps Porziņģis,87,126,66,139,21,59,2,7,4,10,97,233,0,0,277,574,True
+204456,T.J. McConnell,T.J. McConnell,126,195,123,246,60,134,4,10,2,6,9,32,0,1,324,624,True

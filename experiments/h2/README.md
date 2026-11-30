@@ -20,6 +20,7 @@ its committed results. Raw run caches stay in `artifacts/`, which Git ignores.
 
 | 09 | [Anchored multi-agent on fresh H1 test shots](09_anchored_multi_agent/README.md) | H1 validation 200 + fresh test 400 shots | complete, exploratory | Training base rates fix the LLMs' overprediction (every LLM within 1.5 points of the 28% make rate), but multi-agent vs. matched single LLM: +0.0026 [−0.0005, +0.0055], no detectable difference. Anchored single LLM ties XGBoost + boxes (0.1903 each). Specialist "adjustments" were worse on validation |
 | 10 | [Matched inputs, with and without CV](10_matched_feature_comparison/README.md) | H1 validation 200 + test 500 shots never shown to an LLM | complete, exploratory | XGBoost, single LLM and multi-agent LLM each with 7 traditional features and with 7 pre-release box features added; identical inputs within each condition. None of 9 planned comparisons is detectable: CV effect XGBoost −0.0019, single −0.0008, multi +0.0008; multi − single −0.0008 (no CV), +0.0009 (CV); XGBoost + CV best (0.2098). $2.75 |
+| 11 | [Player-skill retrieval](11_player_skill_retrieval/README.md) | H1 validation 200 + the 446 remaining H1 test shots no LLM had seen | complete, exploratory | 2024-25 zone shooting given to XGBoost and the LLMs, plus the shooter's name to extra LLM conditions. None of 5 planned comparisons is detectable: prior season helps XGBoost −0.0011; the name adds +0.0003; multi − single −0.0010 (with name), −0.0021 (without); XGBoost + CV + PS best (0.1905); a plain average of the four specialists matches the LLM aggregator. $3.82 |
 
 Only **02** is the pre-registered H2 decision. 01 and 03–10 are exploratory
 and do not change it.
@@ -90,16 +91,30 @@ experiments/h2/
 │   ├── make_figures.py
 │   ├── results_validation/
 │   └── results_test/
-└── 10_matched_feature_comparison/
+├── 10_matched_feature_comparison/
+│   ├── README.md
+│   ├── protocol.md               frozen before any call (26d8a65)
+│   ├── features.py               the exact feature lists for every model
+│   ├── prompts_matched.py        09's prompts reduced by deletion only
+│   ├── prepare.py                selections + integrity checks (integrity.json)
+│   ├── fit_supervised.py         XGBoost / logistic regression on the matched features
+│   ├── run_experiments.py        LLM runner with a spending cap and prompt guards
+│   ├── analyze.py
+│   ├── make_figures.py
+│   ├── results/                  supervised predictions and timing
+│   ├── results_validation/
+│   └── results_test/
+└── 11_player_skill_retrieval/
     ├── README.md
-    ├── protocol.md               frozen before any call (26d8a65)
-    ├── features.py               the exact feature lists for every model
-    ├── prompts_matched.py        09's prompts reduced by deletion only
-    ├── prepare.py                selections + integrity checks (integrity.json)
-    ├── fit_supervised.py         XGBoost / logistic regression on the matched features
-    ├── run_experiments.py        LLM runner with a spending cap and prompt guards
-    ├── analyze.py
-    ├── make_figures.py
+    ├── protocol.md               committed before any validation call (e83c8f5)
+    ├── player_skill.py           2024-25 zone shooting, shrinkage, season checks
+    ├── build_player_table.py     nba_api pull -> player_prior_season.csv, data_audit.json
+    ├── contamination_probe.py    does the model claim to know 2025-26 stats?
+    ├── shared.py                 loads 10's modules unchanged
+    ├── features.py, prompts_ps.py  10's cv set + prior season (+ name); additions only
+    ├── prepare.py                selections + integrity checks
+    ├── fit_supervised.py         XGBoost + CV (reproduces 10) and + prior season
+    ├── run_experiments.py, analyze.py, make_figures.py
     ├── results/                  supervised predictions and timing
     ├── results_validation/
     └── results_test/
@@ -117,3 +132,5 @@ run every script from the repository root.
 - 08–10 tested exactly that on BasketEvent data: with the video box features and matched
   inputs, no LLM beat XGBoost and multi-agent did not beat single-agent. A clean confirmation
   would need a new game cohort (none exists in BasketEvent today)
+- 11 added prior-season player skill (and names for the LLMs): XGBoost still best, the name adds
+  nothing, and a plain average of the four specialists matches the LLM aggregator
