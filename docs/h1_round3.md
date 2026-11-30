@@ -86,6 +86,40 @@ P0 is scored instead, so the pre-release-only design gets its own test number.
 - Anything chosen by looking at test-split predictions; the test split is scored exactly once,
   after this file's results section records the frozen design.
 
-## Results
+## Development results (recorded before the test split was read)
 
-(Filled in after the runs.)
+Script: `scripts/h1_round3.py dev`. Summary: `reports/basketevent_h1_round3/summary.csv` and
+`dev_summary.json`. 7,726 shots, 184 games, 6 seeds averaged. The round's CV loop reproduced the
+existing D0 cross-validation exactly for seed 42 (largest difference 1e-16). All four quality
+features are defined for every cohort shot, and the recomputed release frames matched the cohort.
+
+| Step | Box vs plain XGBoost, Brier | 95% interval | Gain over last kept | 1 SE | Seeds > 0 | Kept |
+|---|---|---|---|---|---|---|
+| D0, nine boxes (reference) | -0.00093 | -0.00166 to -0.00016 | | | | |
+| P0, seven pre-release boxes | -0.00094 | -0.00169 to -0.00018 | | | | start |
+| T = P0, both tuned | -0.00057 | -0.00118 to +0.00001 | +0.00003 | 0.00019 | 5 | no |
+| Q = P0 + quality | **-0.00116** | -0.00193 to -0.00029 | +0.00023 | 0.00021 | 6 | **yes** |
+| I = Q + shot-type splits | -0.00110 | -0.00190 to -0.00024 | -0.00007 | 0.00010 | 2 | no |
+
+Seed-averaged Brier: plain D0 0.19620, plain tuned 0.19580, P0 0.19526, T 0.19523, Q 0.19503,
+I 0.19510.
+
+- **T:** the search almost always chose 100 trees at depth 2 (D0 uses 200). That helped plain
+  XGBoost (-0.00040, -0.00072 to -0.00010) but not the box model (+0.00003 gain), so tuning
+  *narrows* the gap. Not kept.
+- **Q:** kept, narrowly, as the rule is written: the gain is just over one standard error and its
+  own interval (-0.00018 to +0.00065) includes zero, but it is positive for all six seeds.
+- **I:** splitting by shot value did not help. Not kept.
+
+**Frozen design: Q** = P0 + the four quality features, D0's settings.
+
+**A caveat the rule does not catch.** Since T was not kept, Q is compared with plain XGBoost at
+D0's settings, as planned. But tuning was shown to help plain XGBoost, and this file says gains that
+"appear only when the plain model is left untuned" would not count. Against the tuned plain model
+(descriptive, outside the decision rule) Q's gap is -0.00077 (-0.00152 to +0.00005). So, added here
+before the test split is read: the test step also scores plain XGBoost tuned by the 5-fold search
+and P0 at D0's settings, as secondary comparisons. The primary comparison stays as planned.
+
+## Test results
+
+(Filled in after the single scoring.)

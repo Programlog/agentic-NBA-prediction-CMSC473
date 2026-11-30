@@ -1,0 +1,459 @@
+{
+  "protocol": "docs/h1_round3.md",
+  "seeds": [
+    42,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "grid": [
+    {
+      "max_depth": 2,
+      "min_child_weight": 10,
+      "n_estimators": 100
+    },
+    {
+      "max_depth": 2,
+      "min_child_weight": 10,
+      "n_estimators": 200
+    },
+    {
+      "max_depth": 2,
+      "min_child_weight": 10,
+      "n_estimators": 400
+    },
+    {
+      "max_depth": 2,
+      "min_child_weight": 50,
+      "n_estimators": 100
+    },
+    {
+      "max_depth": 2,
+      "min_child_weight": 50,
+      "n_estimators": 200
+    },
+    {
+      "max_depth": 2,
+      "min_child_weight": 50,
+      "n_estimators": 400
+    },
+    {
+      "max_depth": 2,
+      "min_child_weight": 100,
+      "n_estimators": 100
+    },
+    {
+      "max_depth": 2,
+      "min_child_weight": 100,
+      "n_estimators": 200
+    },
+    {
+      "max_depth": 2,
+      "min_child_weight": 100,
+      "n_estimators": 400
+    },
+    {
+      "max_depth": 3,
+      "min_child_weight": 10,
+      "n_estimators": 100
+    },
+    {
+      "max_depth": 3,
+      "min_child_weight": 10,
+      "n_estimators": 200
+    },
+    {
+      "max_depth": 3,
+      "min_child_weight": 10,
+      "n_estimators": 400
+    },
+    {
+      "max_depth": 3,
+      "min_child_weight": 50,
+      "n_estimators": 100
+    },
+    {
+      "max_depth": 3,
+      "min_child_weight": 50,
+      "n_estimators": 200
+    },
+    {
+      "max_depth": 3,
+      "min_child_weight": 50,
+      "n_estimators": 400
+    },
+    {
+      "max_depth": 3,
+      "min_child_weight": 100,
+      "n_estimators": 100
+    },
+    {
+      "max_depth": 3,
+      "min_child_weight": 100,
+      "n_estimators": 200
+    },
+    {
+      "max_depth": 3,
+      "min_child_weight": 100,
+      "n_estimators": 400
+    },
+    {
+      "max_depth": 4,
+      "min_child_weight": 10,
+      "n_estimators": 100
+    },
+    {
+      "max_depth": 4,
+      "min_child_weight": 10,
+      "n_estimators": 200
+    },
+    {
+      "max_depth": 4,
+      "min_child_weight": 10,
+      "n_estimators": 400
+    },
+    {
+      "max_depth": 4,
+      "min_child_weight": 50,
+      "n_estimators": 100
+    },
+    {
+      "max_depth": 4,
+      "min_child_weight": 50,
+      "n_estimators": 200
+    },
+    {
+      "max_depth": 4,
+      "min_child_weight": 50,
+      "n_estimators": 400
+    },
+    {
+      "max_depth": 4,
+      "min_child_weight": 100,
+      "n_estimators": 100
+    },
+    {
+      "max_depth": 4,
+      "min_child_weight": 100,
+      "n_estimators": 200
+    },
+    {
+      "max_depth": 4,
+      "min_child_weight": 100,
+      "n_estimators": 400
+    }
+  ],
+  "rows": [
+    {
+      "step": "D0 nine boxes (reference)",
+      "box_model": "boxes9_d0",
+      "plain_model": "plain_d0",
+      "note": "",
+      "shots": 7726,
+      "games": 184,
+      "h1_delta": -0.0009308038345921658,
+      "h1_lo": -0.0016622729961076072,
+      "h1_hi": -0.00015743114893254284,
+      "h1_per_seed": [
+        -0.0007279577991300349,
+        -0.000976982132335859,
+        -0.0009218966841129185,
+        -0.0009265538549012124,
+        -0.0008578065783489378,
+        -0.0009738268345991243
+      ]
+    },
+    {
+      "step": "P0 seven pre-release boxes",
+      "box_model": "P0",
+      "plain_model": "plain_d0",
+      "note": "",
+      "shots": 7726,
+      "games": 184,
+      "h1_delta": -0.0009352254993876387,
+      "h1_lo": -0.0016904098539492274,
+      "h1_hi": -0.00017536306382781973,
+      "h1_per_seed": [
+        -0.0008557282515588418,
+        -0.0008585345584655983,
+        -0.0009156625603810402,
+        -0.0009397494254502299,
+        -0.000910516333186198,
+        -0.0009453548164023857
+      ]
+    },
+    {
+      "step": "T = P0, both models tuned",
+      "box_model": "T",
+      "plain_model": "plain_tuned",
+      "note": "",
+      "shots": 7726,
+      "games": 184,
+      "h1_delta": -0.0005723391146446841,
+      "h1_lo": -0.0011770830389744738,
+      "h1_hi": 9.396658612437719e-06,
+      "h1_per_seed": [
+        -0.0003963541006726615,
+        -0.0005330183889025055,
+        -0.0004050106487067151,
+        -0.0006162985461683136,
+        -0.0007930534030742576,
+        -0.0005734382932132073
+      ],
+      "vs": "P0",
+      "gain": 3.492250246373396e-05,
+      "gain_lo": -0.00032037019659596374,
+      "gain_hi": 0.0004181883571895755,
+      "one_se": 0.0001884077943330457,
+      "seeds_positive": 5,
+      "gain_per_seed": [
+        7.02227685433765e-05,
+        7.903885842017178e-05,
+        4.387707487257808e-06,
+        6.301385092796763e-05,
+        0.00016751366031869663,
+        -1.364477314347301e-05
+      ],
+      "kept": false
+    },
+    {
+      "step": "Q = P0 + q_ball_frames, q_shooter_frames, q_unit_ratio, q_shooter_px",
+      "box_model": "Q",
+      "plain_model": "plain_d0",
+      "note": "",
+      "shots": 7726,
+      "games": 184,
+      "h1_delta": -0.0011648365043713089,
+      "h1_lo": -0.0019312066275032995,
+      "h1_hi": -0.0002928736638266709,
+      "h1_per_seed": [
+        -0.0012097335825590229,
+        -0.0012649935512761138,
+        -0.0009347842646862146,
+        -0.0010639294846071909,
+        -0.0011602058104248339,
+        -0.0011325478167029319
+      ],
+      "vs": "P0",
+      "gain": 0.00022961100498367006,
+      "gain_lo": -0.00018318043223037418,
+      "gain_hi": 0.0006521243550155463,
+      "one_se": 0.00021308795593008174,
+      "seeds_positive": 6,
+      "gain_per_seed": [
+        0.0003540053310001623,
+        0.00040645899281052666,
+        1.9121704305180565e-05,
+        0.00012418005915698638,
+        0.00024968947723866264,
+        0.00018719300030053954
+      ],
+      "kept": true
+    },
+    {
+      "step": "I = Q + release_height_bh_2pt, release_height_bh_3pt, defender_distance_bh_2pt, defender_distance_bh_3pt",
+      "box_model": "I",
+      "plain_model": "plain_d0",
+      "note": "",
+      "shots": 7726,
+      "games": 184,
+      "h1_delta": -0.0010952992099313315,
+      "h1_lo": -0.0018992720365653046,
+      "h1_hi": -0.00024495647092608166,
+      "h1_per_seed": [
+        -0.0011571768146583445,
+        -0.001112787491557897,
+        -0.0010321040210009833,
+        -0.001107259252916329,
+        -0.0009542190493678177,
+        -0.0009895484078828885
+      ],
+      "vs": "Q",
+      "gain": -6.953729443997722e-05,
+      "gain_lo": -0.00026916139340748353,
+      "gain_hi": 0.00013289630342114227,
+      "one_se": 0.00010256573898689433,
+      "seeds_positive": 2,
+      "gain_per_seed": [
+        -5.255676790064112e-05,
+        -0.00015220605971821843,
+        9.731975631480094e-05,
+        4.332976830914714e-05,
+        -0.0002059867610570143,
+        -0.00014299940882003814
+      ],
+      "kept": false
+    }
+  ],
+  "selected_settings_by_outer_fold": {
+    "plain_tuned": {
+      "0": {
+        "max_depth": 2,
+        "min_child_weight": 10,
+        "n_estimators": 100
+      },
+      "1": {
+        "max_depth": 2,
+        "min_child_weight": 100,
+        "n_estimators": 100
+      },
+      "2": {
+        "max_depth": 2,
+        "min_child_weight": 100,
+        "n_estimators": 100
+      },
+      "3": {
+        "max_depth": 2,
+        "min_child_weight": 100,
+        "n_estimators": 100
+      },
+      "4": {
+        "max_depth": 2,
+        "min_child_weight": 50,
+        "n_estimators": 100
+      }
+    },
+    "T": {
+      "0": {
+        "max_depth": 2,
+        "min_child_weight": 50,
+        "n_estimators": 100
+      },
+      "1": {
+        "max_depth": 2,
+        "min_child_weight": 10,
+        "n_estimators": 100
+      },
+      "2": {
+        "max_depth": 2,
+        "min_child_weight": 10,
+        "n_estimators": 100
+      },
+      "3": {
+        "max_depth": 2,
+        "min_child_weight": 100,
+        "n_estimators": 100
+      },
+      "4": {
+        "max_depth": 2,
+        "min_child_weight": 10,
+        "n_estimators": 100
+      }
+    },
+    "Q": {
+      "0": {},
+      "1": {},
+      "2": {},
+      "3": {},
+      "4": {}
+    },
+    "I": {
+      "0": {},
+      "1": {},
+      "2": {},
+      "3": {},
+      "4": {}
+    }
+  },
+  "frozen_design": {
+    "name": "Q",
+    "box_features": [
+      "defender_closing_bhps",
+      "defender_distance_bh",
+      "defender_hand_up",
+      "defenders_within_1bh",
+      "jump_bh",
+      "release_height_bh",
+      "shooter_speed_bhps",
+      "q_ball_frames",
+      "q_shooter_frames",
+      "q_unit_ratio",
+      "q_shooter_px"
+    ],
+    "tuned": false
+  },
+  "quality_and_split_feature_summary": {
+    "q_ball_frames": {
+      "count": 15800.0,
+      "mean": 0.9687737341772152,
+      "std": 0.11249916234884008,
+      "min": 0.125,
+      "25%": 1.0,
+      "50%": 1.0,
+      "75%": 1.0,
+      "max": 1.0
+    },
+    "q_shooter_frames": {
+      "count": 15800.0,
+      "mean": 0.9836829415310429,
+      "std": 0.07338218775682198,
+      "min": 0.047619047619047616,
+      "25%": 1.0,
+      "50%": 1.0,
+      "75%": 1.0,
+      "max": 1.0
+    },
+    "q_unit_ratio": {
+      "count": 15800.0,
+      "mean": 0.9720950489701043,
+      "std": 0.1520492094002718,
+      "min": 0.3548387096774194,
+      "25%": 0.8840579710144928,
+      "50%": 0.9711736308958532,
+      "75%": 1.0468891019855595,
+      "max": 2.0254237288135593
+    },
+    "q_shooter_px": {
+      "count": 15800.0,
+      "mean": 151.5632594936709,
+      "std": 30.305967655854488,
+      "min": 19.0,
+      "25%": 132.0,
+      "50%": 151.0,
+      "75%": 170.0,
+      "max": 332.0
+    },
+    "release_height_bh_2pt": {
+      "count": 8904.0,
+      "mean": 1.2419167887103855,
+      "std": 0.4424870935103713,
+      "min": 0.003816793893129771,
+      "25%": 1.0344237128011338,
+      "50%": 1.3108541233541233,
+      "75%": 1.5384615384615385,
+      "max": 3.0060975609756095
+    },
+    "release_height_bh_3pt": {
+      "count": 6896.0,
+      "mean": 1.5006675313716646,
+      "std": 0.33036645165419243,
+      "min": 0.017857142857142856,
+      "25%": 1.3835721991061796,
+      "50%": 1.5441518987341771,
+      "75%": 1.6866554498133446,
+      "max": 3.360544217687075
+    },
+    "defender_distance_bh_2pt": {
+      "count": 8870.0,
+      "mean": 0.7243394967575824,
+      "std": 0.527225966565146,
+      "min": 0.006535947712418301,
+      "25%": 0.4024818198389838,
+      "50%": 0.5891081084896429,
+      "75%": 0.8883899904048607,
+      "max": 8.212750171598035
+    },
+    "defender_distance_bh_3pt": {
+      "count": 6876.0,
+      "mean": 1.0262126997310737,
+      "std": 0.6714249723254604,
+      "min": 0.005714285714285714,
+      "25%": 0.6252458956491463,
+      "50%": 0.857458041625232,
+      "75%": 1.2339840130945197,
+      "max": 13.766579025340386
+    }
+  }
+}
