@@ -1,0 +1,134 @@
+{
+ "S01": {
+  "catch_and_shoot": "no",
+  "dribbles": "2"
+ },
+ "S02": {
+  "catch_and_shoot": "yes",
+  "dribbles": "0"
+ },
+ "S03": {
+  "catch_and_shoot": "no",
+  "dribbles": "2"
+ },
+ "S04": {
+  "catch_and_shoot": "yes",
+  "dribbles": "0"
+ },
+ "S05": {
+  "catch_and_shoot": "no",
+  "dribbles": "3+",
+  "note": "box jumps to a defender -57..-48"
+ },
+ "S06": {
+  "catch_and_shoot": "yes",
+  "dribbles": "0",
+  "note": "detected release looks early (ball at chest at +0)"
+ },
+ "S07": {
+  "catch_and_shoot": "yes",
+  "dribbles": "0"
+ },
+ "S08": {
+  "catch_and_shoot": "no",
+  "dribbles": "3+"
+ },
+ "S09": {
+  "catch_and_shoot": "no",
+  "dribbles": "0",
+  "note": "caught ~1.3 s before release, no dribble"
+ },
+ "S10": {
+  "catch_and_shoot": "yes",
+  "dribbles": "0"
+ },
+ "S11": {
+  "catch_and_shoot": "no",
+  "dribbles": "0",
+  "note": "loose/deflected ball picked up; possibly 1 dribble"
+ },
+ "S12": {
+  "catch_and_shoot": "yes",
+  "dribbles": "0"
+ },
+ "S13": {
+  "catch_and_shoot": "unclear",
+  "dribbles": "1",
+  "note": "low catch or one dribble"
+ },
+ "S14": {
+  "catch_and_shoot": "no",
+  "dribbles": "3+"
+ },
+ "S15": {
+  "catch_and_shoot": "no",
+  "dribbles": "3+"
+ },
+ "S16": {
+  "catch_and_shoot": "no",
+  "dribbles": "1"
+ },
+ "S17": {
+  "catch_and_shoot": "no",
+  "dribbles": "3+"
+ },
+ "S18": {
+  "catch_and_shoot": "unclear",
+  "dribbles": "unclear",
+  "note": "box jumps between players"
+ },
+ "S19": {
+  "catch_and_shoot": "unclear",
+  "dribbles": "unclear",
+  "note": "clip starts at -51; +0 not yet shooting"
+ },
+ "S20": {
+  "catch_and_shoot": "no",
+  "dribbles": "1"
+ },
+ "S21": {
+  "catch_and_shoot": "no",
+  "dribbles": "3+"
+ },
+ "S22": {
+  "catch_and_shoot": "yes",
+  "dribbles": "0"
+ },
+ "S23": {
+  "catch_and_shoot": "yes",
+  "dribbles": "0"
+ },
+ "S24": {
+  "catch_and_shoot": "no",
+  "dribbles": "3+"
+ },
+ "S25": {
+  "catch_and_shoot": "yes",
+  "dribbles": "0"
+ },
+ "S26": {
+  "catch_and_shoot": "no",
+  "dribbles": "2"
+ },
+ "S27": {
+  "catch_and_shoot": "no",
+  "dribbles": "3+"
+ },
+ "S28": {
+  "catch_and_shoot": "no",
+  "dribbles": "3+"
+ },
+ "S29": {
+  "catch_and_shoot": "no",
+  "dribbles": "2"
+ },
+ "S30": {
+  "catch_and_shoot": "unclear",
+  "dribbles": "3+",
+  "note": "ball lost from view -21..-12; possible pass and return"
+ },
+ "S31": {
+  "catch_and_shoot": "no",
+  "dribbles": "3+"
+ }
+}

@@ -20,7 +20,7 @@ from scripts import h1_round4 as r4
 VIDEOS = Path("data/basketevent")
 WORK = Path("artifacts/h1_tracking_video")
 REPORT = Path("reports/basketevent_h1_tracking_video")
-BACK, STEP, TILE, COLS = 75, 3, 220, 6
+BACK, STEP, TILE, COLS = 75, 3, 300, 6
 
 
 def sample() -> pd.DataFrame:
@@ -67,7 +67,7 @@ def sheet(path: Path, shooter: np.ndarray, r: int) -> np.ndarray:
         if img is not None and box is not None:
             last = box
             x, y, w, h = box
-            cx, cy, side = x + w / 2, y + h / 2, 3.5 * h
+            cx, cy, side = x + w / 2, y + h / 2, 2.5 * h
             x0, y0 = int(cx - side / 2), int(cy - side / 2)
             pad = int(side)
             big = cv2.copyMakeBorder(img, pad, pad, pad, pad, cv2.BORDER_CONSTANT)
@@ -103,11 +103,11 @@ def sheets() -> None:
     for n, i in enumerate(order, start=1):
         row = shots.loc[i]
         sid = f"S{n:02d}"
-        clip = labels(row.game_id)[row.clip]
+        clip = labels(row["game_id"])[row["clip"]]
         shooter = be.steady_causal(be.boxes(clip[r4.shooter_keys(clip)[0]]))
-        video = VIDEOS / row.clip.replace(".json", ".mp4")
-        cv2.imwrite(str(out / f"{sid}.jpg"), sheet(video, shooter, int(row.release_frame)))
-        key[sid] = row.shot_id
+        video = VIDEOS / row["clip"].replace(".json", ".mp4")
+        cv2.imwrite(str(out / f"{sid}.jpg"), sheet(video, shooter, int(row["release_frame"])))
+        key[sid] = row["shot_id"]
     write_json(WORK / "sealed_key.json", key)
     print(f"{len(key)} sheets in {out}")
 

@@ -14,7 +14,8 @@ sample involves no choice.
 
 For each shot there is one contact sheet: frames r-75..r (3 s before the cohort's release frame
 r), every 3rd frame (26 tiles). Each tile is cropped around the shooter's box at that frame (side
-3.5 box heights), with the box outlined, and is labelled only with its frame offset from release.
+2.5 box heights; changed from 3.5 after the first sheet showed the ball too small to see, before any
+annotation was recorded), with the box outlined, and is labelled only with its frame offset from release.
 Sheets get shuffled IDs (seed 42). The key from ID to shot is written to a file that is not read
 until all annotations are committed. No feature value, outcome or frame after release appears.
 
