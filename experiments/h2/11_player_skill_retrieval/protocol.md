@@ -172,3 +172,10 @@ XGBoost probabilities, and the outcome.
    naturally say things like "The shooter is shooting from 25 ft", so 3 of 5 smoke shots in
    `llm_single_budget_ps` failed as "leaks". The guard now refuses the full name and the name
    sentence's clause "You may use what you know about this player" instead; a test covers both.
+2. **Validation, supervised reproduction check (pipeline).** The refit `xgboost_cv` first
+   differed from experiment 10's saved predictions by 3e-8. Each seed's model was identical to
+   10's saved models (difference 0); the gap came from averaging the six seeds in float32, where
+   10 had averaged in float64. Predictions are now cast to float64 before averaging and
+   reproduce 10's validation and test predictions to 1e-16, under the 1e-9 rule above.
+3. **Figures, layout only.** After the first validation figures: colours per model, legend moved
+   below the bucket chart, wider paired-effects figure. No numbers changed.
