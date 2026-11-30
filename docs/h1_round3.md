@@ -120,6 +120,27 @@ D0's settings, as planned. But tuning was shown to help plain XGBoost, and this 
 before the test split is read: the test step also scores plain XGBoost tuned by the 5-fold search
 and P0 at D0's settings, as secondary comparisons. The primary comparison stays as planned.
 
-## Test results
+## Test results (scored once; exploratory)
 
-(Filled in after the single scoring.)
+`scripts/h1_round3.py final`, fit on the 152 training games, six seeds averaged, 1,546 test shots
+in 34 games. Output: `reports/basketevent_h1_round3/test/`. Plain XGBoost at D0's settings scored
+0.2010, the same as the frozen H1 run.
+
+| Comparison | Brier difference | 95% interval |
+|---|---|---|
+| **Q minus plain XGBoost (primary)** | **-0.00046** | -0.00212 to +0.00122 |
+| Q minus tuned plain XGBoost | -0.00059 | -0.00213 to +0.00080 |
+| P0 (seven pre-release boxes) minus plain | -0.00080 | -0.00254 to +0.00079 |
+| Q minus P0 (the quality features' own effect) | +0.00034 | -0.00073 to +0.00153 |
+| Frozen H1, D0 nine boxes (reference) | -0.00067 | -0.00237 to +0.00096 |
+
+Brier: plain 0.20101, tuned plain 0.20114, P0 0.20021, Q 0.20055. Q beat plain XGBoost for all six
+seeds (-0.00015 to -0.00077).
+
+**Reading.** The round did not make XGBoost + CV detectably better than plain XGBoost. The quality
+features, kept narrowly in development, made the box model slightly *worse* on test (+0.00034), so
+their development gain looks like noise of the size the rule's one-standard-error margin allows.
+Tuning helped plain XGBoost in development but not on test, and never helped the box model. The
+seven pre-release boxes alone gave the largest test gap (-0.00080), in line with every earlier
+estimate (-0.0007 to -0.0019): the box features help a little, consistently, and no change tried in
+four rounds has made that gap larger or its interval exclude zero on 1,546 test shots.

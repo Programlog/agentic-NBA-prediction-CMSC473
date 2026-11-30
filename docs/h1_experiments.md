@@ -408,6 +408,29 @@ the baseline and 51% for the box model).
 - **Intuition:** with a 29% make rate and predictions that rarely reach 50%, accuracy cannot
   tell these models apart. Brier score and log loss remain the right measures for H1.
 
+## 29. Round 3: tuning, measurement quality, shot-type splits (exploratory, after the test run)
+
+Plan and decision rule written down and committed before running (`h1_round3.md`), with the
+box-error round's lesson built in: every design averaged over six seeds, and a step kept only if
+its gain exceeds one bootstrap standard error *and* is positive for at least 5 of 6 seeds. Starts
+from P0 = D0 with only the seven pre-release box features (§ experiment 10). Script:
+`scripts/h1_round3.py`; output `reports/basketevent_h1_round3/`.
+
+| Step (development CV, 7,726 shots) | Box vs plain | Gain over last kept | 1 SE | Seeds > 0 | Kept |
+|---|---|---|---|---|---|
+| P0 seven pre-release boxes | -0.00094 (-0.00169 to -0.00018) | | | | start |
+| T both models tuned (nested search) | -0.00057 (-0.00118 to +0.00001) | +0.00003 | 0.00019 | 5 | no |
+| Q + four measurement-quality features | -0.00116 (-0.00193 to -0.00029) | +0.00023 | 0.00021 | 6 | yes |
+| I + release height, defender distance split by 2s/3s | -0.00110 (-0.00190 to -0.00024) | -0.00007 | 0.00010 | 2 | no |
+
+Test split, scored once (1,546 shots): Q minus plain XGBoost -0.00046 (-0.00212 to +0.00122);
+P0 minus plain -0.00080 (-0.00254 to +0.00079); Q minus P0 +0.00034 (-0.00073 to +0.00153).
+
+- **Intuition:** tuning mostly picked fewer trees, which helped the plain model and not the box
+  model. The quality features' development gain did not carry to test. Four rounds and 12
+  reasonable changes have not widened the gap; the box features' small effect (about -0.0008) looks
+  like what release-time 2D boxes carry, and only more shots would narrow its interval.
+
 ## What is left
 
 - Optional: recover the multi-shot clips with the leak audit, to tighten the interval.

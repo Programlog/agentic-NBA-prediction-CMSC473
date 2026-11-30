@@ -1,0 +1,94 @@
+{
+  "protocol": "docs/h1_round3.md",
+  "design": {
+    "name": "Q",
+    "box_features": [
+      "defender_closing_bhps",
+      "defender_distance_bh",
+      "defender_hand_up",
+      "defenders_within_1bh",
+      "jump_bh",
+      "release_height_bh",
+      "shooter_speed_bhps",
+      "q_ball_frames",
+      "q_shooter_frames",
+      "q_unit_ratio",
+      "q_shooter_px"
+    ],
+    "tuned": false
+  },
+  "settings": {
+    "plain": {},
+    "boxes": {},
+    "plain_tuned": {
+      "max_depth": 2,
+      "min_child_weight": 100,
+      "n_estimators": 100
+    },
+    "p0": {}
+  },
+  "seeds": [
+    42,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "fit_on": "training games only",
+  "shots": 1546,
+  "games": 34,
+  "brier": {
+    "boxes": 0.20055019327922588,
+    "p0": 0.20021402465833837,
+    "plain": 0.2010106171671684,
+    "plain_tuned": 0.2011406499931628
+  },
+  "boxes_minus_plain": {
+    "delta": -0.0004604238879424854,
+    "lo": -0.0021172619846675216,
+    "hi": 0.0012205424260642954,
+    "se": 0.0008514807170234228,
+    "shots": 1546,
+    "games": 34
+  },
+  "secondary": {
+    "boxes_minus_plain_tuned": {
+      "delta": -0.0005904567139369103,
+      "lo": -0.002129906011034806,
+      "hi": 0.0007993631186271903,
+      "se": 0.0007472625330770399,
+      "shots": 1546,
+      "games": 34
+    },
+    "p0_minus_plain": {
+      "delta": -0.0007965925088300316,
+      "lo": -0.0025392424812613118,
+      "hi": 0.0007941648168934105,
+      "se": 0.0008503590046313067,
+      "shots": 1546,
+      "games": 34
+    },
+    "boxes_minus_p0": {
+      "delta": 0.0003361686208875462,
+      "lo": -0.0007305604073657971,
+      "hi": 0.0015288197901505483,
+      "se": 0.0005763724993664147,
+      "shots": 1546,
+      "games": 34
+    }
+  },
+  "per_seed": {
+    "42": -0.00050171619753319,
+    "1": -0.0002701063462086617,
+    "2": -0.0007661959347572097,
+    "3": -0.00023658189352862203,
+    "4": -0.000623029056263409,
+    "5": -0.0001538773856032218
+  },
+  "frozen_h1_reference": {
+    "delta": -0.00067,
+    "lo": -0.00237,
+    "hi": 0.00096
+  }
+}
