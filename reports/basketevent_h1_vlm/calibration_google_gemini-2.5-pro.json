@@ -1,0 +1,16 @@
+{
+  "model": "google/gemini-2.5-pro",
+  "sheets": 31,
+  "errors": 0,
+  "catch_and_shoot": {
+    "clear_both": 27,
+    "agreement": 0.6666666666666666
+  },
+  "dribbles": {
+    "clear_both": 29,
+    "within_1": 0.7241379310344828,
+    "exact": 0.4482758620689655
+  },
+  "pass": false,
+  "spent_usd_cumulative": 0.18925924999999996
+}

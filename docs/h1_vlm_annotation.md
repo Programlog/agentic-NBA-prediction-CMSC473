@@ -51,3 +51,36 @@ No pass or fail decides anything downstream; this is a measurement result.
 
 Script: `scripts/h1_vlm_annotation.py` (`download`, `sheets`, `calibrate`, `annotate`, `analyze`).
 Output: `reports/basketevent_h1_vlm/`.
+
+
+## Results: stopped at the calibration gate
+
+Run 2026-12-01. Neither model passed, so, as planned, the study stopped there: no new video was
+downloaded, no sample sheet was made, and no outcome was read. Total OpenRouter spend was
+**$0.19** (ledger in `artifacts/h1_vlm/ledger.jsonl`, gitignored). Outputs:
+`reports/basketevent_h1_vlm/calibration_*.{csv,json}`.
+
+| Model | Catch-and-shoot agreement (clear to both) | Dribbles within +/-1 | Dribbles exact | Cost | Gate |
+|---|---|---|---|---|---|
+| gemini-2.5-flash | 74% (27) | 72% (29) | 62% | $0.04 | fail |
+| gemini-2.5-pro | 67% (27) | 72% (29) | 45% | $0.15 | fail |
+| *Box features, for comparison (spot-check)* | *78% (27)* | *72% (29)* | *45%* | | |
+
+- **gemini-2.5-flash** answered "no" to catch-and-shoot on 30 of 31 sheets, so it barely
+  discriminates.
+- **gemini-2.5-pro** split catch-and-shoot more evenly, but matched the references less often,
+  and it undercounted dribbles on long dribbling possessions (reference 3+, answer 1, on 6 sheets).
+- **Both rated almost every shot "contested"** (flash 27 of 31, pro 22 of 31), so their contest
+  labels carry little information.
+
+**Reading.** On these contact sheets, general vision-language models agree with the assistant's
+reference no better than the box features do. So they cannot serve as an independent, more
+accurate annotator of possession or contest, and the plan's main run would not have told us what
+the box features measure. Possible reasons:
+- small, fast-moving ball in 300-pixel tiles;
+- frames 0.12 s apart;
+- the questions need tracking one player through 26 tiles.
+
+Either a human annotator or a purpose-built ball tracker on full-resolution video would be needed.
+The new BasketEvent video (277 validation-game jump shots) is still available for that, at
+revision `5b9f19af`.
