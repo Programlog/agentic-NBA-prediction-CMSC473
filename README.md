@@ -13,6 +13,7 @@ For a quick review of the project, use the following resources:
 | --- | --- |
 | [H1 results](docs/h1_results.md) | Frozen computer-vision comparison, Brier scores, confidence intervals, calibration, and limitations |
 | [H2 results](experiments/h2/02_final_test_100/README.md) | Frozen multi-agent versus single-agent comparison, statistical evidence, and traditional ML baselines |
+| [Matched-input comparison (experiment 10)](experiments/h2/10_matched_feature_comparison/README.md) | Exploratory: XGBoost, single LLM and multi-agent LLM, each with and without CV features, on the same 500 BasketEvent test shots with identical predictor information |
 | [Proposal completion audit](docs/proposal_completion_audit.md) | Comparison of the original proposal with the implemented and evaluated work |
 | [Research-claim consistency audit](docs/final_research_claim_audit.md) | Supported findings, required qualifications, and claims that should not be made |
 | [Reproducibility audit](docs/final_reproducibility_audit.md) | Verified tests, dependency-lock consistency, committed artifacts, and independent-reproduction limitations |
@@ -29,6 +30,7 @@ For a quick review of the project, use the following resources:
 - H1 found a small improvement from video-box-derived features, but its held-out confidence interval includes zero.
 - H2 found a multi-agent advantage over the budget-matched single-agent LLM in the frozen experiment, but XGBoost remained the stronger predictor.
 - H1 and H2 use different datasets and shot cohorts. Their scores must not be presented as a unified, directly comparable model leaderboard.
+- Exploratory experiments 08–10 do compare XGBoost and the LLMs on the same BasketEvent test shots; experiment 10 also matches their inputs exactly. Those shots come from the H1 test games, so these comparisons are exploratory and do not replace the frozen H1 or H2 results. In experiment 10 no model was detectably better than another.
 - The video-box features are image-based proxies, not independently validated physical shooting measurements.
 - Local automated tests and CLI help checks passed during the final audits, but complete independent end-to-end reproduction was not established.
 
@@ -41,7 +43,7 @@ For setup commands and detailed experiment instructions, see [Setup and reproduc
 | **H1 — Computer vision** | XGBoost with vs. without video-derived features | Small improvement across development and held-out games; held-out confidence interval includes zero. |
 | **H2 — Agentic AI** | Multi-agent vs. single-agent LLMs with matched inputs and call budgets; XGBoost reference | Frozen small-model test supports H2 against the budget-matched LLM, but not against XGBoost. Later stronger-model and calibration experiments limit the generality of the advantage. |
 
-Both primary held-out evaluations are complete. Follow-up experiments are reported separately from frozen results.
+Both primary held-out evaluations are complete. Follow-up experiments are reported separately from frozen results. The exploratory [matched-input comparison](experiments/h2/10_matched_feature_comparison/README.md) (experiment 10) runs all three architectures with and without CV features on the same 500 BasketEvent test shots; none of its nine planned comparisons showed a detectable difference.
 
 ## H1 — Computer vision
 
@@ -154,6 +156,9 @@ Primary paired Brier difference (multi − budget-matched single): **−0.0252**
 | 05 | [Stronger model: GPT-6 Luna](experiments/h2/05_stronger_model/README.md) | Complete, exploratory; multi and single tie |
 | 06 | [Shooter history and player-name contamination](experiments/h2/06_shooter_history/README.md) | Complete, exploratory; small history benefit, XGBoost remains best |
 | 07 | [Prompt tuning, similar shots, and XGBoost as a tool](experiments/h2/07_prompt_tuning/README.md) | Complete, exploratory; 1,000 test shots, tool-assisted LLM ties XGBoost largely by copying it |
+| 08 | [All four systems on the same H1 test shots](experiments/h2/08_unified_cv_comparison/README.md) | Complete, exploratory; 200 BasketEvent test shots; multi-agent does not beat the matched single LLM; LLMs overpredict makes |
+| 09 | [Anchored multi-agent on fresh H1 test shots](experiments/h2/09_anchored_multi_agent/README.md) | Complete, exploratory; 400 test shots; base rates fix overprediction; multi = single; anchored single LLM ties XGBoost + boxes |
+| 10 | [Matched inputs, with and without CV](experiments/h2/10_matched_feature_comparison/README.md) | Complete, exploratory; 500 test shots, 10 models, identical inputs within each condition; no detectable difference in any of 9 planned comparisons |
 
 [Complete H2 experiment directory and reproduction index](experiments/h2/README.md). Only experiment 02 determines the frozen H2 decision.
 

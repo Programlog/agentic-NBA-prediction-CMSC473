@@ -1,0 +1,1192 @@
+{
+  "protocol": "experiments/h2/10_matched_feature_comparison/protocol.md",
+  "split": "test",
+  "shots": 500,
+  "games": 33,
+  "make_rate": 0.308,
+  "shots_every_model_succeeded": 500,
+  "metrics_common_shots": [
+    {
+      "model": "constant",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21422039451014235,
+      "log_loss": 0.6201474468335596,
+      "roc_auc": 0.5,
+      "accuracy": 0.692,
+      "mean_p_make": 0.2750698540825831,
+      "make_rate": 0.308,
+      "ece": 0.032930145917416886,
+      "calibration": {
+        "intercept": null,
+        "slope": null
+      }
+    },
+    {
+      "model": "logistic_regression",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21256415942380744,
+      "log_loss": 0.6166148247961348,
+      "roc_auc": 0.568932512574131,
+      "accuracy": 0.692,
+      "mean_p_make": 0.2696625052979402,
+      "make_rate": 0.308,
+      "ece": 0.04973861770113161,
+      "calibration": {
+        "intercept": -0.059905003239274154,
+        "slope": 0.747194338607646
+      }
+    },
+    {
+      "model": "xgboost",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21172792908672858,
+      "log_loss": 0.6143365164449726,
+      "roc_auc": 0.579498536145935,
+      "accuracy": 0.692,
+      "mean_p_make": 0.2687921483417352,
+      "make_rate": 0.308,
+      "ece": 0.04640626683831216,
+      "calibration": {
+        "intercept": 0.03011699331617821,
+        "slope": 0.8333682377517997
+      }
+    },
+    {
+      "model": "xgboost_boxes",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.20980862322849492,
+      "log_loss": 0.6106297329764934,
+      "roc_auc": 0.5923354102544853,
+      "accuracy": 0.692,
+      "mean_p_make": 0.2727773925264676,
+      "make_rate": 0.308,
+      "ece": 0.03522260747353239,
+      "calibration": {
+        "intercept": 0.09402326805106716,
+        "slope": 0.9162593526625404
+      }
+    },
+    {
+      "model": "llm_single_tab",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21319769600000002,
+      "log_loss": 0.618508169258641,
+      "roc_auc": 0.5467213422415734,
+      "accuracy": 0.692,
+      "mean_p_make": 0.27434,
+      "make_rate": 0.308,
+      "ece": 0.045496,
+      "calibration": {
+        "intercept": -0.21065056688021597,
+        "slope": 0.6110667694548771
+      }
+    },
+    {
+      "model": "llm_single_cv",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.211732052,
+      "log_loss": 0.6153498731905468,
+      "roc_auc": 0.5590702649951205,
+      "accuracy": 0.696,
+      "mean_p_make": 0.27031600000000006,
+      "make_rate": 0.308,
+      "ece": 0.045624000000000005,
+      "calibration": {
+        "intercept": -0.03880644337271022,
+        "slope": 0.7708830873846608
+      }
+    },
+    {
+      "model": "llm_single_budget_tab",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21293720200000002,
+      "log_loss": 0.617863387901069,
+      "roc_auc": 0.5535808122513325,
+      "accuracy": 0.692,
+      "mean_p_make": 0.27435000000000004,
+      "make_rate": 0.308,
+      "ece": 0.045369999999999994,
+      "calibration": {
+        "intercept": -0.1726370392722293,
+        "slope": 0.6502820497952726
+      }
+    },
+    {
+      "model": "llm_single_budget_cv",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21210402800000003,
+      "log_loss": 0.616079218911214,
+      "roc_auc": 0.5672246828316192,
+      "accuracy": 0.692,
+      "mean_p_make": 0.26485200000000003,
+      "make_rate": 0.308,
+      "ece": 0.06483200000000001,
+      "calibration": {
+        "intercept": 0.016567115558233803,
+        "slope": 0.8038250814403453
+      }
+    },
+    {
+      "model": "llm_multi_tab",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21218525288,
+      "log_loss": 0.6161047297647311,
+      "roc_auc": 0.550578034682081,
+      "accuracy": 0.692,
+      "mean_p_make": 0.2745116,
+      "make_rate": 0.308,
+      "ece": 0.05239559999999999,
+      "calibration": {
+        "intercept": -0.06792872361626678,
+        "slope": 0.7588650625611773
+      }
+    },
+    {
+      "model": "llm_multi_cv",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.213019652,
+      "log_loss": 0.6185277822734836,
+      "roc_auc": 0.5704245176788529,
+      "accuracy": 0.692,
+      "mean_p_make": 0.249296,
+      "make_rate": 0.308,
+      "ece": 0.05870400000000002,
+      "calibration": {
+        "intercept": 0.2053690501499817,
+        "slope": 0.9149904961319332
+      }
+    }
+  ],
+  "metrics_all_attempted": [
+    {
+      "model": "constant",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21422039451014235,
+      "log_loss": 0.6201474468335596,
+      "roc_auc": 0.5,
+      "accuracy": 0.692,
+      "mean_p_make": 0.2750698540825831,
+      "make_rate": 0.308,
+      "ece": 0.032930145917416886,
+      "calibration": {
+        "intercept": null,
+        "slope": null
+      }
+    },
+    {
+      "model": "logistic_regression",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21256415942380744,
+      "log_loss": 0.6166148247961348,
+      "roc_auc": 0.568932512574131,
+      "accuracy": 0.692,
+      "mean_p_make": 0.2696625052979402,
+      "make_rate": 0.308,
+      "ece": 0.04973861770113161,
+      "calibration": {
+        "intercept": -0.059905003239274154,
+        "slope": 0.747194338607646
+      }
+    },
+    {
+      "model": "xgboost",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21172792908672858,
+      "log_loss": 0.6143365164449726,
+      "roc_auc": 0.579498536145935,
+      "accuracy": 0.692,
+      "mean_p_make": 0.2687921483417352,
+      "make_rate": 0.308,
+      "ece": 0.04640626683831216,
+      "calibration": {
+        "intercept": 0.03011699331617821,
+        "slope": 0.8333682377517997
+      }
+    },
+    {
+      "model": "xgboost_boxes",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.20980862322849492,
+      "log_loss": 0.6106297329764934,
+      "roc_auc": 0.5923354102544853,
+      "accuracy": 0.692,
+      "mean_p_make": 0.2727773925264676,
+      "make_rate": 0.308,
+      "ece": 0.03522260747353239,
+      "calibration": {
+        "intercept": 0.09402326805106716,
+        "slope": 0.9162593526625404
+      }
+    },
+    {
+      "model": "llm_single_tab",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21319769600000002,
+      "log_loss": 0.618508169258641,
+      "roc_auc": 0.5467213422415734,
+      "accuracy": 0.692,
+      "mean_p_make": 0.27434,
+      "make_rate": 0.308,
+      "ece": 0.045496,
+      "calibration": {
+        "intercept": -0.21065056688021597,
+        "slope": 0.6110667694548771
+      }
+    },
+    {
+      "model": "llm_single_cv",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.211732052,
+      "log_loss": 0.6153498731905468,
+      "roc_auc": 0.5590702649951205,
+      "accuracy": 0.696,
+      "mean_p_make": 0.27031600000000006,
+      "make_rate": 0.308,
+      "ece": 0.045624000000000005,
+      "calibration": {
+        "intercept": -0.03880644337271022,
+        "slope": 0.7708830873846608
+      }
+    },
+    {
+      "model": "llm_single_budget_tab",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21293720200000002,
+      "log_loss": 0.617863387901069,
+      "roc_auc": 0.5535808122513325,
+      "accuracy": 0.692,
+      "mean_p_make": 0.27435000000000004,
+      "make_rate": 0.308,
+      "ece": 0.045369999999999994,
+      "calibration": {
+        "intercept": -0.1726370392722293,
+        "slope": 0.6502820497952726
+      }
+    },
+    {
+      "model": "llm_single_budget_cv",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21210402800000003,
+      "log_loss": 0.616079218911214,
+      "roc_auc": 0.5672246828316192,
+      "accuracy": 0.692,
+      "mean_p_make": 0.26485200000000003,
+      "make_rate": 0.308,
+      "ece": 0.06483200000000001,
+      "calibration": {
+        "intercept": 0.016567115558233803,
+        "slope": 0.8038250814403453
+      }
+    },
+    {
+      "model": "llm_multi_tab",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.21218525288,
+      "log_loss": 0.6161047297647311,
+      "roc_auc": 0.550578034682081,
+      "accuracy": 0.692,
+      "mean_p_make": 0.2745116,
+      "make_rate": 0.308,
+      "ece": 0.05239559999999999,
+      "calibration": {
+        "intercept": -0.06792872361626678,
+        "slope": 0.7588650625611773
+      }
+    },
+    {
+      "model": "llm_multi_cv",
+      "shots": 500,
+      "succeeded": 500,
+      "failed": 0,
+      "brier": 0.213019652,
+      "log_loss": 0.6185277822734836,
+      "roc_auc": 0.5704245176788529,
+      "accuracy": 0.692,
+      "mean_p_make": 0.249296,
+      "make_rate": 0.308,
+      "ece": 0.05870400000000002,
+      "calibration": {
+        "intercept": 0.2053690501499817,
+        "slope": 0.9149904961319332
+      }
+    }
+  ],
+  "metrics_exploratory_nine_box_xgboost": {
+    "model": "xgboost_boxes_h1_nine",
+    "shots": 500,
+    "succeeded": 500,
+    "failed": 0,
+    "brier": 0.20984277899279316,
+    "log_loss": 0.6105607806404236,
+    "roc_auc": 0.5931987088056452,
+    "accuracy": 0.692,
+    "mean_p_make": 0.27347450189789135,
+    "make_rate": 0.308,
+    "ece": 0.03452549810210869,
+    "calibration": {
+      "intercept": 0.08567984356961333,
+      "slope": 0.9110180527075527
+    }
+  },
+  "primary_family": {
+    "comparisons": 9,
+    "bonferroni_level": 0.9944444444444445
+  },
+  "primary": [
+    {
+      "estimate": -0.0019193058582336266,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.004898627568213882,
+        0.001499231494883109
+      ],
+      "interval_0.9944": [
+        -0.006200614696441034,
+        0.0027484663239625163
+      ],
+      "baseline": "xgboost",
+      "candidate": "xgboost_boxes",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    },
+    {
+      "estimate": -0.0008331739999999941,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.003480407011767341,
+        0.002038665214825002
+      ],
+      "interval_0.9944": [
+        -0.0044622302418074284,
+        0.0032677674529137065
+      ],
+      "baseline": "llm_single_budget_tab",
+      "candidate": "llm_single_budget_cv",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    },
+    {
+      "estimate": 0.00083439912000001,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.002410768120929748,
+        0.004568188487363469
+      ],
+      "interval_0.9944": [
+        -0.00428269374554499,
+        0.006273706622114696
+      ],
+      "baseline": "llm_multi_tab",
+      "candidate": "llm_multi_cv",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    },
+    {
+      "estimate": -0.0007519491200000018,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.0022088442788158044,
+        0.00048150883129516043
+      ],
+      "interval_0.9944": [
+        -0.0026228820626383294,
+        0.0008775600032080505
+      ],
+      "baseline": "llm_single_budget_tab",
+      "candidate": "llm_multi_tab",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    },
+    {
+      "estimate": 0.0009156240000000023,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.001710293164136619,
+        0.0033163854445481
+      ],
+      "interval_0.9944": [
+        -0.002773955124241529,
+        0.00413757026516119
+      ],
+      "baseline": "llm_single_budget_cv",
+      "candidate": "llm_multi_cv",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    },
+    {
+      "estimate": 0.00045732379327141507,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.001865430843087179,
+        0.0030292773136266072
+      ],
+      "interval_0.9944": [
+        -0.003032649220624673,
+        0.004202262815296284
+      ],
+      "baseline": "xgboost",
+      "candidate": "llm_multi_tab",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    },
+    {
+      "estimate": 0.0032110287715050516,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.0016116273964477204,
+        0.007860513771964547
+      ],
+      "interval_0.9944": [
+        -0.003780030884546929,
+        0.009672232293510871
+      ],
+      "baseline": "xgboost_boxes",
+      "candidate": "llm_multi_cv",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    },
+    {
+      "estimate": 0.0012092729132714168,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.001232688912892132,
+        0.0036193117346534583
+      ],
+      "interval_0.9944": [
+        -0.002234483977307281,
+        0.004557340133799408
+      ],
+      "baseline": "xgboost",
+      "candidate": "llm_single_budget_tab",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    },
+    {
+      "estimate": 0.002295404771505049,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.002436864597347856,
+        0.0065885950505165086
+      ],
+      "interval_0.9944": [
+        -0.004835865680323854,
+        0.008493134491890429
+      ],
+      "baseline": "xgboost_boxes",
+      "candidate": "llm_single_budget_cv",
+      "excluded_failed": 0,
+      "verdict_95": "no detectable difference",
+      "verdict_bonferroni": "no detectable difference"
+    }
+  ],
+  "exploratory": [
+    {
+      "estimate": -0.0010861318582336317,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.0048993366359420445,
+        0.002988801332143726
+      ],
+      "first": "xgboost",
+      "second": "single",
+      "meaning": "CV effect on xgboost minus CV effect on single",
+      "kind": "interaction",
+      "verdict_95": "no detectable difference"
+    },
+    {
+      "estimate": -0.0027537049782336356,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.007592754976795853,
+        0.0021584597486756004
+      ],
+      "first": "xgboost",
+      "second": "multi",
+      "meaning": "CV effect on xgboost minus CV effect on multi",
+      "kind": "interaction",
+      "verdict_95": "no detectable difference"
+    },
+    {
+      "estimate": -0.0016675731200000044,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.003983172709908099,
+        0.0006565775807983047
+      ],
+      "first": "single",
+      "second": "multi",
+      "meaning": "CV effect on single minus CV effect on multi",
+      "kind": "interaction",
+      "verdict_95": "no detectable difference"
+    },
+    {
+      "estimate": -0.001465643999999991,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.004629157163857843,
+        0.001620639977010214
+      ],
+      "baseline": "llm_single_tab",
+      "candidate": "llm_single_cv",
+      "excluded_failed": 0,
+      "kind": "pair",
+      "verdict_95": "no detectable difference"
+    },
+    {
+      "estimate": 0.0008362303370788444,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.0011266560793743398,
+        0.0028564588704005694
+      ],
+      "baseline": "xgboost",
+      "candidate": "logistic_regression",
+      "excluded_failed": 0,
+      "kind": "pair",
+      "verdict_95": "no detectable difference"
+    },
+    {
+      "estimate": 3.415576429822073e-05,
+      "n_shots": 500,
+      "n_games": 33,
+      "interval_0.9500": [
+        -0.00034759298178920335,
+        0.000422659579279173
+      ],
+      "baseline": "xgboost_boxes",
+      "candidate": "xgboost_boxes_h1_nine",
+      "excluded_failed": 0,
+      "kind": "pair",
+      "verdict_95": "no detectable difference"
+    }
+  ],
+  "failures": [],
+  "llm_costs": {
+    "llm_single_tab": {
+      "shots": 500,
+      "calls_per_shot_mean": 1.0,
+      "calls_per_shot_counts": {
+        "1": 500
+      },
+      "prompt_tokens_per_shot": 1082.418,
+      "completion_tokens_per_shot": 176.894,
+      "cost_usd_per_shot": 0.00015048581999999998,
+      "latency_seconds_per_shot": 8.189937324399827,
+      "latency_note": "sum of the shot's sequential call times (API round trips)"
+    },
+    "llm_single_cv": {
+      "shots": 500,
+      "calls_per_shot_mean": 1.0,
+      "calls_per_shot_counts": {
+        "1": 500
+      },
+      "prompt_tokens_per_shot": 1933.99,
+      "completion_tokens_per_shot": 239.242,
+      "cost_usd_per_shot": 0.00024583170000000003,
+      "latency_seconds_per_shot": 7.41277966899937,
+      "latency_note": "sum of the shot's sequential call times (API round trips)"
+    },
+    "llm_single_budget_tab": {
+      "shots": 500,
+      "calls_per_shot_mean": 5.0,
+      "calls_per_shot_counts": {
+        "5": 500
+      },
+      "prompt_tokens_per_shot": 7148.832,
+      "completion_tokens_per_shot": 879.204,
+      "cost_usd_per_shot": 0.00090715608,
+      "latency_seconds_per_shot": 43.21297602299857,
+      "latency_note": "sum of the shot's sequential call times (API round trips)"
+    },
+    "llm_single_budget_cv": {
+      "shots": 500,
+      "calls_per_shot_mean": 5.0,
+      "calls_per_shot_counts": {
+        "5": 500
+      },
+      "prompt_tokens_per_shot": 12070.5,
+      "completion_tokens_per_shot": 1218.926,
+      "cost_usd_per_shot": 0.0014520228,
+      "latency_seconds_per_shot": 45.20970904540224,
+      "latency_note": "sum of the shot's sequential call times (API round trips)"
+    },
+    "llm_multi_tab": {
+      "shots": 500,
+      "calls_per_shot_mean": 5.0,
+      "calls_per_shot_counts": {
+        "5": 500
+      },
+      "prompt_tokens_per_shot": 5681.46,
+      "completion_tokens_per_shot": 620.776,
+      "cost_usd_per_shot": 0.0006975642,
+      "latency_seconds_per_shot": 27.772932311553973,
+      "latency_note": "sum of the shot's sequential call times (API round trips)"
+    },
+    "llm_multi_cv": {
+      "shots": 500,
+      "calls_per_shot_mean": 5.0,
+      "calls_per_shot_counts": {
+        "5": 500
+      },
+      "prompt_tokens_per_shot": 9589.872,
+      "completion_tokens_per_shot": 839.468,
+      "cost_usd_per_shot": 0.0011149288799999998,
+      "latency_seconds_per_shot": 34.60293993019312,
+      "latency_note": "sum of the shot's sequential call times (API round trips)"
+    }
+  },
+  "supervised_timing": {
+    "constant": {
+      "features": [
+        "game_clock_seconds",
+        "location",
+        "period",
+        "player_prior_attempts",
+        "player_prior_make_rate",
+        "shot_distance",
+        "shot_value"
+      ],
+      "fit_seconds_per_seed_mean": 0.04543986668189367,
+      "predict_seconds_per_shot": 5.140143330208957e-05,
+      "seeds": [
+        42,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "hardware": "laptop CPU (Intel i5-8250U), single process"
+    },
+    "logistic_regression": {
+      "features": [
+        "game_clock_seconds",
+        "location",
+        "period",
+        "player_prior_attempts",
+        "player_prior_make_rate",
+        "shot_distance",
+        "shot_value"
+      ],
+      "fit_seconds_per_seed_mean": 0.04947729998578628,
+      "predict_seconds_per_shot": 2.0597800030373037e-05,
+      "seeds": [
+        42,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "hardware": "laptop CPU (Intel i5-8250U), single process"
+    },
+    "xgboost": {
+      "features": [
+        "game_clock_seconds",
+        "location",
+        "period",
+        "player_prior_attempts",
+        "player_prior_make_rate",
+        "shot_distance",
+        "shot_value"
+      ],
+      "fit_seconds_per_seed_mean": 0.21184883332656076,
+      "predict_seconds_per_shot": 3.9194299994657436e-05,
+      "seeds": [
+        42,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "hardware": "laptop CPU (Intel i5-8250U), single process"
+    },
+    "xgboost_boxes": {
+      "features": [
+        "defender_closing_bhps",
+        "defender_distance_bh",
+        "defender_hand_up",
+        "defenders_within_1bh",
+        "game_clock_seconds",
+        "jump_bh",
+        "location",
+        "period",
+        "player_prior_attempts",
+        "player_prior_make_rate",
+        "release_height_bh",
+        "shooter_speed_bhps",
+        "shot_distance",
+        "shot_value"
+      ],
+      "fit_seconds_per_seed_mean": 0.23658959998283535,
+      "predict_seconds_per_shot": 3.590806659000615e-05,
+      "seeds": [
+        42,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "hardware": "laptop CPU (Intel i5-8250U), single process"
+    },
+    "xgboost_boxes_h1_nine": {
+      "features": [
+        "ball_rise_bhps",
+        "defender_closing_bhps",
+        "defender_distance_bh",
+        "defender_hand_up",
+        "defender_in_front",
+        "defenders_within_1bh",
+        "game_clock_seconds",
+        "jump_bh",
+        "location",
+        "period",
+        "player_prior_attempts",
+        "player_prior_make_rate",
+        "release_height_bh",
+        "shooter_speed_bhps",
+        "shot_distance",
+        "shot_value"
+      ],
+      "fit_seconds_per_seed_mean": 0.2610428833286278,
+      "predict_seconds_per_shot": 3.5998033359646795e-05,
+      "seeds": [
+        42,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "hardware": "laptop CPU (Intel i5-8250U), single process"
+    }
+  },
+  "spend_this_run": {
+    "new_calls": 8924,
+    "reused_09_calls_available": 0,
+    "cost_usd": 1.9494
+  },
+  "mean_p_make_by_role": {
+    "llm_multi_tab": {
+      "Game context analyst": 0.2738,
+      "Player history analyst": 0.274,
+      "Shot mechanics analyst": 0.2753,
+      "Defensive context analyst": 0.2738,
+      "Shot probability aggregator": 0.2745
+    },
+    "llm_multi_cv": {
+      "Game context analyst": 0.2738,
+      "Player history analyst": 0.2785,
+      "Shot mechanics analyst": 0.286,
+      "Defensive context analyst": 0.2281,
+      "Shot probability aggregator": 0.2493
+    }
+  },
+  "multi_cv_mean_specialist_spread": 0.0680524,
+  "executions": [
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_tab",
+        "llm_single_budget_tab",
+        "llm_multi_tab",
+        "llm_single_cv",
+        "llm_single_budget_cv",
+        "llm_multi_cv"
+      ],
+      "shots": 500,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "cv": "h1-cv-prerelease-anchored-v1",
+        "tabular": "h1-tabular-anchored-v1"
+      },
+      "git_commit": "0078217e0c9440c8271eca1f53fec460a65dbdc9",
+      "sha256": {
+        "features.py": "75ad21cf1fb10a36658236ec202b1d87a12cd75b1ac80b2b3e10152e2df4ee2e",
+        "prompts_matched.py": "3468a228cd94e289f44e0634396d041e4a8a98e4dc12c74eb849938a8c9eab6e",
+        "run_experiments.py": "f82fcc18a36e44dc6077e20b8a6525788e3700a73b5b409d166d0cd958055c0f",
+        "09/prompts.py": "799181e2480e5edaa216b3bb582cce017ad40e90ea426e5749167435cc8cf925",
+        "09/run_experiments.py": "b2753ebd9e79de612374ac93c62c7014fad7902febd67bb9ba78ef8bc40766a6",
+        "08/openrouter_client.py": "fe16d0b5bb7459781a968eda11b33f06b272c4a563f3850c44ed1f932521a060",
+        "base_rates.json": "fc6a2f33d38fe965f16944169e80eb2dafe23c0a3ea217d583e0b3383c904a11",
+        "selection_test.csv": "7f03ebc2a16239c899c8acd3197775391a64efadad32ce51baf9f8cfdfd3e1c6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-29T23:13:01.592857+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 436,
+      "fresh_calls_this_execution": 756,
+      "cost_usd_this_execution": 0.12392,
+      "experiment_10_spend_usd_after": 0.92642
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_tab",
+        "llm_single_budget_tab",
+        "llm_multi_tab",
+        "llm_single_cv",
+        "llm_single_budget_cv",
+        "llm_multi_cv"
+      ],
+      "shots": 500,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "cv": "h1-cv-prerelease-anchored-v1",
+        "tabular": "h1-tabular-anchored-v1"
+      },
+      "git_commit": "0078217e0c9440c8271eca1f53fec460a65dbdc9",
+      "sha256": {
+        "features.py": "75ad21cf1fb10a36658236ec202b1d87a12cd75b1ac80b2b3e10152e2df4ee2e",
+        "prompts_matched.py": "3468a228cd94e289f44e0634396d041e4a8a98e4dc12c74eb849938a8c9eab6e",
+        "run_experiments.py": "f82fcc18a36e44dc6077e20b8a6525788e3700a73b5b409d166d0cd958055c0f",
+        "09/prompts.py": "799181e2480e5edaa216b3bb582cce017ad40e90ea426e5749167435cc8cf925",
+        "09/run_experiments.py": "b2753ebd9e79de612374ac93c62c7014fad7902febd67bb9ba78ef8bc40766a6",
+        "08/openrouter_client.py": "fe16d0b5bb7459781a968eda11b33f06b272c4a563f3850c44ed1f932521a060",
+        "base_rates.json": "fc6a2f33d38fe965f16944169e80eb2dafe23c0a3ea217d583e0b3383c904a11",
+        "selection_test.csv": "7f03ebc2a16239c899c8acd3197775391a64efadad32ce51baf9f8cfdfd3e1c6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-29T23:23:51.743594+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 255,
+      "fresh_calls_this_execution": 724,
+      "cost_usd_this_execution": 0.13652,
+      "experiment_10_spend_usd_after": 1.06294
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_tab",
+        "llm_single_budget_tab",
+        "llm_multi_tab",
+        "llm_single_cv",
+        "llm_single_budget_cv",
+        "llm_multi_cv"
+      ],
+      "shots": 500,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "cv": "h1-cv-prerelease-anchored-v1",
+        "tabular": "h1-tabular-anchored-v1"
+      },
+      "git_commit": "0078217e0c9440c8271eca1f53fec460a65dbdc9",
+      "sha256": {
+        "features.py": "75ad21cf1fb10a36658236ec202b1d87a12cd75b1ac80b2b3e10152e2df4ee2e",
+        "prompts_matched.py": "3468a228cd94e289f44e0634396d041e4a8a98e4dc12c74eb849938a8c9eab6e",
+        "run_experiments.py": "f82fcc18a36e44dc6077e20b8a6525788e3700a73b5b409d166d0cd958055c0f",
+        "09/prompts.py": "799181e2480e5edaa216b3bb582cce017ad40e90ea426e5749167435cc8cf925",
+        "09/run_experiments.py": "b2753ebd9e79de612374ac93c62c7014fad7902febd67bb9ba78ef8bc40766a6",
+        "08/openrouter_client.py": "fe16d0b5bb7459781a968eda11b33f06b272c4a563f3850c44ed1f932521a060",
+        "base_rates.json": "fc6a2f33d38fe965f16944169e80eb2dafe23c0a3ea217d583e0b3383c904a11",
+        "selection_test.csv": "7f03ebc2a16239c899c8acd3197775391a64efadad32ce51baf9f8cfdfd3e1c6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-29T23:31:33.983483+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 476,
+      "fresh_calls_this_execution": 1129,
+      "cost_usd_this_execution": 0.20844,
+      "experiment_10_spend_usd_after": 1.27139
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_tab",
+        "llm_single_budget_tab",
+        "llm_multi_tab",
+        "llm_single_cv",
+        "llm_single_budget_cv",
+        "llm_multi_cv"
+      ],
+      "shots": 500,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "cv": "h1-cv-prerelease-anchored-v1",
+        "tabular": "h1-tabular-anchored-v1"
+      },
+      "git_commit": "0078217e0c9440c8271eca1f53fec460a65dbdc9",
+      "sha256": {
+        "features.py": "75ad21cf1fb10a36658236ec202b1d87a12cd75b1ac80b2b3e10152e2df4ee2e",
+        "prompts_matched.py": "3468a228cd94e289f44e0634396d041e4a8a98e4dc12c74eb849938a8c9eab6e",
+        "run_experiments.py": "f82fcc18a36e44dc6077e20b8a6525788e3700a73b5b409d166d0cd958055c0f",
+        "09/prompts.py": "799181e2480e5edaa216b3bb582cce017ad40e90ea426e5749167435cc8cf925",
+        "09/run_experiments.py": "b2753ebd9e79de612374ac93c62c7014fad7902febd67bb9ba78ef8bc40766a6",
+        "08/openrouter_client.py": "fe16d0b5bb7459781a968eda11b33f06b272c4a563f3850c44ed1f932521a060",
+        "base_rates.json": "fc6a2f33d38fe965f16944169e80eb2dafe23c0a3ea217d583e0b3383c904a11",
+        "selection_test.csv": "7f03ebc2a16239c899c8acd3197775391a64efadad32ce51baf9f8cfdfd3e1c6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-29T23:38:58.890036+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 0,
+      "fresh_calls_this_execution": 1392,
+      "cost_usd_this_execution": 0.21236,
+      "experiment_10_spend_usd_after": 1.48374
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_tab",
+        "llm_single_budget_tab",
+        "llm_multi_tab",
+        "llm_single_cv",
+        "llm_single_budget_cv",
+        "llm_multi_cv"
+      ],
+      "shots": 500,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "cv": "h1-cv-prerelease-anchored-v1",
+        "tabular": "h1-tabular-anchored-v1"
+      },
+      "git_commit": "0078217e0c9440c8271eca1f53fec460a65dbdc9",
+      "sha256": {
+        "features.py": "75ad21cf1fb10a36658236ec202b1d87a12cd75b1ac80b2b3e10152e2df4ee2e",
+        "prompts_matched.py": "3468a228cd94e289f44e0634396d041e4a8a98e4dc12c74eb849938a8c9eab6e",
+        "run_experiments.py": "84a315cb7ba1e2be6679ef140ecba071260d2e3e40770e47af7f832df5ea8760",
+        "09/prompts.py": "799181e2480e5edaa216b3bb582cce017ad40e90ea426e5749167435cc8cf925",
+        "09/run_experiments.py": "b2753ebd9e79de612374ac93c62c7014fad7902febd67bb9ba78ef8bc40766a6",
+        "08/openrouter_client.py": "fe16d0b5bb7459781a968eda11b33f06b272c4a563f3850c44ed1f932521a060",
+        "base_rates.json": "fc6a2f33d38fe965f16944169e80eb2dafe23c0a3ea217d583e0b3383c904a11",
+        "selection_test.csv": "7f03ebc2a16239c899c8acd3197775391a64efadad32ce51baf9f8cfdfd3e1c6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-29T23:47:28.492718+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 830,
+      "fresh_calls_this_execution": 1180,
+      "cost_usd_this_execution": 0.32805,
+      "experiment_10_spend_usd_after": 1.81179
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_tab",
+        "llm_single_budget_tab",
+        "llm_multi_tab",
+        "llm_single_cv",
+        "llm_single_budget_cv",
+        "llm_multi_cv"
+      ],
+      "shots": 500,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "cv": "h1-cv-prerelease-anchored-v1",
+        "tabular": "h1-tabular-anchored-v1"
+      },
+      "git_commit": "0078217e0c9440c8271eca1f53fec460a65dbdc9",
+      "sha256": {
+        "features.py": "75ad21cf1fb10a36658236ec202b1d87a12cd75b1ac80b2b3e10152e2df4ee2e",
+        "prompts_matched.py": "3468a228cd94e289f44e0634396d041e4a8a98e4dc12c74eb849938a8c9eab6e",
+        "run_experiments.py": "84a315cb7ba1e2be6679ef140ecba071260d2e3e40770e47af7f832df5ea8760",
+        "09/prompts.py": "799181e2480e5edaa216b3bb582cce017ad40e90ea426e5749167435cc8cf925",
+        "09/run_experiments.py": "b2753ebd9e79de612374ac93c62c7014fad7902febd67bb9ba78ef8bc40766a6",
+        "08/openrouter_client.py": "fe16d0b5bb7459781a968eda11b33f06b272c4a563f3850c44ed1f932521a060",
+        "base_rates.json": "fc6a2f33d38fe965f16944169e80eb2dafe23c0a3ea217d583e0b3383c904a11",
+        "selection_test.csv": "7f03ebc2a16239c899c8acd3197775391a64efadad32ce51baf9f8cfdfd3e1c6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-29T23:55:12.792793+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 559,
+      "fresh_calls_this_execution": 1084,
+      "cost_usd_this_execution": 0.32743,
+      "experiment_10_spend_usd_after": 2.13922
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_tab",
+        "llm_single_budget_tab",
+        "llm_multi_tab",
+        "llm_single_cv",
+        "llm_single_budget_cv",
+        "llm_multi_cv"
+      ],
+      "shots": 500,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "cv": "h1-cv-prerelease-anchored-v1",
+        "tabular": "h1-tabular-anchored-v1"
+      },
+      "git_commit": "0078217e0c9440c8271eca1f53fec460a65dbdc9",
+      "sha256": {
+        "features.py": "75ad21cf1fb10a36658236ec202b1d87a12cd75b1ac80b2b3e10152e2df4ee2e",
+        "prompts_matched.py": "3468a228cd94e289f44e0634396d041e4a8a98e4dc12c74eb849938a8c9eab6e",
+        "run_experiments.py": "84a315cb7ba1e2be6679ef140ecba071260d2e3e40770e47af7f832df5ea8760",
+        "09/prompts.py": "799181e2480e5edaa216b3bb582cce017ad40e90ea426e5749167435cc8cf925",
+        "09/run_experiments.py": "b2753ebd9e79de612374ac93c62c7014fad7902febd67bb9ba78ef8bc40766a6",
+        "08/openrouter_client.py": "fe16d0b5bb7459781a968eda11b33f06b272c4a563f3850c44ed1f932521a060",
+        "base_rates.json": "fc6a2f33d38fe965f16944169e80eb2dafe23c0a3ea217d583e0b3383c904a11",
+        "selection_test.csv": "7f03ebc2a16239c899c8acd3197775391a64efadad32ce51baf9f8cfdfd3e1c6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-30T00:03:02.996887+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 324,
+      "fresh_calls_this_execution": 1093,
+      "cost_usd_this_execution": 0.26252,
+      "experiment_10_spend_usd_after": 2.40174
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_tab",
+        "llm_single_budget_tab",
+        "llm_multi_tab",
+        "llm_single_cv",
+        "llm_single_budget_cv",
+        "llm_multi_cv"
+      ],
+      "shots": 500,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "cv": "h1-cv-prerelease-anchored-v1",
+        "tabular": "h1-tabular-anchored-v1"
+      },
+      "git_commit": "0078217e0c9440c8271eca1f53fec460a65dbdc9",
+      "sha256": {
+        "features.py": "75ad21cf1fb10a36658236ec202b1d87a12cd75b1ac80b2b3e10152e2df4ee2e",
+        "prompts_matched.py": "3468a228cd94e289f44e0634396d041e4a8a98e4dc12c74eb849938a8c9eab6e",
+        "run_experiments.py": "84a315cb7ba1e2be6679ef140ecba071260d2e3e40770e47af7f832df5ea8760",
+        "09/prompts.py": "799181e2480e5edaa216b3bb582cce017ad40e90ea426e5749167435cc8cf925",
+        "09/run_experiments.py": "b2753ebd9e79de612374ac93c62c7014fad7902febd67bb9ba78ef8bc40766a6",
+        "08/openrouter_client.py": "fe16d0b5bb7459781a968eda11b33f06b272c4a563f3850c44ed1f932521a060",
+        "base_rates.json": "fc6a2f33d38fe965f16944169e80eb2dafe23c0a3ea217d583e0b3383c904a11",
+        "selection_test.csv": "7f03ebc2a16239c899c8acd3197775391a64efadad32ce51baf9f8cfdfd3e1c6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-30T00:10:51.169726+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 34,
+      "fresh_calls_this_execution": 1403,
+      "cost_usd_this_execution": 0.31371,
+      "experiment_10_spend_usd_after": 2.71545
+    },
+    {
+      "split": "test",
+      "conditions": [
+        "llm_single_tab",
+        "llm_single_budget_tab",
+        "llm_multi_tab",
+        "llm_single_cv",
+        "llm_single_budget_cv",
+        "llm_multi_cv"
+      ],
+      "shots": 500,
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "provider": "SiliconFlow",
+      "prompt_version": {
+        "cv": "h1-cv-prerelease-anchored-v1",
+        "tabular": "h1-tabular-anchored-v1"
+      },
+      "git_commit": "0078217e0c9440c8271eca1f53fec460a65dbdc9",
+      "sha256": {
+        "features.py": "75ad21cf1fb10a36658236ec202b1d87a12cd75b1ac80b2b3e10152e2df4ee2e",
+        "prompts_matched.py": "3468a228cd94e289f44e0634396d041e4a8a98e4dc12c74eb849938a8c9eab6e",
+        "run_experiments.py": "84a315cb7ba1e2be6679ef140ecba071260d2e3e40770e47af7f832df5ea8760",
+        "09/prompts.py": "799181e2480e5edaa216b3bb582cce017ad40e90ea426e5749167435cc8cf925",
+        "09/run_experiments.py": "b2753ebd9e79de612374ac93c62c7014fad7902febd67bb9ba78ef8bc40766a6",
+        "08/openrouter_client.py": "fe16d0b5bb7459781a968eda11b33f06b272c4a563f3850c44ed1f932521a060",
+        "base_rates.json": "fc6a2f33d38fe965f16944169e80eb2dafe23c0a3ea217d583e0b3383c904a11",
+        "selection_test.csv": "7f03ebc2a16239c899c8acd3197775391a64efadad32ce51baf9f8cfdfd3e1c6",
+        "agents.py": "fa1cf7ecea6810cb3058f453a22208f42615194de194dadd42173dde8cdb7d14",
+        "shots.parquet": "aac47ef79f591c521aa5ac787efa4e8422d45e66ec7a9cf1597a258bd8ea7721",
+        "box_features.parquet": "7c5e27f6486f5eabb7fa4022200c088217fb6eb716c203161ea9feb0e369f7ee"
+      },
+      "finished_at": "2026-11-30T00:12:30.450349+00:00",
+      "stopped_early": null,
+      "unstarted_by_deadline": 0,
+      "fresh_calls_this_execution": 163,
+      "cost_usd_this_execution": 0.0365,
+      "experiment_10_spend_usd_after": 2.75194
+    }
+  ]
+}

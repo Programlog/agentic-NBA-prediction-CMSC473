@@ -29,6 +29,9 @@ The audit draws on the following repository materials:
 - `experiments/h2/02_final_test_100/README.md`
 - `experiments/h2/05_stronger_model/README.md`
 - `experiments/h2/07_prompt_tuning/README.md`
+- `experiments/h2/08_unified_cv_comparison/README.md`
+- `experiments/h2/09_anchored_multi_agent/README.md`
+- `experiments/h2/10_matched_feature_comparison/README.md`
 
 The repository also contains the original proposal PDF.
 
@@ -202,6 +205,14 @@ Tool-assisted systems could approach traditional-model performance when using pr
 
 These exploratory findings should be reported separately from the frozen primary hypothesis test.
 
+Experiments 08–10 moved the LLM comparison to BasketEvent 2025-26 shots with the video box features, using a hosted Qwen3-30B-A3B model rather than the frozen local Qwen3-4B:
+
+- **08** (200 test shots): the four-specialist multi-agent system was not better than the budget-matched single LLM (+0.0078 Brier [−0.0014, +0.0164]). All LLMs predicted too many makes.
+- **09** (400 fresh test shots, training base rates in every prompt): the overprediction was fixed, but multi-agent was still not better (+0.0026 [−0.0005, +0.0055]). The anchored single LLM tied XGBoost + boxes.
+- **10** (500 test shots, identical inputs within each condition, each architecture with and without CV): none of nine planned comparisons was detectable (Bonferroni-adjusted). Multi − single was −0.0008 without CV and +0.0009 with CV. The CV effect was −0.0019 for XGBoost, −0.0008 for the single LLM and +0.0008 for multi-agent. LLM − XGBoost was +0.0005 to +0.0032.
+
+The 08–10 test shots are new to the LLMs but come from the H1 test games, so all three are exploratory.
+
 ### Claims requiring qualification
 
 The final materials should not claim that:
@@ -210,6 +221,8 @@ The final materials should not claim that:
 - Multi-agent systems outperform XGBoost.
 - Agent collaboration necessarily causes better independent predictive reasoning.
 - Exploratory calibration or tool-assisted results are additional confirmatory hypothesis tests.
+- CV features improve LLM predictions (experiment 10: not detectable either way).
+- The LLMs and XGBoost are "equivalent" because experiment 10 found no detectable difference.
 
 The appropriate conclusion is that the frozen experiment supported a multi-agent advantage over its matched LLM control, but the result was configuration-dependent and did not surpass traditional machine-learning baselines.
 
@@ -223,9 +236,13 @@ Consequently, the H1 and H2 Brier scores are not directly comparable as a single
 
 The repository supports two separate primary hypothesis tests.
 
-It does not establish a single four-model comparison in which traditional ML, CV-enhanced ML, single-agent LLMs, and multi-agent LLMs were all evaluated on identical shots with matched input information.
+Exploratory experiment 10 adds the single comparison the proposal described: traditional ML, CV-enhanced ML, single-agent LLMs and multi-agent LLMs, each LLM with and without CV, all on the same 500 BasketEvent test shots with matched predictor information (checked in code). Its qualifications:
 
-The final presentation should distinguish these experimental comparisons rather than merging their scores into a single ranking.
+- **Not an independent cohort.** The shots come from the 34 H1 test games already used by H1, 08 and 09 (no unused game cohort exists), so it is exploratory, not confirmatory.
+- **Different training.** XGBoost is trained on 6,442 shots; the LLMs get a training base-rate table plus pre-training.
+- **Seven box features, not nine.** It uses 7 box features, because two of H1's nine use frames after the release.
+
+Same-shot comparisons should cite experiment 10. The frozen H1 and H2 scores should still not be merged into one ranking.
 
 ## 8. Claim Consistency Checklist
 
@@ -239,6 +256,11 @@ The final presentation should distinguish these experimental comparisons rather 
 | Multi-agent beat XGBoost on frozen H2 | Not supported |
 | H2 advantages generalized consistently to stronger models | Not established |
 | H1 and H2 results can be directly ranked by absolute Brier score | Not supported |
+| Models were compared on identical shots with matched inputs | Supported, exploratory (experiment 10; shots from the H1 test games) |
+| Multi-agent beat budget-matched single-agent on BasketEvent shots (08–10) | Not supported (no detectable difference in any of the three) |
+| CV features improved the LLMs (experiment 10) | Not established |
+| An LLM matched or beat XGBoost with identical inputs (experiment 10) | Not established; point estimates favour XGBoost, none detectable |
+| H1's CV effect depends on its two post-release box features | Not supported (dropping them changed XGBoost by +0.0000 in experiment 10, exploratory) |
 | The full project was independently reproduced from raw data | Not verified |
 | The final slides and final paper have been audited | Not verified |
 
@@ -254,8 +276,9 @@ The final materials should:
 6. Discuss later exploratory experiments without presenting them as new confirmatory tests.
 7. Explain the difference between proposed physical shooting measurements and implemented image-based proxies.
 8. Disclose release-timing uncertainty and measurement reliability limitations.
-9. Avoid directly comparing absolute results across the different H1 and H2 cohorts.
-10. Distinguish verified repository artifacts from experiments that have not been freshly reproduced.
+9. Avoid directly comparing absolute results across the different H1 and H2 cohorts; for same-shot comparisons, use exploratory experiment 10 and state its cohort and training caveats.
+10. Disclose that two of H1's nine box features use post-release frames, and that leaving them out did not change XGBoost in experiment 10.
+11. Distinguish verified repository artifacts from experiments that have not been freshly reproduced.
 
 The final slide deck and paper should be reviewed against this checklist once those actual materials are available.
 
@@ -267,7 +290,7 @@ H1 found a small improvement in probabilistic shot prediction when using video-b
 
 H2 found that a multi-agent LLM outperformed its budget-matched single-agent control on the frozen test, but traditional XGBoost remained the stronger predictor.
 
-Later exploratory studies and measurement audits further limit the generality and physical interpretation of these findings.
+Later exploratory studies and measurement audits further limit the generality and physical interpretation of these findings. In the exploratory matched-input comparison on BasketEvent shots (experiment 10), no architecture, with or without CV features, was detectably better than another.
 
 The final research narrative should communicate both the positive findings and their limitations.
 

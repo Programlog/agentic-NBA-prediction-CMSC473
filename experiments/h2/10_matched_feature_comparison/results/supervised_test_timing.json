@@ -1,0 +1,128 @@
+{
+  "constant": {
+    "features": [
+      "game_clock_seconds",
+      "location",
+      "period",
+      "player_prior_attempts",
+      "player_prior_make_rate",
+      "shot_distance",
+      "shot_value"
+    ],
+    "fit_seconds_per_seed_mean": 0.04543986668189367,
+    "predict_seconds_per_shot": 5.140143330208957e-05,
+    "seeds": [
+      42,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "hardware": "laptop CPU (Intel i5-8250U), single process"
+  },
+  "logistic_regression": {
+    "features": [
+      "game_clock_seconds",
+      "location",
+      "period",
+      "player_prior_attempts",
+      "player_prior_make_rate",
+      "shot_distance",
+      "shot_value"
+    ],
+    "fit_seconds_per_seed_mean": 0.04947729998578628,
+    "predict_seconds_per_shot": 2.0597800030373037e-05,
+    "seeds": [
+      42,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "hardware": "laptop CPU (Intel i5-8250U), single process"
+  },
+  "xgboost": {
+    "features": [
+      "game_clock_seconds",
+      "location",
+      "period",
+      "player_prior_attempts",
+      "player_prior_make_rate",
+      "shot_distance",
+      "shot_value"
+    ],
+    "fit_seconds_per_seed_mean": 0.21184883332656076,
+    "predict_seconds_per_shot": 3.9194299994657436e-05,
+    "seeds": [
+      42,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "hardware": "laptop CPU (Intel i5-8250U), single process"
+  },
+  "xgboost_boxes": {
+    "features": [
+      "defender_closing_bhps",
+      "defender_distance_bh",
+      "defender_hand_up",
+      "defenders_within_1bh",
+      "game_clock_seconds",
+      "jump_bh",
+      "location",
+      "period",
+      "player_prior_attempts",
+      "player_prior_make_rate",
+      "release_height_bh",
+      "shooter_speed_bhps",
+      "shot_distance",
+      "shot_value"
+    ],
+    "fit_seconds_per_seed_mean": 0.23658959998283535,
+    "predict_seconds_per_shot": 3.590806659000615e-05,
+    "seeds": [
+      42,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "hardware": "laptop CPU (Intel i5-8250U), single process"
+  },
+  "xgboost_boxes_h1_nine": {
+    "features": [
+      "ball_rise_bhps",
+      "defender_closing_bhps",
+      "defender_distance_bh",
+      "defender_hand_up",
+      "defender_in_front",
+      "defenders_within_1bh",
+      "game_clock_seconds",
+      "jump_bh",
+      "location",
+      "period",
+      "player_prior_attempts",
+      "player_prior_make_rate",
+      "release_height_bh",
+      "shooter_speed_bhps",
+      "shot_distance",
+      "shot_value"
+    ],
+    "fit_seconds_per_seed_mean": 0.2610428833286278,
+    "predict_seconds_per_shot": 3.5998033359646795e-05,
+    "seeds": [
+      42,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "hardware": "laptop CPU (Intel i5-8250U), single process"
+  }
+}

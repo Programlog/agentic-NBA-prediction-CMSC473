@@ -1,0 +1,30 @@
+{
+  "numeric_features": [
+    "shot_distance",
+    "game_clock_seconds",
+    "period",
+    "shot_value"
+  ],
+  "categorical_features": [
+    "location"
+  ],
+  "include_player_history": true,
+  "shot_families": [
+    "jump"
+  ],
+  "exclude_blocked": true,
+  "extra_features": [
+    "defender_closing_bhps",
+    "defender_distance_bh",
+    "defender_hand_up",
+    "defenders_within_1bh",
+    "jump_bh",
+    "release_height_bh",
+    "shooter_speed_bhps"
+  ],
+  "xgboost": {
+    "max_depth": 2,
+    "min_child_weight": 50,
+    "n_estimators": 200
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "h1_test_shots": 1546,
+  "shown_to_an_llm_in_08_or_09": 600,
+  "fresh_test_shots_available": 946,
+  "validation": {
+    "shots": 200,
+    "games": 32
+  },
+  "test": {
+    "shots": 500,
+    "games": 33
+  },
+  "checks": {
+    "unique_shot_ids": true,
+    "each_game_in_one_split": true,
+    "splits_in_date_order": true,
+    "validation_in_h1_population": true,
+    "validation_all_in_split": true,
+    "validation_games_match": true,
+    "test_in_h1_population": true,
+    "test_all_in_split": true,
+    "test_games_match": true,
+    "player_history_earlier_dates_only": true,
+    "base_rates_from_training_only": true,
+    "test_shots_never_shown_to_an_llm": true
+  }
+}
