@@ -109,3 +109,68 @@ frames <= r.
 after the ball leaves the hand, and this feature may partly measure early flight. Added
 sensitivity row: **BS10 = BS without `sv_release_z_ft`**, compared with B. The primary comparison
 stays BS - B.
+
+
+## Results
+
+`scripts/sportvu_ceiling.py` (`download`, `build`, `dev`). Output: `reports/sportvu_ceiling/`
+(`summary.json`, `comparisons.csv`). One of the 80 drawn games (`01.14.2016.CLE.at.SAS`) is an
+empty 32-byte archive in the source repository and was excluded before any outcome was read.
+
+**Cohort.** 79 games (2015-10-28 to 2016-01-22), 8,320 unblocked jump shots, make rate 37.3%.
+Forward-only CV scored blocks 1-4: 6,733 shots in 64 games, six seeds averaged.
+
+**Release checks.**
+- A release was found for 7,039 shots (84.6%): 84.8% of misses, 84.3% of makes. Make rate is
+  37.2% where found, 38.2% where not, so **no leakage flag**.
+- The release comes a median 2.7 s before the chart time, the same for misses (2.68 s) and makes
+  (2.60 s).
+- The shooter's hoop distance at release matches the chart's shot distance: Spearman 0.93,
+  median difference +0.36 ft.
+- 4 shots have a release more than 6.5 s before the chart time, because the timeline has gaps.
+  They are kept.
+
+| Comparison (Brier, negative = tracking better) | Difference | 95% interval | Seeds better | Relative to B |
+|---|---|---|---|---|
+| **BS - B (primary, 11 features)** | **-0.00332** | -0.00480 to -0.00206 | 6 / 6 | 1.5% |
+| BS7 - B (T3 analogue, 7 features) | -0.00256 | -0.00381 to -0.00140 | 6 / 6 | 1.1% |
+| BS10 - B (no release height) | -0.00315 | -0.00465 to -0.00186 | 6 / 6 | 1.4% |
+
+Brier: B 0.22715, BS 0.22384.
+
+**Next to BasketEvent** (different season, make rate and shot mix, so the comparison is
+approximate; relative gains in brackets):
+
+| | Brier gain over plain XGBoost |
+|---|---|
+| SportVU, all tracking features (BS) | -0.0033 (1.5%) |
+| SportVU, T3-analogue features (BS7) | -0.0026 (1.1%) |
+| BasketEvent boxes, tracking-style T3 (test) | -0.0017 (0.9%) |
+| BasketEvent boxes, frozen H1 nine features (test) | -0.0007 (0.3%) |
+
+**Reading (by the rule fixed above).** Real tracking adds about 0.003 Brier (1.5%) over the same
+tabular baseline, with an interval well away from zero. The best BasketEvent box features reach
+about half of that (0.0017 vs 0.0033, or 0.9% vs 1.5% relative). That is under the "more than three
+times" line, so the box gains are **near what this kind of context offers**, not a small part of
+it. The frozen H1 single-frame box features reach about a fifth.
+
+What tracking itself shows:
+- Defender distance has the expected gradient: 34% made with the nearest defender within 2 ft,
+  46% beyond 10 ft.
+- Catch-and-shoot, measured properly, is made at about the same rate as other jump shots (36.9%
+  vs 37.3%). So the BasketEvent box catch-and-shoot's lower make rate is unlikely to be the real
+  pattern, which fits the video check's finding that the box version measures something else.
+- Release height adds a little (BS vs BS10, 0.00017).
+
+**Limits.**
+- 79 games, three months, one season (2015-16). The NBA's shot mix has changed since.
+- Player history is built from the 79-game cohort only, so it is weak, as in BasketEvent.
+- The release can be a frame or two after the ball leaves the hand (addendum).
+- Unofficial public data.
+- Forward-only CV only: no separate test split was set aside, but there was no tuning or feature
+  search either.
+
+**Bottom line for the project.** Even perfect player and ball tracking improves jump-shot Brier by
+only about 0.003, because most of what predicts a make is already in shot location, type and
+shooter. Broadcast boxes recover about half of that, so H1's small effect sizes reflect the
+problem, not only the measurement.
