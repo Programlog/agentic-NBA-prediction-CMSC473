@@ -80,10 +80,23 @@ Later exploratory experiments with stronger models, calibration,
 and tool-assisted prompting substantially qualified the initial
 multi-agent advantage.
 
+Exploratory experiments 08–10 then ran the LLMs on BasketEvent
+2025-26 test shots with the box features:
+- 08 (200 shots) and 09 (400 shots, base-rate anchoring): the
+  four-specialist multi-agent system did not beat the
+  budget-matched single LLM (+0.0078 and +0.0026 Brier, both
+  intervals containing 0).
+- 10 (500 shots): every architecture with and without CV
+  features, with identical inputs. None of the nine planned
+  comparisons showed a detectable difference.
+
 Evidence:
 - experiments/h2/02_final_test_100/README.md
 - experiments/h2/05_stronger_model/README.md
 - experiments/h2/07_prompt_tuning/README.md
+- experiments/h2/08_unified_cv_comparison/README.md
+- experiments/h2/09_anchored_multi_agent/README.md
+- experiments/h2/10_matched_feature_comparison/README.md
 
 ### Validation and failure analysis
 
@@ -119,9 +132,20 @@ its exploratory checks but was not added to the frozen model.
 Box-derived measurements are not calibrated physical
 measurements of true shooting mechanics or 3D contest distance.
 
+Two of H1's nine box features use frames after the release:
+ball rise (the next 0.16 s of ball motion) and defender-in-front
+(the side judged from the ball's flight). The release frame
+itself is also located from the following 0.28 s. Experiment 10
+left the two features out. Refitting XGBoost without them
+changed its Brier score by +0.0000 [−0.0003, +0.0004] on 500
+test shots (exploratory), so H1's small effect does not appear
+to depend on them. The frozen H1 result itself is unchanged and
+still uses all nine.
+
 Evidence:
 - docs/h1_results.md
 - docs/h1_release_angle_pilot.md
+- experiments/h2/10_matched_feature_comparison/README.md
 
 ### Video-event matching and release reliability
 
@@ -151,37 +175,59 @@ H1 used BasketEvent/NBA 2025-26 data.
 H2 used Kaggle 2014-15 shot logs.
 
 Both primary comparisons were completed separately.
-The repository does not demonstrate a unified four-model
-evaluation on identical shots with matched available inputs.
 
-Decision needed:
-Determine whether the separate controlled experiments satisfy
-the intended final scope. Do not directly rank H1 and H2 scores
-across different datasets.
+Status update: a unified evaluation now exists, as exploratory
+work. Experiment 10 evaluates XGBoost, XGBoost + CV, the
+budget-matched single LLM and the multi-agent LLM (each LLM with
+and without CV) on the same 500 BasketEvent test shots. Each
+condition gets identical predictor information:
+- the shot-chart fields were removed from XGBoost;
+- the same 7 traditional features and 7 pre-release box
+  features are given to every model in a condition;
+- the inputs are checked in code.
+
+Remaining qualifications:
+- The 500 shots are new to every model but come from the 34 H1
+  test games already used for H1, 08 and 09. BasketEvent has no
+  unused game cohort, so the unified comparison is exploratory,
+  not a second frozen test.
+- Training is not matched: XGBoost is fit on 6,442 shots, the
+  LLMs get a training base-rate table plus their pre-training.
+- No model was detectably better than another (nine planned
+  comparisons, Bonferroni-adjusted), which is not evidence that
+  they are equivalent.
+
+Do not directly rank the frozen H1 and H2 scores across different
+datasets; use experiment 10 for same-shot comparisons.
 
 Evidence:
 - README.md
 - docs/h1_results.md
 - experiments/h2/README.md
+- experiments/h2/10_matched_feature_comparison/README.md
 
 ## 3. Items requiring final verification
 
 ### Computational and inference costs
 
-Status: Partially documented; comprehensive comparison unverified.
+Status: Measured for the matched comparison (experiment 10).
 
-H2 exploratory experiments record API and inference expenses,
-but the proposal also calls for comparing costs alongside
-predictive quality.
+Experiment 10 reports, per shot and per model, measured from
+the run:
+- LLMs: calls, prompt and output tokens, API cost and latency
+  ($0.00015–$0.00145 and 7–45 s per shot).
+- Supervised models: fit time and prediction time on the laptop
+  CPU (about 20–50 microseconds per shot, no API cost).
+- Figures plot Brier against cost and against latency.
 
-Verify whether the final report includes comparable cost and
-resource information for the evaluated systems.
-
-Do not invent GPU-hour estimates, API charges, or equivalent
-hardware costs that were not actually measured.
+Local compute was not priced, and no GPU-hour or hardware-
+equivalent cost is claimed. Earlier H2 experiments record their
+own API costs; they used different models and are not
+comparable across experiments.
 
 Evidence:
 - experiments/h2/07_prompt_tuning/README.md
+- experiments/h2/10_matched_feature_comparison/README.md
 - experiments/h2/README.md
 
 ### Reproducibility
@@ -213,9 +259,12 @@ measurement limitations.
 ## 4. Priorities
 
 1. Verify the latest checkout, tests, recorded results, and demo.
-2. Confirm whether a unified four-model evaluation is required.
-3. Ensure the final materials explain changed CV measurements.
-4. Confirm computational costs are described accurately.
+2. Present experiment 10 as the exploratory unified, matched-input
+   comparison, with its cohort and training caveats.
+3. Ensure the final materials explain changed CV measurements,
+   including the two post-release box features.
+4. Confirm computational costs are described accurately
+   (experiment 10's measured costs).
 5. Include release-timing and measurement limitations.
 
 Optional further work:
@@ -232,8 +281,10 @@ The core H1 and H2 implementations and primary experiments
 are complete.
 
 Remaining concerns concern fidelity to the proposal,
-measurement reliability, comparability across datasets,
-reproducibility, and final communication.
+measurement reliability, reproducibility, and final
+communication. The unified matched-input comparison the proposal
+described now exists as exploratory experiment 10. It is not a
+second frozen test, because no unused game cohort is available.
 
 These concerns should not be represented as entirely missing
 implementations or as proof that the research hypotheses

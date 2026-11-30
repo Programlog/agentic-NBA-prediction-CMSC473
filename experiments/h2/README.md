@@ -19,8 +19,9 @@ its committed results. Raw run caches stay in `artifacts/`, which Git ignores.
 | 08 | [All four systems on the same H1 test shots](08_unified_cv_comparison/README.md) | H1 (BasketEvent 2025-26) test, 200 shots | complete, exploratory | With box features and player history (Qwen3-30B-A3B via OpenRouter), multi-agent vs. matched single LLM: +0.0078 [−0.0014, +0.0164], no detectable difference. No LLM beat XGBoost (0.2246 multi vs. 0.2165); LLMs overpredict makes (44% vs. 34% actual) |
 
 | 09 | [Anchored multi-agent on fresh H1 test shots](09_anchored_multi_agent/README.md) | H1 validation 200 + fresh test 400 shots | complete, exploratory | Training base rates fix the LLMs' overprediction (every LLM within 1.5 points of the 28% make rate), but multi-agent vs. matched single LLM: +0.0026 [−0.0005, +0.0055], no detectable difference. Anchored single LLM ties XGBoost + boxes (0.1903 each). Specialist "adjustments" were worse on validation |
+| 10 | [Matched inputs, with and without CV](10_matched_feature_comparison/README.md) | H1 validation 200 + test 500 shots never shown to an LLM | complete, exploratory | XGBoost, single LLM and multi-agent LLM each with 7 traditional features and with 7 pre-release box features added; identical inputs within each condition. None of 9 planned comparisons is detectable: CV effect XGBoost −0.0019, single −0.0008, multi +0.0008; multi − single −0.0008 (no CV), +0.0009 (CV); XGBoost + CV best (0.2098). $2.75 |
 
-Only **02** is the pre-registered H2 decision. 01 and 03–09 are exploratory
+Only **02** is the pre-registered H2 decision. 01 and 03–10 are exploratory
 and do not change it.
 
 ## Layout
@@ -79,14 +80,27 @@ experiments/h2/
 │   ├── make_figures.py
 │   ├── worked_example.md
 │   └── results/
-└── 09_anchored_multi_agent/
+├── 09_anchored_multi_agent/
+│   ├── README.md
+│   ├── protocol.md               frozen before any call (0bd770f)
+│   ├── prepare.py                training base rates, shot selections
+│   ├── prompts.py                anchor + adjustment wording
+│   ├── run_experiments.py        parallel, cached OpenRouter runner
+│   ├── analyze.py
+│   ├── make_figures.py
+│   ├── results_validation/
+│   └── results_test/
+└── 10_matched_feature_comparison/
     ├── README.md
-    ├── protocol.md               frozen before any call (0bd770f)
-    ├── prepare.py                training base rates, shot selections
-    ├── prompts.py                anchor + adjustment wording
-    ├── run_experiments.py        parallel, cached OpenRouter runner
+    ├── protocol.md               frozen before any call (26d8a65)
+    ├── features.py               the exact feature lists for every model
+    ├── prompts_matched.py        09's prompts reduced by deletion only
+    ├── prepare.py                selections + integrity checks (integrity.json)
+    ├── fit_supervised.py         XGBoost / logistic regression on the matched features
+    ├── run_experiments.py        LLM runner with a spending cap and prompt guards
     ├── analyze.py
     ├── make_figures.py
+    ├── results/                  supervised predictions and timing
     ├── results_validation/
     └── results_test/
 ```
@@ -100,3 +114,6 @@ run every script from the repository root.
 - Replicate 06's small multi-agent gain on a larger test sample before relying on it
 - 07 suggests the tabular features are the ceiling: beating XGBoost needs new
   information (H1 video features, shot type, play context), not better prompts
+- 08–10 tested exactly that on BasketEvent data: with the video box features and matched
+  inputs, no LLM beat XGBoost and multi-agent did not beat single-agent. A clean confirmation
+  would need a new game cohort (none exists in BasketEvent today)

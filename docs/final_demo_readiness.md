@@ -208,8 +208,17 @@ Additional H2 visualizations are tracked under:
 - `experiments/h2/05_stronger_model/results/figures/`
 - `experiments/h2/06_shooter_history/results/figures/`
 - `experiments/h2/07_prompt_tuning/results/figures/`
+- `experiments/h2/08_unified_cv_comparison/results/figures/`
+- `experiments/h2/09_anchored_multi_agent/results_test/figures/`
+- `experiments/h2/10_matched_feature_comparison/results_test/figures/`
 
 These materials allow the project to demonstrate the frozen multi-agent experiment and later exploratory comparisons without invoking an LLM.
+
+For a demo of the matched-input comparison (experiment 10), the most useful committed files are:
+
+- `experiments/h2/10_matched_feature_comparison/results_test/worked_example.md`: one shot with and without CV, showing every specialist, the aggregator, the single LLM, XGBoost and the outcome.
+- `results_test/figures/brier_all_models.png`, `cv_effect_by_architecture.png`, `paired_effects.png`, `brier_vs_cost.png` and `brier_vs_latency.png` in the same folder.
+- `results_test/failure_cases.md`, also in the same folder: individual shots chosen by fixed rules (descriptive).
 
 ### Recommended H2 demonstration
 
@@ -242,6 +251,16 @@ However, XGBoost achieved the lowest Brier score among these models.
 
 This supports a multi-agent advantage over the matched LLM control under the frozen configuration, not superiority over traditional machine learning.
 
+Exploratory experiment 10 compared every architecture with and without CV on the same 500 BasketEvent test shots, with matched inputs. Its shots come from the H1 test games, so it is not a second frozen test.
+
+| Model (experiment 10, 500 shots) | No CV | + CV |
+|---|---:|---:|
+| XGBoost | 0.2117 | 0.2098 |
+| Single LLM (budget-matched) | 0.2129 | 0.2121 |
+| Multi-agent LLM | 0.2122 | 0.2130 |
+
+None of the nine planned comparisons was detectable.
+
 ### Requirements for full H2 execution
 
 Full H2 inference may require:
@@ -251,6 +270,8 @@ Full H2 inference may require:
 - The specified local model, `qwen3:4b-instruct`.
 - Appropriate model files and computational resources.
 - The original frozen H2 runner and configuration.
+
+Re-running experiments 08–10 instead needs the BasketEvent cohort in `data/processed/basketevent_cohort_rebuild/` and an `OPENROUTER_API_KEY` in the gitignored `.env`. Experiment 10 cost $2.75 in API calls. Its committed predictions are enough for the demo without any API call.
 
 The primary frozen H2 experiment used an earlier implementation associated with commit `64ee854`.
 
@@ -343,6 +364,12 @@ Then open:
 `experiments/h2/02_final_test_100/report/figures/h2_2_effect_intervals.png`
 
 Explain the multi-agent versus budget-matched single-agent comparison and why XGBoost remained stronger.
+
+Optionally, finish H2 with the exploratory matched-input comparison:
+
+1. Open `experiments/h2/10_matched_feature_comparison/results_test/figures/cv_effect_by_architecture.png` to show the effect of adding CV for each architecture.
+2. Walk through `experiments/h2/10_matched_feature_comparison/results_test/worked_example.md`: the same shot with and without CV, every agent's output, and XGBoost.
+3. Show `brier_vs_cost.png` from the same folder for the cost trade-off.
 
 ### Part E: Limitations
 
