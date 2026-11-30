@@ -74,3 +74,21 @@ shots. It would be a separate, written-down pilot with a hard $5 cap in code. It
 this plan's comparison.
 
 Script: `scripts/h1_tracking.py`. Output: `reports/basketevent_h1_tracking/`.
+
+## Addendum, written after the first `dev` run and before the check it describes
+
+The first run was kept by the rule and passed both leak checks. It also showed that the release's
+position in the clip depends on the outcome: made shots release at a median frame of 143, misses at
+125. Clip cutting is therefore outcome-related, and any feature that can see the clip's start
+(`touch_truncated`, uncapped `touch_s`, dribbles counted over an uncapped possession) can carry the
+outcome. Added check, fixed before running:
+
+- **Window-safe features (T3):** possession walked back at most 75 frames (3 s) from r.
+  `touch_s` is capped at 3 s, `box_dribbles` counts only within that window, `catch_and_shoot` is
+  defined without the truncation flag, and `touch_truncated` is dropped. The defence and movement
+  features are unchanged (they use frames r-25..r).
+- **Window-safe subset:** shots with r >= 75. Within it, no T3 feature can reach the clip start.
+  B and B + T3 are refit by forward-only CV on this subset only.
+- The tracking gain counts as real only if **B + T3 - B on the window-safe subset** is negative,
+  with an interval that excludes zero, and positive for at least 5 of 6 seeds. Otherwise the
+  first run's gain is reported as not established.

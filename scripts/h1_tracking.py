@@ -1,0 +1,242 @@
+"""Tracking-style box features, as fixed in docs/h1_tracking_features.md (development only).
+
+    python scripts/h1_tracking.py build   # features from frames <= release (no outcomes)
+    python scripts/h1_tracking.py dev     # forward-only CV, decision rule, leak checks
+
+Reuses round 4's guards (no test rows), cached release frames and forward-only CV.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from nba_shots import basketevent as be
+from nba_shots import models
+from nba_shots.common import write_json
+from scripts import h1_round4 as r4
+
+WORK = Path("artifacts/h1_tracking")
+REPORT = Path("reports/basketevent_h1_tracking")
+TRACKING = [
+    "touch_s",
+    "touch_truncated",
+    "box_dribbles",
+    "catch_and_shoot",
+    "def_min_1s_bh",
+    "def_mean_1s_bh",
+    "second_def_bh",
+    "shooter_move_1s_bh",
+]
+WINDOW = 25  # 1 s
+GAP = 3  # possession bridges gaps of up to 3 frames
+MID = 0.6  # dribble threshold: shooter box top + 0.6 h
+
+
+def possession(shooter: np.ndarray, ball: np.ndarray, r: int) -> np.ndarray:
+    """Per frame <= r: True if the ball is in the shooter's possession zone (NaN -> False)."""
+    s, b = shooter[: r + 1], ball[: r + 1]
+    x, y, w, h = s.T
+    bx, by = be._centre(b).T
+    with np.errstate(invalid="ignore"):
+        return (bx > x - 0.5 * w) & (bx < x + 1.5 * w) & (by > y - 0.25 * h) & (by < y + 1.1 * h)
+
+
+def tracking_features(
+    shooter: np.ndarray, ball: np.ndarray, others: list[tuple[np.ndarray, bool]], r: int
+) -> dict:
+    """The eight tracking-style features at release r; every track is cut at r first."""
+    shooter, ball = shooter[: r + 1], ball[: r + 1]
+    others = [(t[: r + 1], o) for t, o in others]
+    out = {name: np.nan for name in TRACKING}
+    stance = be._stance(shooter, r)
+    h = np.nanmedian(stance[:, 3]) if np.isfinite(stance).any() else np.nanmedian(shooter[:r, 3])
+    if not np.isfinite(h) or h <= 0:
+        return out
+
+    # Possession walked back from r, bridging short gaps.
+    held = possession(shooter, ball, r)
+    start, gap = r, 0
+    for t in range(r, -1, -1):
+        if held[t]:
+            start, gap = t, 0
+        else:
+            gap += 1
+            if gap > GAP:
+                break
+    truncated = start <= GAP  # reached the start of the clip
+    out["touch_s"] = (r - start) / be.FPS
+    out["touch_truncated"] = float(truncated)
+    # Dribbles: the ball drops below mid-height and comes back, within the possession.
+    by = be._centre(ball)[:, 1]
+    mid = shooter[:, 1] + MID * shooter[:, 3]
+    with np.errstate(invalid="ignore"):
+        low = by[start : r + 1] > mid[start : r + 1]
+    finite = np.isfinite(by[start : r + 1]) & np.isfinite(mid[start : r + 1])
+    states = low[finite].astype(int)
+    out["box_dribbles"] = float((np.diff(states) == -1).sum()) if len(states) > 1 else 0.0
+    out["catch_and_shoot"] = float(out["touch_s"] <= 1.0 and out["box_dribbles"] == 0 and not truncated)
+
+    # Defence over the last second.
+    opponents = [t for t, o in others if o]
+    if opponents:
+        lo = max(0, r - WINDOW)
+        nearest = []
+        for t in range(lo, r + 1):
+            if not np.isfinite(shooter[t]).all():
+                continue
+            d = [be._court_distance(be._at(o, t), shooter[t], h) for o in opponents]
+            d = [v for v in d if np.isfinite(v)]
+            if d:
+                nearest.append(min(d))
+        if nearest:
+            out["def_min_1s_bh"] = float(min(nearest))
+            out["def_mean_1s_bh"] = float(np.mean(nearest))
+        at_r = sorted(
+            v
+            for v in (be._court_distance(be._at(o, r), shooter[r], h) for o in opponents)
+            if np.isfinite(v)
+        )
+        if len(at_r) >= 2:
+            out["second_def_bh"] = float(at_r[1])
+
+    # Shooter's own movement over the last second, camera-corrected.
+    p = r - WINDOW
+    if p >= 0 and np.isfinite(shooter[p]).all() and np.isfinite(shooter[r]).all():
+        moves = [be._feet(be._at(t, r)) - be._feet(be._at(t, p)) for t, _ in others]
+        moves = [m for m in moves if np.isfinite(m).all()]
+        if moves:
+            own = be._feet(shooter[r]) - be._feet(shooter[p])
+            rel = own - np.median(moves, axis=0)
+            out["shooter_move_1s_bh"] = float(np.hypot(rel[0], rel[1] * be.DEPTH_STRETCH) / h)
+    return out
+
+
+def build() -> pd.DataFrame:
+    path = WORK / "tracking.parquet"
+    if path.exists():
+        return pd.read_parquet(path).rename(columns={"dribbles": "box_dribbles"})
+    shots = r4.dev_shots()
+    labels = r4.DevLabels(set(shots["game_id"]))
+    feats = pd.read_parquet(r4.COHORT / "box_features.parquet")
+    cohort = models.select_shots(
+        shots.merge(feats[["shot_id", "clip", "release_frame"]], on="shot_id"), r4.CONFIG
+    )
+    rows = []
+    for i, (game, part) in enumerate(cohort.groupby("game_id")):
+        clips = labels(game)
+        for row in part.itertuples():
+            clip = clips[row.clip]
+            key = r4.shooter_keys(clip)[0]
+            team = clip[key].get("jersey_color")
+            others = [
+                (
+                    be.steady_causal(be.boxes(v)),
+                    team is not None and v.get("jersey_color") not in (None, team),
+                )
+                for k, v in clip.items()
+                if k not in (key, "ball") and isinstance(v, dict)
+            ]
+            rows.append(
+                {
+                    "shot_id": row.shot_id,
+                    **tracking_features(
+                        be.steady_causal(be.boxes(clip[key])),
+                        be.boxes(clip.get("ball") or {}),
+                        others,
+                        int(row.release_frame),
+                    ),
+                }
+            )
+        print(f"{i + 1}/{cohort.game_id.nunique()} {game}", flush=True)
+    table = pd.DataFrame(rows)
+    WORK.mkdir(parents=True, exist_ok=True)
+    table.to_parquet(path, index=False)
+    return table
+
+
+def summary_table(table: pd.DataFrame) -> dict:
+    return {c: table[c].describe().to_dict() for c in TRACKING}
+
+
+def dev() -> None:
+    table = build()
+    REPORT.mkdir(parents=True, exist_ok=True)
+    print(table[TRACKING].describe().round(3).to_string())
+    r4.allow(TRACKING)
+    r4.WORK = WORK  # cache this study's CV runs separately
+    cohort4 = pd.read_parquet(r4.WORK.parent / "h1_round4" / "cohort.parquet")
+    pool = r4.dev_pool(cohort4).merge(table, on="shot_id", how="left", validate="one_to_one")
+    old = r4.with_boxes(pool, "old")
+    designs = {
+        "B": None,
+        "C7": r4.SEVEN,
+        "BT": TRACKING,
+        "C7T": [*r4.SEVEN, *TRACKING],
+    }
+    runs = {n: r4.cv_predictions(old, n, box, True) for n, box in designs.items()}
+
+    info = cohort4.set_index("shot_id")
+    agree = set(info.index[info["k2_release_frame"].eq(info["k7c_release_frame"])])
+    single = set(info.index[info["k2_episodes"].le(1)])
+    rows = []
+    for label, cand, base, rule in [
+        ("C7T - B (main)", "C7T", "B", True),
+        ("BT - B", "BT", "B", False),
+        ("C7T - C7 (T's own effect)", "C7T", "C7", True),
+        ("C7 - B (reference)", "C7", "B", False),
+    ]:
+        mc, mb = r4.seed_mean(runs[cand]), r4.seed_mean(runs[base])
+        c = r4.compare(mc, mb)
+        seeds = r4.per_seed_gains(runs[cand], runs[base])
+        row = {
+            "comparison": label,
+            **c,
+            "seeds_positive": sum(g > 0 for g in seeds),
+            "gain_per_seed": seeds,
+            "brier_candidate": r4._brier(runs[cand]),
+            "brier_baseline": r4._brier(runs[base]),
+        }
+        for name, ids in [("agree", agree), ("single", single)]:
+            s = r4.compare(mc[mc.shot_id.isin(ids)], mb[mb.shot_id.isin(ids)])
+            row.update(
+                {
+                    f"{name}_delta": s["delta"],
+                    f"{name}_lo": s["lo"],
+                    f"{name}_hi": s["hi"],
+                    f"{name}_shots": s["shots"],
+                }
+            )
+        if rule:
+            row["kept_by_rule"] = bool(-c["delta"] > c["se"] and row["seeds_positive"] >= 5)
+            row["leak_checks_pass"] = bool(row["agree_delta"] < 0 and row["single_delta"] < 0)
+        rows.append(row)
+        print({k: (round(v, 5) if isinstance(v, float) else v) for k, v in row.items()}, flush=True)
+    pd.DataFrame(rows).to_csv(REPORT / "comparisons.csv", index=False)
+
+    y = pool[["shot_id", "y_true"]].merge(table, on="shot_id")
+    by_cs = y.groupby("catch_and_shoot").y_true.agg(["size", "mean"]).reset_index()
+    by_drib = y.assign(d=y.box_dribbles.clip(upper=4)).groupby("d").y_true.agg(["size", "mean"])
+    write_json(
+        REPORT / "summary.json",
+        r4.clean(
+            {
+                "protocol": "docs/h1_tracking_features.md",
+                "seeds": r4.SEEDS,
+                "comparisons": rows,
+                "feature_summary": summary_table(table),
+                "make_rate_by_catch_and_shoot": by_cs.to_dict(orient="records"),
+                "make_rate_by_dribbles": by_drib.reset_index().to_dict(orient="records"),
+                "test_split_scored": False,
+            }
+        ),
+    )
+    print(by_cs.to_string())
+    print(by_drib.to_string())
+
+
+if __name__ == "__main__":
+    {"build": build, "dev": dev}[sys.argv[1]]()
