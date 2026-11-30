@@ -70,7 +70,7 @@ downloaded, no sample sheet was made, and no outcome was read. Total OpenRouter 
   discriminates.
 - **gemini-2.5-pro** split catch-and-shoot more evenly, but matched the references less often,
   and it undercounted dribbles on long dribbling possessions (reference 3+, answer 1, on 6 sheets).
-- **Both rated almost every shot "contested"** (flash 27 of 31, pro 22 of 31), so their contest
+- **Both rated almost every shot "contested"** (flash 27 of 31, pro 23 of 31), so their contest
   labels carry little information.
 
 **Reading.** On these contact sheets, general vision-language models agree with the assistant's
