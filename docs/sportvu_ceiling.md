@@ -79,3 +79,33 @@ gains are near what this kind of context offers at all. Either way the result is
 
 Script: `scripts/sportvu_ceiling.py` (`download`, `build`, `dev`). Output:
 `reports/sportvu_ceiling/`.
+
+
+## Addendum (before any outcome was read): release rule replaced
+
+The planned rule was checked on one downloaded game (176 shots), without outcomes, against a
+reference built from the ball's later flight: the last frame with the ball within 2.5 ft of the
+shooter before the ball's apex. Two problems showed:
+- The chart time lags the shot: the apex comes a median 2.2 s *before* T, and the release up to
+  5 s before T. The window starting at T+4 sometimes began after the release.
+- The rule fired during the gather (ball rising in the hands), a median 9 frames before the
+  reference, and matched it within +/-3 frames on 2% of shots.
+
+Adding a 2-frame separation condition either missed half the shots or still fired early, because
+25 Hz ball positions are too noisy for 2 frames. Replacement, fixed now:
+
+- **Window:** game clock T+6 s to T-3 s.
+- **Flight start f:** the first frame in the window with the ball at least 9 ft high, at least
+  4 ft (horizontal) from the shooter, and closer to the shooter's near hoop 2 frames later.
+- **Release r:** the last frame in f-10..f-1 with the ball within 3 ft (horizontal) of the
+  shooter. If there is none, the release is not found.
+
+On that game, r matched the reference within +/-3 frames on 63% of shots, and the lookahead f - r
+was a median 3 frames (maximum 7). So this is not a 2-frame detector. It is still a first-
+occurrence choice that never depends on where a clip ends, and every feature still reads only
+frames <= r.
+
+**Caveat on `sv_release_z_ft`:** ball height at r is a median 11 ft, so r is often a frame or two
+after the ball leaves the hand, and this feature may partly measure early flight. Added
+sensitivity row: **BS10 = BS without `sv_release_z_ft`**, compared with B. The primary comparison
+stays BS - B.
