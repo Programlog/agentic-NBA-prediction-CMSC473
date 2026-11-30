@@ -446,6 +446,31 @@ development shot (video folds by date), 6 seeds averaged. Pose matched 788 shots
   per fold cannot learn a small effect from five of them. The proposal's elbow-angle idea is now
   tested and gives nothing detectable here; it cannot reach the test split.
 
+## 31. Round 4: K = 2 local lookahead, forward-only CV, pre-release angle (exploratory, development only)
+
+The plan was committed before running (`h1_round4.md`). The release rule was changed to look at most
+2 frames ahead (from 7), and `steady()` now filters using only past frames. The release is still
+the last candidate in the clip, which depends on where the clip ends. Evaluation used forward-only
+date-blocked CV (6,061 scored shots, 145 games), six seeds, and round 3's decision rule. No test
+scoring. Script: `scripts/h1_round4.py`; output `reports/basketevent_h1_round4/`.
+
+- **Detection:** K2 found a release in 99.86% of shots and matched 33 of 43 audit references within
+  ±3 frames (the current detector: 29). Every online (first-candidate) detector at K = 1-7 matched
+  0 of 43. K = 0 was not feasible.
+- **Pre-release angle (frames r-4..r):** median 60.2 degrees, so it fails the range check (40-60
+  degrees). Split-half rho 0.51 passes. CA was not run.
+- **Forward-only CV:** C7 - B was -0.00096 (-0.00213 to +0.00008), with all 6 seeds better, so it
+  was **kept by the rule**. The current pipeline under forward-only CV gave -0.00042 (-0.00140 to
+  +0.00049); under standard CV it gave -0.00094 (round 3's P0).
+- **But:** in the robustness run on single-episode shots, C7 - B was +0.00078, worse for all 6
+  seeds. An exploratory breakdown traced the whole K2 gain to 186 shots (3%) where K2 picks a
+  release more than 10 frames later than before. Those shots are made 14% of the time, and C7 - B
+  on them is -0.023. Where both detectors agree, C7 - B is +0.00033.
+- **Intuition:** with a weaker 2-frame climb test, "the last climb in the clip" more often lands on
+  a rebound or re-gather after a miss, so the outcome leaks in through the choice of frame. Once CV
+  leakage and this artifact are removed, the boxes show no detectable development gain (about
+  -0.0004, interval includes zero). A box-only at-release detector was not achieved.
+
 ## What is left
 
 - Optional: recover the multi-shot clips with the leak audit, to tighten the interval.

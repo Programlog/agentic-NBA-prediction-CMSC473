@@ -153,3 +153,174 @@ forward-only CV; C7-K7 - B forward-only. As a check of the loop, the standard-CV
 - **K = 0:** not feasible, as above.
 
 Script: `scripts/h1_round4.py` (`detect`, `angle`, `dev`). Output: `reports/basketevent_h1_round4/`.
+
+## Results (run after the plan above was committed at `1767748`)
+
+Script: `scripts/h1_round4.py detect` (the angle checks run inside `detect`, not as a separate
+`angle` command as the plan said), then `dev`, then `explore` (exploratory, added after `dev`).
+Output: `reports/basketevent_h1_round4/` (`detect_summary.json`, `summary.json`,
+`detector_variants.csv`, `missingness.csv`, `episodes.csv`, `comparisons.csv`,
+`exploratory_subgroups.csv`, `detection_by_k.png`, `effect_intervals.png`). No test row was read:
+shots were loaded through the split filter, and box labels were opened only for the 184
+development games (all 50 audit clips are in them).
+
+**Checks.** With the old settings (K = 7, whole-clip `steady()`), the opt-in functions reproduce
+the frozen cohort exactly: 7,726 of 7,726 release frames, largest feature difference 0. The
+standard-CV old pipeline reproduces round 3's P0 (-0.00094; largest prediction difference 3e-8).
+
+### Detection by K
+
+| Detector | Found | Same frame as cohort | Within +/-3 of cohort | Audit within +/-3 (of 43) | Early / late / missing |
+|---|---|---|---|---|---|
+| K7, last, whole-clip `steady()` (current) | 100% | 100% | 100% | 29 | 9 / 4 / 1 |
+| K7, last, causal `steady()` | 99.99% | 99.4% | 99.8% | 29 | 9 / 4 / 1 |
+| **K2, last, causal `steady()` (this round)** | **99.86%** | 77.3% | 93.0% | **33** | 6 / 3 / 1 |
+| K1, first (online) | 99.90% | 0.4% | 1.3% | 0 | 42 / 0 / 1 |
+| K2, first (online) | 99.86% | 0.4% | 1.2% | 0 | 42 / 0 / 1 |
+| K3, first (online) | 99.78% | 0.4% | 1.2% | 0 | 42 / 0 / 1 |
+| K7, first (online) | 99.99% | 0.4% | 1.2% | 0 | 42 / 0 / 1 |
+| K2, first, ball above the box top | 93.2% | 5.6% | 22.5% | 10 | 27 / 1 / 5 |
+| K2, first, ball in top 15% of the box | 98.7% | 1.0% | 4.6% | 1 | 40 / 0 / 2 |
+| K2, first, ball in top 35% of the box | 99.1% | 0.6% | 2.9% | 1 | 40 / 0 / 2 |
+
+K = 0 was not run, because a climb cannot be seen without a later frame. The audit references are
+the blind 50-clip audit's assistant annotations (`reports/release_audit_50/`), not human ground
+truth.
+
+### Missingness
+
+| Pipeline | Population | Events | Not found | Make rate found | Make rate not found |
+|---|---|---|---|---|---|
+| Old (K7, whole-clip) | cohort dev jump shots | 7,726 | 0 | 27.5% | - |
+| Causal K7 | cohort dev jump shots | 7,726 | 1 | 27.5% | 0% (1 shot) |
+| Causal K2 | cohort dev jump shots | 7,726 | 11 | 27.5% | 18.2% (11 shots) |
+| Old (K7, whole-clip) | all dev clip shot events with a ball, any family | 13,956 | 810 | 37.3% | 38.6% |
+| Causal K2 | all dev clip shot events with a ball, any family | 13,956 | 682 | 37.4% | 37.0% |
+
+The 11 cohort shots that K2 misses stay in every comparison with blank box features. Their lower
+make rate (2 makes in 11) is too few shots to call. Over all development clip events, K2's
+not-found make rate is within half a point of its found rate. **The cohort is still defined by
+the old detector** (shots it missed are not in the frozen cohort), so this round cannot remove
+that selection. The old detector's missed events are made 38.6% of the time, against 37.3%.
+
+### Selection check (no outcomes), and what the outcomes then showed
+
+57.5% of shots have two or more candidate episodes (11 have none, 3,274 one, 1,868 two, 1,053
+three, 1,520 four or more). Where there is an earlier episode, it ends a median 37 frames (IQR 28
+to 59) before the selected release. The selected K2 release is a median 103 frames before the clip
+ends. It is the same frame as the old release on 77.3% of shots, more than 10 frames later on
+3.0%, and more than 10 frames earlier on 0.6%.
+
+Make rate by episode count: 18% (none), 26.1% (one), 26.6% (two), 26.3% (three), **32.4% (four or
+more)**. **Flag:** episode count relates to the outcome, so the single-episode robustness subset is
+not outcome-neutral.
+
+### Release angle (pre-release, frames r-4..r)
+
+Measured on 4,753 shots (not measured: toward or away from the camera 2,731, closer than 8 ft 175,
+ball missing 43, no camera reference 12, no release 11, too early in the clip 1).
+
+| Check | Result | Verdict |
+|---|---|---|
+| Range | median **60.2 degrees** (IQR 52.3 to 68.5); 81.6% within 20-75 | **fail** (median above 60) |
+| Split-half | rho 0.51 (0.48 to 0.53); early half 67.9, late half 55.2 degrees | pass |
+
+**Under the pre-registered rule the angle is not usable causally, so CA was not run.** It failed
+narrowly, and the reason is physical: before release the ball moves with the hands, at a steeper
+angle than its flight. So a pre-release direction is not the release angle the pilot measured
+(47 degrees, frames r..r+4).
+
+### Forward-only development results
+
+There are 5 date blocks (39, 38, 40, 35, 32 games). Forward-only CV scores blocks 1-4: 6,061 shots
+in 145 games. Six seeds are averaged. Brier differences are candidate minus baseline, so negative
+means the candidate is better.
+
+| Comparison | Brier difference | 95% interval | 1 SE | Seeds better | Verdict |
+|---|---|---|---|---|---|
+| **C7 - B** (K2, forward-only; main) | **-0.00096** | -0.00213 to +0.00008 | 0.00056 | 6 / 6 | **kept by the rule** (but see below) |
+| **CA - C7** (main) | - | - | - | - | **not run**: angle failed its range check |
+| C7-old - B (current pipeline, forward-only) | -0.00042 | -0.00140 to +0.00049 | 0.00048 | 6 / 6 | descriptive |
+| C7-K7 - B (causal `steady()`, K7, forward-only) | -0.00037 | -0.00137 to +0.00053 | 0.00049 | 6 / 6 | descriptive |
+| C7-old - B (current pipeline, standard CV) | -0.00094 | -0.00169 to -0.00018 | 0.00039 | 6 / 6 | descriptive (= round 3 P0) |
+| C7 - B (K2, standard CV) | -0.00153 | -0.00231 to -0.00071 | 0.00041 | 6 / 6 | descriptive |
+| C7 - C7-old (pipeline change, forward-only) | -0.00055 | -0.00125 to +0.00012 | 0.00035 | 6 / 6 | descriptive |
+| C7 - B, single-episode shots (robustness, forward-only) | **+0.00078** | -0.00062 to +0.00239 | 0.00077 | **0 / 6** | descriptive |
+
+Brier, forward-only: B 0.19696, C7-old 0.19654, C7-K7 0.19658, C7 0.19600. The robustness run
+used 3,285 shots, of which 2,601 were scored, in 144 games.
+
+**Old vs new, one change at a time.**
+- **Removing CV leakage** (standard to forward-only, current pipeline): -0.00094 becomes -0.00042,
+  and the interval now includes zero. Part of that change is lost power: forward-only CV fits on
+  less data and scores only 4 of 5 blocks.
+- **Causal `steady()`** (old to C7-K7, forward-only): -0.00042 vs -0.00037, no material change.
+- **K = 2 lookahead** (C7-K7 to C7): -0.00037 becomes -0.00096. This step accounts for the whole
+  gain, and the gain does not hold up (next section).
+
+### Exploratory, after `dev`: where C7's gain comes from (not planned; no refits)
+
+`explore` splits the cached forward-only, seed-averaged predictions by how the K2 release relates
+to the old one (`exploratory_subgroups.csv`):
+
+| Subgroup | Shots | Make rate | C7 - B | C7-old - B |
+|---|---|---|---|---|
+| K2 release = old release | 4,709 | 27.3% | +0.00033 (-0.00093 to +0.00143) | -0.00023 (-0.00147 to +0.00086) |
+| K2 release differs | 1,352 | 27.3% | -0.00544 (-0.00822 to -0.00275) | -0.00106 (-0.00384 to +0.00181) |
+| K2 release > 10 frames later | **186** | **14.0%** | **-0.02322** (-0.03128 to -0.01518) | -0.00071 (-0.00657 to +0.00512) |
+| One or no episode | 2,601 | 26.1% | +0.00003 (-0.00166 to +0.00155) | +0.00035 (-0.00117 to +0.00188) |
+| Two or more episodes | 3,460 | 28.1% | -0.00171 (-0.00316 to -0.00034) | -0.00099 (-0.00232 to +0.00035) |
+
+The C7 gain comes from the 3% of shots where K = 2 picks a release more than 10 frames after the
+old one. Those shots are made 14% of the time, half the cohort's rate. On the 77% of shots where
+both detectors pick the same frame, the K2 box model is no better than plain XGBoost. This matches
+the limitation stated in the plan. K = 2 uses a weaker climb test (0.086 box heights over 2 frames
+instead of 0.3 over 7), so "the last candidate in the clip" more often lands on a later climb after
+the shot, such as a rebound or a re-gather. Such a climb is likelier after a miss, so the outcome
+leaks through the choice of frame. In the single-episode run, where no later re-climb is possible,
+the box model is worse for all six seeds.
+
+## Interpretation
+
+- **The C7 - B "kept" verdict should not be read as a causal box effect.** The rule is met
+  (-0.00096, gain over 1 SE, 6 of 6 seeds). But the exploratory breakdown traces the gain to an
+  outcome-linked release-selection artifact introduced by the K = 2 change. The planned
+  robustness run points the same way (+0.00078, 0 of 6 seeds).
+- **Without that artifact, there is no detectable development gain from the boxes once CV leakage
+  is removed.** The current pipeline under forward-only CV gives -0.00042 (-0.00140 to +0.00049),
+  and causal filtering at K = 7 gives -0.00037 (-0.00137 to +0.00053). Both point the same way as
+  every earlier estimate, but both are small and uncertain. The earlier development intervals that
+  excluded zero (-0.00094 here, about -0.0009 in §22-29) relied on the leaky standard CV.
+- **Boxes cannot give an at-release detector.** No online (first-candidate) rule works at any K
+  tried. The only workable rule picks the release using the end of the clip, and that choice is
+  exactly how outcome information gets in.
+- **The release angle is not available causally.** Before release the ball moves with the hands,
+  and its direction narrowly fails the range check.
+
+## Limitations
+
+- The cohort was selected by the old (K = 7, whole-clip) detector. This round cannot undo that
+  without rebuilding the frozen splits.
+- Player history is precomputed from strictly earlier dates over the whole cohort. In forward-only
+  CV, no fit reads a held-out or later outcome. A held-out shot's history does include earlier
+  held-out games in the same block, but that information is available at prediction time.
+  Fold-aware recomputation was not done.
+- Forward-only CV scores only 4 of 5 blocks and fits early blocks on little data (1,665 shots for
+  block 1), so it has less power than standard CV.
+- The subgroup breakdown was not planned and was run after the results were seen. Its subgroups
+  are defined without outcomes, but it is exploratory.
+- The audit references are single-assistant annotations, made at a different BasketEvent
+  revision.
+- The test split was not scored (dropped before running), so none of this reaches the test split.
+
+## What was cut or changed from the request
+
+- **Step 3 (single test scoring): skipped.** This was decided before running, because releases are
+  still selected using the clip end. In hindsight, the selection artifact found here confirms the
+  decision.
+- **Fold-aware history check: cut**, as the first cut allows.
+- **K = 0: not feasible**, so not run. K = 7 was run with causal filtering, as a comparison.
+- **CA: not run**, because the pre-release angle failed its pre-registered range check.
+- **Added:** the online-detector table and the single-episode robustness run (both written into
+  the plan before running), and the exploratory subgroup breakdown (run after `dev`, and labelled
+  as exploratory).

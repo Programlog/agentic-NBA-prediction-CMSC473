@@ -68,6 +68,11 @@ history. The development intervals should not be interpreted as independent conf
 fold-aware history or a forward-only design is validated. This readiness update does not refit
 models or change the frozen chronological test result.
 
+[Round 4](h1_round4.md) (development only) tested causal filtering, a 2-frame-lookahead release
+detector and forward-only CV. Forward-only CV shrinks the seven-feature gain to −0.00042
+[−0.00140, +0.00049]. No box-only online release detector worked, and the K = 2 gain traced to an
+outcome-linked release-selection artifact.
+
 ## Every estimate points the same way
 
 ![H1 effect estimates](../reports/basketevent_h1_test/h1_effect_estimates.png)
