@@ -340,7 +340,7 @@ def detect() -> None:
     variants.to_csv(REPORT / "detector_variants.csv", index=False)
 
     # Missingness: make rate with and without a detected release, per pipeline.
-    y = cohort.merge(shots[["shot_id", "y_true"]], on="shot_id")
+    y = cohort.merge(shots[["shot_id", "game_id", "y_true"]], on="shot_id")
     miss_rows = []
     for label, column, population in [
         ("old (K7, whole-clip)", "old_release_frame", y),
@@ -386,33 +386,50 @@ def detect() -> None:
     angle = angle_checks(cohort)
     write_json(
         REPORT / "detect_summary.json",
-        {
-            "protocol": "docs/h1_round4.md",
-            "cohort_shots": len(cohort),
-            "games": int(y["game_id"].nunique()),
-            "old_pipeline_reproduced": {"release_frames": frame_ok, "max_feature_diff": diffs},
-            "detector_variants": variant_rows,
-            "missingness": miss_rows,
-            "selection_check": selection,
-            "release_angle_pre": angle,
-            "feature_summary": {
-                f: {
-                    "old_mean": float(cohort[f"old_{f}"].mean()),
-                    "k2_mean": float(cohort[f"k2_{f}"].mean()),
-                    "k2_missing": float(cohort[f"k2_{f}"].isna().mean()),
-                    "spearman_old_vs_k2": float(
-                        cohort[[f"old_{f}", f"k2_{f}"]].corr(method="spearman").iloc[0, 1]
-                    ),
-                }
-                for f in SEVEN
-            },
-        },
+        clean(
+            {
+                "protocol": "docs/h1_round4.md",
+                "cohort_shots": len(cohort),
+                "games": int(y["game_id"].nunique()),
+                "old_pipeline_reproduced": {"release_frames": frame_ok, "max_feature_diff": diffs},
+                "detector_variants": variant_rows,
+                "missingness": miss_rows,
+                "selection_check": selection,
+                "release_angle_pre": angle,
+                "feature_summary": {
+                    f: {
+                        "old_mean": float(cohort[f"old_{f}"].mean()),
+                        "k2_mean": float(cohort[f"k2_{f}"].mean()),
+                        "k2_missing": float(cohort[f"k2_{f}"].isna().mean()),
+                        "spearman_old_vs_k2": float(
+                            cohort[[f"old_{f}", f"k2_{f}"]].corr(method="spearman").iloc[0, 1]
+                        ),
+                    }
+                    for f in SEVEN
+                },
+            }
+        ),
     )
     print(variants.to_string())
     print(missing.to_string())
     print(episodes.to_string())
     print(json.dumps({"selection": selection, "angle": angle}, indent=1, default=str))
     detection_figure(variants)
+
+
+def clean(value):
+    """NaN and numpy scalars to JSON-safe values (NaN becomes null)."""
+    if isinstance(value, dict):
+        return {str(k): clean(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [clean(v) for v in value]
+    if isinstance(value, (np.floating, float)):
+        return None if not np.isfinite(value) else float(value)
+    if isinstance(value, np.integer):
+        return int(value)
+    if isinstance(value, np.bool_):
+        return bool(value)
+    return value
 
 
 def _miss_row(label: str, population: str, found: pd.Series, y: pd.Series) -> dict:
@@ -614,21 +631,23 @@ def dev() -> None:
     ]
     write_json(
         REPORT / "summary.json",
-        {
-            "protocol": "docs/h1_round4.md",
-            "seeds": SEEDS,
-            "folds": folds,
-            "forward_scored_blocks": [1, 2, 3, 4],
-            "pool_shots": len(pool),
-            "pool_games": int(pool["game_id"].nunique()),
-            "single_episode_shots": len(single),
-            "single_episode_games": int(single["game_id"].nunique()),
-            "release_angle_usable": angle_ok,
-            "round3_p0_reproduced_max_abs_diff": reproduced,
-            "comparisons": rows,
-            "test_split_scored": False,
-            "detect": summary,
-        },
+        clean(
+            {
+                "protocol": "docs/h1_round4.md",
+                "seeds": SEEDS,
+                "folds": folds,
+                "forward_scored_blocks": [1, 2, 3, 4],
+                "pool_shots": len(pool),
+                "pool_games": int(pool["game_id"].nunique()),
+                "single_episode_shots": len(single),
+                "single_episode_games": int(single["game_id"].nunique()),
+                "release_angle_usable": angle_ok,
+                "round3_p0_reproduced_max_abs_diff": reproduced,
+                "comparisons": rows,
+                "test_split_scored": False,
+                "detect": summary,
+            }
+        ),
     )
     effect_figure(table)
 

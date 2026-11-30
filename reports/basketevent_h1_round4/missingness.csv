@@ -1,0 +1,6 @@
+pipeline,population,events,found,not_found,make_rate_found,make_rate_not_found
+"old (K7, whole-clip)",cohort dev jump shots,7726,7726,0,0.27452756924669947,
+causal K7,cohort dev jump shots,7726,7725,1,0.2745631067961165,0.0
+causal K2 (round 4),cohort dev jump shots,7726,7715,11,0.2746597537265068,0.18181818181818182
+"old (K7, whole-clip)",all dev clip events with a ball,13956,13146,810,0.3729651605050966,0.38641975308641974
+causal K2 (round 4),all dev clip events with a ball,13956,13274,682,0.3739641404248908,0.36950146627565983
