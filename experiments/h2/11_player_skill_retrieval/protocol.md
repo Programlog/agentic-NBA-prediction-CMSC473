@@ -98,7 +98,7 @@ measurements without outside information". The name sentence comes after them an
 allows prior-season knowledge, but the earlier sentences may make the model use the name less.
 
 **Leakage guards** (code): 10's guard (shot, game and player IDs, the label, the two post-release
-features) on every call; in ps conditions the shooter's full name and "The shooter is" are also
+features) on every call; in ps conditions the shooter's full name and the name sentence's clause "You may use what you know about this player" are also
 refused.
 
 ## Shots
@@ -164,3 +164,11 @@ XGBoost probabilities, and the outcome.
   experiment-11 model.
 - 2024-25 zone rates count every shot type, not only jump shots.
 - One model, one provider; the probe tests only whether the model *claims* to know 2025-26 data.
+
+## Changes after this protocol was committed
+
+1. **Smoke run, guard fix (crash, not a prediction).** The first guard also refused the words
+   "The shooter is" in ps conditions. The single LLM is shown its own earlier rationales, which
+   naturally say things like "The shooter is shooting from 25 ft", so 3 of 5 smoke shots in
+   `llm_single_budget_ps` failed as "leaks". The guard now refuses the full name and the name
+   sentence's clause "You may use what you know about this player" instead; a test covers both.

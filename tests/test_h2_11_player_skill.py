@@ -165,13 +165,17 @@ def test_feature_sets_are_tens_cv_set_plus_prior_season_plus_name():
 def test_no_name_in_non_name_prompts(condition):
     _, messages = run(condition)
     text = json.dumps(messages)
-    assert ROW["player_name"] not in text and "The shooter is" not in text
+    assert ROW["player_name"] not in text and runner.NAME_CLAUSE not in text
+    assert runner.NAME_CLAUSE in prompts.NAME_SENTENCE
 
 
 def test_guard_refuses_a_name_in_a_non_name_condition():
     guard = runner.Guard(Recorder(), ROW, "ps")
     with pytest.raises(RuntimeError):
         guard.call([{"role": "user", "content": "The shooter is Testy McShooter."}])
+    with pytest.raises(RuntimeError):
+        guard.call([{"role": "user", "content": prompts.NAME_SENTENCE.format(name="X Y")}])
+    guard.call([{"role": "user", "content": "The shooter is open."}])  # own rationale: allowed
 
 
 @pytest.mark.parametrize("kind", ["single_budget", "multi"])

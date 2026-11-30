@@ -50,6 +50,9 @@ CONDITIONS = {
     "llm_multi_ps_name": ("ps_name", "multi"),
 }
 CALLS_PER_SHOT = 5
+# The name sentence's distinctive clause. ("The shooter is" alone also occurs in the model's own
+# rationales, which the single LLM is shown again, so it cannot be banned.)
+NAME_CLAUSE = "You may use what you know about this player"
 SINGLE_ROLE, AGGREGATOR_ROLE = run10.SINGLE_ROLE, run10.AGGREGATOR_ROLE
 MODEL, PROVIDER = run10.MODEL, run10.PROVIDER
 
@@ -84,7 +87,7 @@ class Guard(run10.Guard):
         if feature_condition not in FEATURES:
             raise ValueError(feature_condition)
         if feature_condition != "ps_name":
-            self.banned += [str(row[NAME]), "The shooter is"]
+            self.banned += [str(row[NAME]), NAME_CLAUSE]
 
 
 def shot_inputs(row: dict) -> dict:
