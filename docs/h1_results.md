@@ -247,8 +247,9 @@ of these studies changes the frozen result; they're exploratory, and the test ga
 already been looked at.
 
 The short answer: **yes, a little, and a little seems to be about all there is.** The best
-CV-enhanced XGBoost improves Brier by about 0.0017 on held-out games, and real player and ball
-tracking gets only about twice that.
+CV-enhanced XGBoost improves Brier by about 0.0017 on held-out games (though its interval reaches
+zero once we adjust for this being the third design scored on those games), and real player and
+ball tracking gets only about twice that.
 
 | Study | What we compared | Brier change | 95% interval | Takeaway |
 |---|---|---|---|---|
@@ -286,6 +287,11 @@ than 3 seconds back, so they can't reach the outcome-related clip start.
 - Development (forward-only): −0.0014 (−0.0024 to −0.0004), better for all six seeds.
 - Held-out test, scored once: **−0.0017 (−0.0035 to −0.0002)**, about 2.5 times the frozen H1
   effect, better for all six seeds, and with an interval that excludes zero.
+- On the clean subset (release at least 75 frames into the clip, 1,379 test shots), the estimate
+  is the same size but its interval just includes zero: −0.0017 (−0.0038 to +0.0002).
+- This was the third design scored on these test games (after the frozen H1 and round 3). With a
+  Bonferroni-style adjustment for three looks (98.3% interval, same game bootstrap on the saved
+  test predictions), the primary interval reaches zero: −0.0038 to +0.0001.
 
 That is about 0.9% of plain XGBoost's Brier. On their own these features beat the release-frame
 ones, and adding the release-frame features on top doesn't help further.
@@ -343,7 +349,8 @@ rather than the release mechanics the proposal first aimed at. Those mechanics, 
 and ball spin, could not be measured reliably from broadcast boxes.
 
 **Limits:** these studies came after the frozen test and reused its games, so they're exploratory.
-The tracking-style features were designed after seeing earlier results, and they failed the video
+The tracking-style features were designed after seeing earlier results, their test interval
+reaches zero once adjusted for three looks at the same test games, and they failed the video
 check on dribbles. The SportVU data is unofficial, from a different season, and covers 79 games.
 
 <a id="reproduce"></a>
