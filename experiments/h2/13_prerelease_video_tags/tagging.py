@@ -80,6 +80,9 @@ class VisionClient:
         return {
             "calls": len(records),
             "statuses": dict(Counter(row["status"] for row in records)),
+            "response_models": dict(
+                Counter(row["response_model"] for row in records if row.get("response_model"))
+            ),
             "charged_or_reserved_usd": sum(row["charge"] for row in records) / 1_000_000,
             "latency_seconds": sum(row.get("seconds", 0) for row in records),
         }

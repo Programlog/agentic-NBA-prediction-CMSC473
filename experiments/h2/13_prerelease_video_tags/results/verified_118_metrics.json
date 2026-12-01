@@ -1,0 +1,244 @@
+{
+  "api": {
+    "calls": 473,
+    "charged_or_reserved_usd": 0.042584,
+    "latency_seconds": 833.8393120846013,
+    "response_models": {
+      "gpt-6-luna": 472
+    },
+    "statuses": {
+      "PermissionDeniedError": 1,
+      "ok": 472
+    }
+  },
+  "comparisons": [
+    {
+      "baseline": "xgboost",
+      "brier_delta_95pct_interval": [
+        -0.0024824542822527765,
+        0.001715944170068558
+      ],
+      "brier_delta_candidate_minus_baseline": -0.0004135248534674396,
+      "candidate": "multi",
+      "method": "paired bootstrap of whole games; negative delta favors candidate",
+      "n_games": 10,
+      "n_shots": 120,
+      "repetitions": 10000,
+      "seed": 42
+    },
+    {
+      "baseline": "xgboost_calibrated",
+      "brier_delta_95pct_interval": [
+        -0.0012566903614095774,
+        0.0006080940770734659
+      ],
+      "brier_delta_candidate_minus_baseline": -0.0003091396640507504,
+      "candidate": "multi",
+      "method": "paired bootstrap of whole games; negative delta favors candidate",
+      "n_games": 10,
+      "n_shots": 120,
+      "repetitions": 10000,
+      "seed": 42
+    },
+    {
+      "baseline": "single",
+      "brier_delta_95pct_interval": [
+        -0.002436576486081751,
+        0.001707604759159409
+      ],
+      "brier_delta_candidate_minus_baseline": -0.0004434749472861969,
+      "candidate": "multi",
+      "method": "paired bootstrap of whole games; negative delta favors candidate",
+      "n_games": 10,
+      "n_shots": 120,
+      "repetitions": 10000,
+      "seed": 42
+    }
+  ],
+  "coverage": {
+    "multi": 0.35833333333333334,
+    "single": 0.4
+  },
+  "exploratory": true,
+  "gate_passed": false,
+  "metrics": [
+    {
+      "accuracy": 0.9,
+      "brier_score": 0.089721001538173,
+      "cohort": "nba_2024-25",
+      "coverage": 1.0,
+      "ece": 0.017951294283072117,
+      "log_loss": 0.32212621157038884,
+      "make_rate": 0.9,
+      "mean_p_make": 0.9097498014569283,
+      "model": "multi",
+      "n_failed": 0,
+      "n_scored": 120,
+      "n_total": 120,
+      "roc_auc": 0.5999228395061729,
+      "split": "validation"
+    },
+    {
+      "accuracy": 0.9,
+      "brier_score": 0.0901644764854592,
+      "cohort": "nba_2024-25",
+      "coverage": 1.0,
+      "ece": 0.013419714570045475,
+      "log_loss": 0.3279067062514612,
+      "make_rate": 0.9,
+      "mean_p_make": 0.9044280966122945,
+      "model": "single",
+      "n_failed": 0,
+      "n_scored": 120,
+      "n_total": 120,
+      "roc_auc": 0.5119598765432098,
+      "split": "validation"
+    },
+    {
+      "accuracy": 0.9,
+      "brier_score": 0.09013452639164043,
+      "cohort": "nba_2024-25",
+      "coverage": 1.0,
+      "ece": 0.01159855127334597,
+      "log_loss": 0.32578312167801565,
+      "make_rate": 0.9,
+      "mean_p_make": 0.888401448726654,
+      "model": "xgboost",
+      "n_failed": 0,
+      "n_scored": 120,
+      "n_total": 120,
+      "roc_auc": 0.5,
+      "split": "validation"
+    },
+    {
+      "accuracy": 0.9,
+      "brier_score": 0.09003014120222375,
+      "cohort": "nba_2024-25",
+      "coverage": 1.0,
+      "ece": 0.005490100383758523,
+      "log_loss": 0.32525611024517137,
+      "make_rate": 0.9,
+      "mean_p_make": 0.9054901003837585,
+      "model": "xgboost_calibrated",
+      "n_failed": 0,
+      "n_scored": 120,
+      "n_total": 120,
+      "roc_auc": 0.5,
+      "split": "validation"
+    }
+  ],
+  "shot_statuses": {
+    "review_pending": 71,
+    "tagged": 48,
+    "unusable": 1
+  },
+  "training_shot_statuses": {
+    "review_pending": 22,
+    "tagged": 70,
+    "unusable": 4
+  },
+  "verified_validation": {
+    "comparisons": [
+      {
+        "baseline": "xgboost",
+        "brier_delta_95pct_interval": [
+          -0.00427989676238109,
+          0.0013861846194869927
+        ],
+        "brier_delta_candidate_minus_baseline": -0.0014468560714470484,
+        "candidate": "multi",
+        "method": "paired bootstrap of whole games; negative delta favors candidate",
+        "n_games": 5,
+        "n_shots": 48,
+        "repetitions": 10000,
+        "seed": 42
+      },
+      {
+        "baseline": "xgboost_calibrated",
+        "brier_delta_95pct_interval": [
+          -0.002657903219867458,
+          0.0016507917738253007
+        ],
+        "brier_delta_candidate_minus_baseline": -0.0007728491601268761,
+        "candidate": "multi",
+        "method": "paired bootstrap of whole games; negative delta favors candidate",
+        "n_games": 5,
+        "n_shots": 48,
+        "repetitions": 10000,
+        "seed": 42
+      },
+      {
+        "baseline": "single",
+        "brier_delta_95pct_interval": [
+          -0.00505303234772755,
+          0.004649208568205276
+        ],
+        "brier_delta_candidate_minus_baseline": -0.0011086873682154923,
+        "candidate": "multi",
+        "method": "paired bootstrap of whole games; negative delta favors candidate",
+        "n_games": 5,
+        "n_shots": 48,
+        "repetitions": 10000,
+        "seed": 42
+      }
+    ],
+    "coverage": {
+      "multi": 0.8958333333333334,
+      "single": 1.0
+    },
+    "metrics": [
+      {
+        "accuracy": 0.9166666666666666,
+        "brier_score": 0.07574095536263825,
+        "cohort": "nba_2024-25",
+        "coverage": 1.0,
+        "log_loss": 0.27976850093080474,
+        "model": "multi",
+        "n_failed": 0,
+        "n_scored": 48,
+        "n_total": 48,
+        "roc_auc": 0.7357954545454545,
+        "split": "validation"
+      },
+      {
+        "accuracy": 0.9166666666666666,
+        "brier_score": 0.07684964273085375,
+        "cohort": "nba_2024-25",
+        "coverage": 1.0,
+        "log_loss": 0.2942197376334856,
+        "model": "single",
+        "n_failed": 0,
+        "n_scored": 48,
+        "n_total": 48,
+        "roc_auc": 0.45170454545454547,
+        "split": "validation"
+      },
+      {
+        "accuracy": 0.9166666666666666,
+        "brier_score": 0.0771878114340853,
+        "cohort": "nba_2024-25",
+        "coverage": 1.0,
+        "log_loss": 0.29120786077314903,
+        "model": "xgboost",
+        "n_failed": 0,
+        "n_scored": 48,
+        "n_total": 48,
+        "roc_auc": 0.5,
+        "split": "validation"
+      },
+      {
+        "accuracy": 0.9166666666666666,
+        "brier_score": 0.07651380452276513,
+        "cohort": "nba_2024-25",
+        "coverage": 1.0,
+        "log_loss": 0.2875932476177608,
+        "model": "xgboost_calibrated",
+        "n_failed": 0,
+        "n_scored": 48,
+        "n_total": 48,
+        "roc_auc": 0.5,
+        "split": "validation"
+      }
+    ]
+  }
+}

@@ -63,6 +63,7 @@ def test_cached_conditions_budget_and_fallback(tmp_path, monkeypatch):
             result["setup"] = "pull_up"
         contents = json.dumps(result) if len(requests) != 2 else "invalid"
         return SimpleNamespace(
+            model=tagging.MODEL,
             usage=SimpleNamespace(prompt_tokens=350, completion_tokens=20),
             choices=[SimpleNamespace(message=SimpleNamespace(content=contents))],
         )
@@ -80,6 +81,7 @@ def test_cached_conditions_budget_and_fallback(tmp_path, monkeypatch):
     assert results["multi"]["closes_lane"] == "unknown"
     assert results["single"]["setup"] == "unknown"
     assert len(requests) == client.status()["calls"] == 4
+    assert client.status()["response_models"] == {tagging.MODEL: 4}
     assert all(r["model"] == "gpt-6-luna" and r["reasoning_effort"] == "none" for r in requests)
     assert invoke(b"fixture") == results
     assert len(requests) == 4
