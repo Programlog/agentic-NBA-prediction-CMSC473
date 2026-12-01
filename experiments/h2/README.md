@@ -21,9 +21,11 @@ its committed results. Raw run caches stay in `artifacts/`, which Git ignores.
 | 09 | [Anchored multi-agent on fresh H1 test shots](09_anchored_multi_agent/README.md) | H1 validation 200 + fresh test 400 shots | complete, exploratory | Training base rates fix the LLMs' overprediction (every LLM within 1.5 points of the 28% make rate), but multi-agent vs. matched single LLM: +0.0026 [−0.0005, +0.0055], no detectable difference. Anchored single LLM ties XGBoost + boxes (0.1903 each). Specialist "adjustments" were worse on validation |
 | 10 | [Matched inputs, with and without CV](10_matched_feature_comparison/README.md) | H1 validation 200 + test 500 shots never shown to an LLM | complete, exploratory | XGBoost, single LLM and multi-agent LLM each with 7 traditional features and with 7 pre-release box features added; identical inputs within each condition. None of 9 planned comparisons is detectable: CV effect XGBoost −0.0019, single −0.0008, multi +0.0008; multi − single −0.0008 (no CV), +0.0009 (CV); XGBoost + CV best (0.2098). $2.75 |
 | 11 | [Player-skill retrieval](11_player_skill_retrieval/README.md) | H1 validation 200 + the 446 remaining H1 test shots no LLM had seen | complete, exploratory | 2024-25 zone shooting given to XGBoost and the LLMs, plus the shooter's name to extra LLM conditions. None of 5 planned comparisons is detectable: prior season helps XGBoost −0.0011; the name adds +0.0003; multi − single −0.0010 (with name), −0.0021 (without); XGBoost + CV + PS best (0.1905); a plain average of the four specialists matches the LLM aggregator. $3.82 |
+| 12 | [Pre-registered replication of 02](12_replication_of_02/README.md) | test, 544 fresh shots (136 games) | complete, pre-registered | **Replicated**: multi-agent beat the budget-matched single LLM, Brier −0.0135 [−0.0215, −0.0056] (about half 02's); pooled 02 + 12 −0.0152 [−0.0225, −0.0080]. Mostly calibration: with means shifted to the make rate, −0.0027 [−0.0097, +0.0044]. Both LLMs still worse than the constant, logistic regression and XGBoost (0.2274). Colab T4, 3.4 GPU hours |
 
 We use **02** to answer the primary H2 question under the rule fixed before testing.
-The pilot and experiments 03–11 explore follow-up ideas and are reported separately.
+**12** repeats that setup on new test shots. The pilot and experiments 03–11 explore follow-up
+ideas and are reported separately.
 
 Call budgets are experiment-specific. The frozen 02 test used three calls per shot for each
 primary LLM condition because the unavailable mechanics specialist was skipped. Experiments
@@ -113,20 +115,29 @@ experiments/h2/
 │   ├── results/                  supervised predictions and timing
 │   ├── results_validation/
 │   └── results_test/
-└── 11_player_skill_retrieval/
+├── 11_player_skill_retrieval/
+│   ├── README.md
+│   ├── protocol.md               committed before any validation call (e83c8f5)
+│   ├── player_skill.py           2024-25 zone shooting, shrinkage, season checks
+│   ├── build_player_table.py     nba_api pull -> player_prior_season.csv, data_audit.json
+│   ├── contamination_probe.py    does the model claim to know 2025-26 stats?
+│   ├── shared.py                 loads 10's modules unchanged
+│   ├── features.py, prompts_ps.py  10's cv set + prior season (+ name); additions only
+│   ├── prepare.py                selections + integrity checks
+│   ├── fit_supervised.py         XGBoost + CV (reproduces 10) and + prior season
+│   ├── run_experiments.py, analyze.py, make_figures.py
+│   ├── results/                  supervised predictions and timing
+│   ├── results_validation/
+│   └── results_test/
+└── 12_replication_of_02/
     ├── README.md
-    ├── protocol.md               committed before any validation call (e83c8f5)
-    ├── player_skill.py           2024-25 zone shooting, shrinkage, season checks
-    ├── build_player_table.py     nba_api pull -> player_prior_season.csv, data_audit.json
-    ├── contamination_probe.py    does the model claim to know 2025-26 stats?
-    ├── shared.py                 loads 10's modules unchanged
-    ├── features.py, prompts_ps.py  10's cv set + prior season (+ name); additions only
-    ├── prepare.py                selections + integrity checks
-    ├── fit_supervised.py         XGBoost + CV (reproduces 10) and + prior season
-    ├── run_experiments.py, analyze.py, make_figures.py
-    ├── results/                  supervised predictions and timing
-    ├── results_validation/
-    └── results_test/
+    ├── protocol.md               N and selection frozen before any test call (4bbf2c0)
+    ├── selection.py              exclusions, fresh pool, fixed outcome-blind ordering
+    ├── references.py             day-1 reference models scored on the laptop
+    ├── run_frozen.py             Colab runner importing 64ee854's agents.py unchanged
+    ├── colab_run.ipynb, build_notebook.py, COLAB.md
+    ├── analyze.py, make_figures.py
+    └── results/                  predictions, summary.json, experiment.json, figures
 ```
 
 Shared agent code (prompts, conditions, sampling) is in `src/nba_shots/agents.py`;
@@ -142,3 +153,7 @@ run every script from the repository root.
   needs a strictly pre-release extraction pipeline and independent measurement checks. More
   prompts or model variants on the already evaluated games remain exploratory; no new inference
   is required for the repository-readiness pass.
+- Experiment 12 replicated 02 on 544 test shots no model had seen (−0.0135 [−0.0215, −0.0056]),
+  at about half 02's size and mostly through calibration (with means shifted to the make rate:
+  −0.0027 [−0.0097, +0.0044]). Its games are ones 02 and 04–07 drew from, so it is not an unused-game
+  confirmation; a calibrated single LLM is the natural next H2 baseline.

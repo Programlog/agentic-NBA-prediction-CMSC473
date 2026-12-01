@@ -15,10 +15,10 @@ We separate the computer vision and agentic AI questions so we can see what each
 | Question | What we found |
 | --- | --- |
 | **H1:** Do computer-vision features help XGBoost predict shot success better than traditional NBA statistics alone? | The video-box features slightly lowered Brier score, but the test interval includes zero. We cannot conclude that they improve predictions. |
-| **H2:** Given the same information and features, does a multi-agent LLM pipeline do better than a single LLM? | Multi-agent beat the single LLM with the same call budget in our frozen small-model test. XGBoost did better than all LLMs. Later experiments did not show a consistent multi-agent advantage. |
+| **H2:** Given the same information and features, does a multi-agent LLM pipeline do better than a single LLM? | Multi-agent beat the single LLM with the same call budget in the frozen small-model test and its replication. XGBoost did better than all LLMs. Stronger-model and calibration follow-ups limit how broadly the advantage applies. |
 
-Both primary experiments are complete. We report the follow-ups separately because they
-explore new ideas using games that have already been evaluated.
+Both primary experiments are complete. Experiment 12 repeats the frozen H2 setup on new test
+shots. Other follow-ups explore new ideas using games that have already been evaluated.
 
 ## H1 — Computer vision
 
@@ -59,6 +59,8 @@ Multi-agent lowered Brier by **0.0252** compared with the single LLM
 (95% interval **[−0.0441, −0.0073]**). This supports H2 for that setup, but XGBoost remained
 better. Stronger models, better calibration, and later comparisons limit how broadly we can
 apply the multi-agent result.
+
+**Replication (experiment 12):** the same frozen code, model and decision rule on 544 fresh Kaggle test shots from 136 games gave **−0.0135 [−0.0215, −0.0056]**, so the advantage **replicated**, at about half 02's size. Pooled with 02: −0.0152 [−0.0225, −0.0080]. Most of it is lower overprediction of makes (with means shifted to the make rate: −0.0027 [−0.0097, +0.0044]), and neither LLM beats the constant, logistic regression or XGBoost. [Replication results](experiments/h2/12_replication_of_02/README.md)
 
 [Full frozen results](experiments/h2/02_final_test_100/README.md) ·
 [All H2 experiments and reproduction commands](experiments/h2/README.md)

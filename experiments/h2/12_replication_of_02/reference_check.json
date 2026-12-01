@@ -1,0 +1,26 @@
+{
+  "shots": 100,
+  "models_sha256": {
+    "constant": "2ebfed6a74e076fe24d89e0125d2d8f926419e722670524be08206dada20af30",
+    "logistic_regression": "120868718ebe6f269f3b73f386116e896177e5b56c6f10a0c3aa48b7eb90e5e4",
+    "xgboost": "2a1d851108af0e5d908118876b46321a4976ccb4bc589615aac57fea5ddc5bff"
+  },
+  "prepared_shots_sha256": "4528a5be2a3bfca9349043a9e2c5331bb2096fdf568bcdd297e2e4f9efce69f1",
+  "platform": "win32",
+  "constant": {
+    "max_abs_difference": 0.0,
+    "mean_abs_difference": 0.0,
+    "reproduces_02": true
+  },
+  "logistic_regression": {
+    "max_abs_difference": 3.3306690738754696e-16,
+    "mean_abs_difference": 1.0352829704629585e-16,
+    "reproduces_02": true
+  },
+  "xgboost": {
+    "max_abs_difference": 0.04471874237060547,
+    "mean_abs_difference": 0.008659049719572069,
+    "reproduces_02": false
+  },
+  "decision": "XGBoost does not reproduce 02 (02 was fit on an Apple M2; this rebuild on Windows with the same data hash and library versions). Used as the reference anyway, by the user's choice (option 3), as a declared deviation; constant and logistic regression reproduce."
+}
