@@ -47,17 +47,31 @@ run `freeze-final`, commit the resulting `final_lock.json`, and run the same pre
 review, tag, and score commands with `--split test`. The runner checks the committed lock
 before opening reserved footage.
 
-## Pilot status
+## Exploratory scoring
 
-All 216 development clips downloaded. Two training clips were spot-reviewed locally,
-with one verified release and one uncertain release.
+All 216 development clips downloaded. Review stopped at 118 verified releases
+across 70 training and 48 validation clips, with five additional unusable clips.
+The original full-cohort pilot and reserved test remain gated.
 
-The original GPT-4.1 mini request returned HTTP 403. After the protocol amendment,
-GPT-6 Luna completed all four calls on the verified crop with schema-valid responses.
-The setup specialist returned three `unknown` fields and the contest specialist
-returned two known tags. The matched single agent returned all five tags. Ledgered
-cost and reserves total $0.002345, including the conservative $0.002 reservation for
-the rejected GPT-4.1 mini call.
+Create an isolated work directory, restore the committed reviews, and point it at the
+development clips downloaded above. The runner shares the project API cache.
 
-The other 214 manual release dispositions and pilot scoring are pending. The reserved
-games remain gated. This single-clip check establishes API and schema compatibility.
+```sh
+work=artifacts/h2_13/verified_118
+mkdir -p "$work"
+ln -s ../clips "$work/clips"
+.venv/bin/python - "$work" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+root = Path("experiments/h2/13_prerelease_video_tags/results")
+snapshot = json.loads((root / "verified_118_reviews.json").read_text())
+for split, data in snapshot.items():
+    target = Path(sys.argv[1]) / f"reviews_{split}.json"
+    target.write_text(json.dumps(data["reviews"], indent=2, sort_keys=True) + "\n")
+PY
+.venv/bin/python "$runner" --work "$work" tag --split train --reviewed-only
+.venv/bin/python "$runner" --work "$work" tag --split validation --reviewed-only
+.venv/bin/python "$runner" --work "$work" score --split validation --exploratory
+```

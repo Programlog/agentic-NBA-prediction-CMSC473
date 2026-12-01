@@ -187,15 +187,18 @@ def tag_split(work, rows, split, reviewed_only=False):
     )
 
 
-def read_tags(work, selected, split):
+def read_tags(work, selected, split, exploratory=False):
     review_path, tags_path = frame_paths(work, split)
     records = json.loads(tags_path.read_text())
     reviews = json.loads(review_path.read_text())
-    if set(records) != set(selected.shot_id) or set(reviews) != set(selected.shot_id):
+    expected = set(selected.shot_id)
+    if set(records) != set(reviews) or not set(reviews) <= expected:
+        raise ValueError(f"Inconsistent {split} review or tag records")
+    if not exploratory and set(reviews) != expected:
         raise ValueError(f"Incomplete {split} review or tag records")
     for shot, record in records.items():
+        review = reviews[shot]
         if record["status"] == "tagged":
-            review = reviews[shot]
             if (
                 review["status"] != "verified"
                 or record["clip_sha256"] != review["clip_sha256"]
@@ -204,7 +207,11 @@ def read_tags(work, selected, split):
                 raise ValueError("Tags do not match the frozen release review")
             for arm in ARMS:
                 tagging.validate(record[arm], tuple(tagging.SCHEMA))
-    return records
+        elif record["status"] == "frame_error" and review["status"] == "verified":
+            continue
+        elif record != review or record["status"] != "unusable":
+            raise ValueError("Tag fallback does not match the release review")
+    return records | {shot: {"status": "review_pending"} for shot in expected - reviews.keys()}
 
 
 def coverage(records):
@@ -220,17 +227,19 @@ def coverage(records):
     }
 
 
-def score(work, selected, split):
+def score(work, selected, split, exploratory=False):
     rows = selected[selected.split.eq(split)]
-    tags = read_tags(work, rows, split)
-    model_path = work / "fitted.joblib"
-    output = work / ("pilot.json" if split == "validation" else "final.json")
+    tags = read_tags(work, rows, split, exploratory=exploratory)
+    model_path = work / ("exploratory_fitted.joblib" if exploratory else "fitted.joblib")
+    result_name = "pilot.json" if split == "validation" else "final.json"
+    output = work / ("exploratory.json" if exploratory else result_name)
     if output.exists():
         raise ValueError(f"{split} has already been scored")
     shots = load_shots(["train", split])
     if split == "validation":
         train = selected.query("split == 'train'")
-        models = scoring.fit(shots, train, read_tags(work, train, "train"))
+        train_tags = read_tags(work, train, "train", exploratory=exploratory)
+        models = scoring.fit(shots, train, train_tags)
         joblib.dump(models, model_path)
     else:
         models = joblib.load(model_path)
@@ -256,12 +265,37 @@ def score(work, selected, split):
         .to_dict(),
         "api": tagging.VisionClient(API_CACHE, None).status(),
     }
-    if split == "validation":
+    if exploratory:
+        result["exploratory"] = True
+        result["gate_passed"] = False
+        result["training_shot_statuses"] = (
+            pd.Series([record["status"] for record in train_tags.values()]).value_counts().to_dict()
+        )
+        verified = [
+            shot for shot, record in tags.items() if record["status"] in {"tagged", "frame_error"}
+        ]
+        if verified:
+            clipped = predictions[predictions.shot_id.isin(verified)]
+            paired = []
+            if clipped.game_id.nunique() >= 2:
+                paired = [
+                    scoring.paired_comparison(
+                        clipped, baseline, "multi", repetitions=10_000, seed=42
+                    )
+                    for baseline in (*scoring.BASELINES, "single")
+                ]
+            result["verified_validation"] = {
+                "coverage": coverage({shot: tags[shot] for shot in verified}),
+                "metrics": scoring.score_predictions(clipped),
+                "comparisons": paired,
+            }
+    elif split == "validation":
         result["gate_passed"] = scoring.pilot_gate(metrics, used)
     else:
         wins = [row["brier_delta_95pct_interval"][1] < 0 for row in comparisons]
         result.update(beats_xgboost=all(wins[:2]), beats_matched_single=all(wins))
-    predictions.to_csv(work / f"predictions_{split}.csv", index=False)
+    prediction_name = "predictions_exploratory.csv" if exploratory else f"predictions_{split}.csv"
+    predictions.to_csv(work / prediction_name, index=False)
     write_json(output, result, exclusive=True)
     print(json.dumps(result, indent=2))
 
@@ -276,6 +310,8 @@ def main():
             sub.add_argument("--split", choices=("train", "validation", "test"), required=True)
         if command == "tag":
             sub.add_argument("--reviewed-only", action="store_true")
+        if command == "score":
+            sub.add_argument("--exploratory", action="store_true")
         if command == "prepare":
             sub.add_argument("--download", action="store_true")
         if command in ("review-sheet", "record-review"):
@@ -295,6 +331,8 @@ def main():
             sub.add_argument("--overlay", action="append", type=int, nargs=4, default=[])
             sub.add_argument("--no-overlay", action="store_true")
     args = parser.parse_args()
+    if args.command == "score" and args.exploratory and args.split != "validation":
+        parser.error("Exploratory scoring requires validation")
     work = args.work
     selected = frozen_selection()
     if args.command == "freeze-final":
@@ -326,7 +364,7 @@ def main():
     elif args.command == "score":
         if args.split == "train":
             parser.error("Scoring requires validation or test")
-        score(work, selected, args.split)
+        score(work, selected, args.split, exploratory=args.exploratory)
 
 
 if __name__ == "__main__":

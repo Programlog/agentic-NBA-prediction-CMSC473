@@ -182,3 +182,11 @@ def test_incremental_tagging_leaves_pending_reviews_out(tmp_path, monkeypatch):
     assert set(json.loads(tags_path.read_text())) == {"ready"}
     with pytest.raises(ValueError, match="Incomplete train"):
         run.read_tags(tmp_path, selected, "train")
+    exploratory = run.read_tags(tmp_path, selected, "train", exploratory=True)
+    assert exploratory == {
+        "ready": {"status": "unusable", "reason": "missing_clip"},
+        "pending": {"status": "review_pending"},
+    }
+    tags_path.write_text("{}")
+    with pytest.raises(ValueError, match="Inconsistent train"):
+        run.read_tags(tmp_path, selected, "train", exploratory=True)

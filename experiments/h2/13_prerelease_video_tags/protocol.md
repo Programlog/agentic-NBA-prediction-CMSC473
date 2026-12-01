@@ -58,3 +58,17 @@ resamples at seed 42. Claim a baseline win only when both 95% intervals are belo
 zero. Claim a multi-agent advantage only when those comparisons pass and its
 interval relative to the single agent is also below zero. Keep raw media, API
 cache and credentials local.
+
+## Early stop (December 1, 2026)
+
+The user set a minimum of 100 verified releases before validation scoring and
+approved using all 118 verified releases available when review stopped. The
+[frozen review snapshot](results/verified_118_reviews.json) uses 70 training and
+48 validation releases and records five additional unusable reviews. The review
+order and clip availability affect the sample, so results are exploratory.
+
+Keep the full 120-shot validation denominator and use calibrated XGBoost fallback on
+shots without a completed review or usable evidence. Also report the 48 verified
+validation shots under the same fit to show performance where video was available.
+The 118-release comparison does not qualify for the original pilot gate. Leave the
+reserved test games unopened.
