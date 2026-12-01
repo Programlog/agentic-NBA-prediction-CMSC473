@@ -19,6 +19,12 @@ also use information after release, so this is not confirmation of a strictly pr
 Negative Brier change means the box features helped. Intervals are paired bootstraps over whole
 games (1,000 resamples).
 
+**Since then:** later studies found a different set of box features (how the shot came about:
+possession, dribbles and the defense over the last second) whose test gain does exclude zero, and
+a SportVU study showing that even perfect tracking adds only about twice that. Both are summarized
+in [After the frozen test](#after-the-frozen-test-what-the-follow-up-studies-found). They are
+exploratory and don't replace the frozen result.
+
 ## Data and features
 
 - **Shots:** BasketEvent's 2025-26 clips, matched one-to-one to NBA shot records (99.99% of clip
@@ -232,6 +238,114 @@ heights does not capture.
 - Results describe BasketEvent's clips, which over-represent misses (27% of cohort jump shots made
   vs 45% of all jump shots in the same games).
 
+## After the frozen test: what the follow-up studies found
+
+Our first research question asked whether computer-vision derived features can help predict NBA
+shot success better than relying only on traditional NBA statistics. The frozen test above left
+that open. We kept going, with each study's plan and decision rule committed before it ran. None
+of these studies changes the frozen result; they're exploratory, and the test games below had
+already been looked at.
+
+The short answer: **yes, a little, and a little seems to be about all there is.** The best
+CV-enhanced XGBoost improves Brier by about 0.0017 on held-out games, and real player and ball
+tracking gets only about twice that.
+
+| Study | What we compared | Brier change | 95% interval | Takeaway |
+|---|---|---|---|---|
+| Frozen H1 (above) | 9 release-frame box features, test | −0.0007 | −0.0024 to +0.0010 | not significant |
+| [Round 4](h1_round4.md) | 7 release-frame features, leak-free development CV | −0.0004 | −0.0014 to +0.0005 | gain mostly disappears |
+| [Tracking-style features](h1_tracking_features.md) | possession, dribbles, recent defense, test | **−0.0017** | **−0.0035 to −0.0002** | first interval that excludes zero |
+| [SportVU ceiling](sportvu_ceiling.md) | real tracking, 2015-16, development CV | −0.0033 | −0.0048 to −0.0021 | the most this context offers |
+
+### 1. Making the pipeline strictly pre-release (round 4)
+
+The frozen extractor peeks a little past the release (see the timing limitations above), and the
+development CV let later games' outcomes slip into player history. Round 4 fixed both: a causal
+box filter, a release detector with only 2 frames of lookahead, and forward-only CV that always
+trains on earlier games. With those fixes the release-frame features' gain shrank to −0.0004, and
+its interval includes zero.
+
+Two surprising results came out of it. First, we couldn't build a release detector that works
+online from the boxes alone; it has to see the whole clip to pick the right frame. Second,
+BasketEvent's clips are cut in a way that depends on the outcome: made shots are released later in
+the clip (median frame 143) than misses (125), and shots released in the first 75 frames go in
+only 10% of the time. Any feature that can "see" the start of the clip can therefore pick up the
+result. We also tried a pre-release version of the shooter release angle the proposal named as a
+target. It narrowly failed its range check (median 60 degrees; before release the ball moves with
+the hands, at a steeper angle than its flight), so it was never added to the model.
+
+### 2. How the shot came about, not just the release frame
+
+The proposal listed defender proximity as one of the factors behind a make, and for 2025-26 there
+is no public per-shot source for it, touch time or dribbles. So instead of measuring the release frame more carefully, we measured the
+second or so before it from the boxes: how long the shooter had the ball, how many times they
+dribbled, whether it was a catch-and-shoot, how close the defense stayed over the last second, the
+second-nearest defender, and how far the shooter moved. We only used features that never look more
+than 3 seconds back, so they can't reach the outcome-related clip start.
+
+- Development (forward-only): −0.0014 (−0.0024 to −0.0004), better for all six seeds.
+- Held-out test, scored once: **−0.0017 (−0.0035 to −0.0002)**, about 2.5 times the frozen H1
+  effect, better for all six seeds, and with an interval that excludes zero.
+
+That is about 0.9% of plain XGBoost's Brier. On their own these features beat the release-frame
+ones, and adding the release-frame features on top doesn't help further.
+
+### 3. Checking that the features match the video
+
+The proposal said we would take a sample of our videos and check that the extracted features look
+reasonable and match what's happening in the video. We ran three checks:
+
+- **Clip-position audit:** the frozen H1 effect is not explained by the outcome-related clip cut.
+  Restricting to shots far from the clip edges keeps 90–140% of each estimate.
+- **Blind video spot-check (31 shots):** catch-and-shoot agreed with the video on 78% of shots
+  (passed), but the dribble count was within one of the true count on only 72% (threshold 75%,
+  failed). The box count misses dribbles on long possessions. So these features predict, but what
+  they really measure is how continuously the ball box stays with the shooter, not exact touch
+  time and dribbles. Box catch-and-shoot shots are also made less often here, which is the
+  opposite of the usual pattern and is likely a measurement effect.
+- **Vision-language models as annotators:** we tried Gemini 2.5 Flash and Pro (through
+  OpenRouter) as a cheaper way to label many more clips. Neither passed the calibration check
+  (catch-and-shoot agreement 74% and 67%, against 80% needed), and both called almost every shot
+  "contested". The study stopped there as planned, after $0.19 of API spend.
+
+### 4. How much could perfect tracking add? (SportVU)
+
+To know whether these small gains reflect noisy boxes or the problem itself, we went back to one
+of the proposal's datasets: the 2015-16 SportVU game logs (`linouk23/NBA-Player-Movements`), which
+have exact player and ball positions 25 times a second. We used a random 80-game subset (79
+usable; one archive was empty), 8,320 jump shots, the same baseline features and model, and
+forward-only CV.
+
+- Real tracking features improve Brier by **−0.0033 (−0.0048 to −0.0021)**, or 1.5%, for all six
+  seeds. Releases were found equally often for makes and misses, so there's no sign of leakage.
+- Defender proximity behaves as expected: shots with the nearest defender within 2 ft go in 34% of
+  the time, against 46% when the nearest defender is more than 10 ft away. This matches the
+  literature's finding that location and defender distance are the most important public
+  information.
+- Catch-and-shoot measured properly is made at about the usual rate (36.9% against 37.3%), which
+  supports the idea that the box version's lower make rate is an artifact.
+
+The best broadcast-box features reach about half of this ceiling (0.9% against 1.5%), and the
+frozen H1 features about a fifth. The seasons differ in make rate and shot mix, so this comparison
+is approximate.
+
+### What this means for H1
+
+Computer-vision derived features do help a little, but even perfect tracking only moves Brier by
+about 0.003. Most of what predicts a jump shot going in is already in shot location, shot type and
+who is shooting. As the proposal put it, shot outcomes are random by nature: the realistic goal is
+better-calibrated shot success probabilities, not perfect predictions, and the gains we found are
+in line with that. H1's small effects mostly reflect the problem, not only how we measured it.
+
+For player development (evaluating shot quality, defensive performance and player decision-making),
+the most useful signals turned out to be how the shot came about and how close the defense stayed,
+rather than the release mechanics the proposal first aimed at. Those mechanics, like release angle
+and ball spin, could not be measured reliably from broadcast boxes.
+
+**Limits:** these studies came after the frozen test and reused its games, so they're exploratory.
+The tracking-style features were designed after seeing earlier results, and they failed the video
+check on dribbles. The SportVU data is unofficial, from a different season, and covers 79 games.
+
 <a id="reproduce"></a>
 
 ## Historical execution recipe and reproduction limits
@@ -267,8 +381,9 @@ Collection needs a Hugging Face login (`hf auth login`); downloads are rate-limi
 
 ## Sources
 
-- `h1_experiments.md`: the full log of all H1 experiments (sections 1–28), including ones that did
-  not work.
+- `h1_experiments.md`: the full log of all H1 experiments, including ones that did not work.
+- Follow-up studies: `h1_round4.md`, `h1_tracking_features.md`, `h1_clip_position_audit.md`,
+  `h1_tracking_video_check.md`, `h1_vlm_annotation.md`, `sportvu_ceiling.md`.
 - `h1_test_protocol.md` and `h1_measurement_check.md`: the pre-registered plans and their results.
 - `reports/basketevent_h1_test/summary.json`: test-split numbers;
   `reports/basketevent_h1_cv_final/`: the original cross-validated run.
