@@ -5,19 +5,25 @@
 box layout must leave every one of them byte-identical.
 """
 
+import importlib.util
 import json
 from pathlib import Path
 
 import pytest
 
-pytest.importorskip("crewai")
-
-from tests.fixtures.make_h2_default_prompts import record  # noqa: E402
+from tests.fixtures.make_h2_default_prompts import record
 
 FIXTURE = Path(__file__).parent / "fixtures" / "h2_default_prompts.json"
 
 
-def test_default_kaggle_prompts_layout_and_calls_are_unchanged():
+@pytest.mark.skipif(
+    importlib.util.find_spec("crewai") is None,
+    reason="optional agents extra",
+)
+def test_default_kaggle_prompts_layout_and_calls_are_unchanged(tmp_path, monkeypatch):
+    # Import CrewAI through the adapter, which disables platform authentication first.
+    monkeypatch.setenv("CREWAI_STORAGE_DIR", str(tmp_path / "crewai"))
+    monkeypatch.setenv("CREWAI_TESTING", "true")
     expected = json.loads(FIXTURE.read_text(encoding="utf-8"))
     current = json.loads(json.dumps(record(), sort_keys=True, ensure_ascii=False))
     assert current["prompt_version"] == expected["prompt_version"]

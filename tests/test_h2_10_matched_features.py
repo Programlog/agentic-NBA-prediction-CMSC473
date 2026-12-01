@@ -5,6 +5,7 @@ import importlib.util
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -346,18 +347,45 @@ def test_experiment_09_prompts_and_layout_are_untouched():
 
 def test_time_limit_reports_conditions_it_never_reached(tmp_path, monkeypatch):
     """Regression: a deadline passing during a condition's last shot must not exit as complete."""
-    import time as _time
-
     rows = [{**FULL, "shot_id": "nba:1:1", "game_id": "g1", "player_id": 9, "y_true": 1}]
+    cohort = tmp_path / "cohort"
+    cohort.mkdir()
+    pd.DataFrame(rows).to_parquet(cohort / "shots.parquet", index=False)
+    pd.DataFrame([{key: rows[0][key] for key in ["shot_id", *BOX_FEATURES]}]).to_parquet(
+        cohort / "box_features.parquet", index=False
+    )
+    monkeypatch.setattr(runner, "COHORT", cohort)
     monkeypatch.setattr(runner, "load_rows", lambda split: rows)
+    clock = SimpleNamespace(now=0.0)
+    monkeypatch.setattr(runner, "time", SimpleNamespace(time=lambda: clock.now))
+    reached = []
 
     def slow(condition, feats, client):
-        _time.sleep(0.3)
+        reached.append(condition)
+        clock.now += 0.3
         return [{"role": "r", "p_make": 0.3, "rationale": "x"}]
 
     monkeypatch.setattr(runner, "run_condition", slow)
     out = tmp_path / "h2_10_deadline"
     args = ["--split", "validation", "--output", str(out), "--workers", "1", "--max-seconds", "0.1"]
-    assert runner.main([*args, "--conditions", "llm_single_tab", "llm_single_cv"]) == 3
+    argv = [*args, "--conditions", "llm_single_tab", "llm_single_cv"]
+    assert runner.main(argv) == 3
     lines = (out / "predictions.jsonl").read_text().splitlines()
     assert [json.loads(x)["condition"] for x in lines] == ["llm_single_tab"]
+    executions = [json.loads(x) for x in (out / "executions.jsonl").read_text().splitlines()]
+    assert executions[-1]["unstarted_by_deadline"] == 1
+    assert executions[-1]["fresh_calls_this_execution"] == 0
+    assert executions[-1]["sha256"]["shots.parquet"] == runner.run09.sha256(
+        cohort / "shots.parquet"
+    )
+    assert executions[-1]["sha256"]["box_features.parquet"] == runner.run09.sha256(
+        cohort / "box_features.parquet"
+    )
+
+    assert runner.main(argv) == 0
+    lines = (out / "predictions.jsonl").read_text().splitlines()
+    assert [json.loads(x)["condition"] for x in lines] == ["llm_single_tab", "llm_single_cv"]
+    assert reached == ["llm_single_tab", "llm_single_cv"]
+    executions = [json.loads(x) for x in (out / "executions.jsonl").read_text().splitlines()]
+    assert executions[-1]["unstarted_by_deadline"] == 0
+    assert executions[-1]["cost_usd_this_execution"] == 0

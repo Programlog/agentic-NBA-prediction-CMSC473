@@ -1,27 +1,36 @@
-# Project Roadmap & Milestones
+# Project Roadmap and Milestones
 
-**Course**: CMSC473  
-**Team**: Praharsh Nanduri, Kiran Manoj, Prannav Chettipalayam, Varun Kota
+**Course:** CMSC473
 
----
+**Team:** Praharsh Nanduri, Kiran Manoj, Prannav Chettipalayam, Varun Kota
 
-## Milestone Schedule
+**Status reviewed:** November 30, 2026, main `5a8dd7b` plus local readiness edits.
 
-| Phase | Timeframe | Goals & Deliverables | Status | Lead / Owner |
-|---|---|---|---|---|
-| **Phase 1: Setup & Data Baselines** | Weeks 1–2 | - Ingest Kaggle 2014–15 shot logs<br>- Implement chronological whole-date splitting<br>- Implement career player history without temporal leakage<br>- Fit Constant, Logistic Regression, XGBoost baselines | **Complete** | Varun, Praharsh |
-| **Phase 2: Vision Pipeline & Annotation** | Weeks 3–4 | - `nba_api` integration (`ShotChartDetail`, `VideoEventsAsset`)<br>- Video downloading and release frame decoding<br>- YOLO-Pose keypoint extraction with torso normalization<br>- Interactive web annotation tool (`nba-shots annotate`) | **Complete** | Prannav |
-| **Phase 3: Multi-Agent System** | Weeks 5–6 | - Implement local Ollama client (`qwen3:4b-instruct`)<br>- CrewAI specialist agents (Context, History, Mechanics)<br>- Aggregator agent with calibrated probability synthesis<br>- Equal-call ablation controls (1-call vs 4-call budgets) | **Complete** | Kiran |
-| **Phase 4: Video Annotation & Inference Run** | Weeks 7–8 | - Annotate 50+ downloaded clips using the annotation tool<br>- Run YOLO-Pose feature extraction on annotated clips<br>- Train `xgboost_cv` baseline on combined multimodal cohort<br>- Execute LLM inference under deterministic caching | **In Progress** | All Team |
-| **Phase 5: Hypothesis Testing & Final Report** | Weeks 9–10 | - Paired game-clustered bootstrap analysis ($\Delta \text{Brier}$)<br>- Permutation feature importance analysis<br>- Failure case analysis (large prediction divergence)<br>- Final paper, slide deck, and project demo | **Upcoming** | All Team |
+## Completed research
 
----
+| Workstream | Current status | Evidence |
+|---|---|---|
+| Data and traditional baselines | Implemented and evaluated on the study-specific cohorts | [Results overview](../README.md) |
+| Video boxes and pose | Implemented and investigated; measurement and look-ahead limitations remain | [H1 results](h1_results.md), [pose study](h1_pose_round.md) |
+| Single and multi-agent LLMs | Frozen H2 complete; advantage over the matched LLM is configuration-specific | [H2 experiments](../experiments/h2/README.md) |
+| Unified comparison and player skill | Experiments 10 and 11 complete, exploratory; planned comparisons inconclusive | [10](../experiments/h2/10_matched_feature_comparison/README.md), [11](../experiments/h2/11_player_skill_retrieval/README.md) |
+| H1 robustness and failure analysis | Complete as exploratory studies; round 3 adds no detectable held-out gain | [Round 3](h1_round3.md), [H1 log](h1_experiments.md) |
 
-## Active Branches & Ownership
+Completion means saved experimental evidence exists; it does not mean a hypothesis was
+confirmed. H1's test interval includes zero. The seven-feature follow-ups retain release-selection
+and full-clip-filter look-ahead, and development CV needs fold-aware history validation.
 
-| Branch | Focus Area | Status | Primary Contributor |
-|---|---|---|---|
-| `main` | Production stable baseline pipeline | Up to date | Team |
-| `feature/video-annotation-tool` | Interactive browser-based video annotation tool | Merged & pushed | Prannav |
-| `feature/xgboost-importance` | Permutation Brier feature importance for XGBoost | Ready for review | Praharsh |
-| `docs/prd-spec` | PRD, Technical Spec, Experiment Guide, and Roadmap | In progress | Team |
+## Remaining delivery work
+
+1. Review the readiness changes and [current verification record](final_reproducibility_audit.md#current-readiness-check-november-30-2026).
+2. Prepare and review the final paper and slides against the [claim audit](final_research_claim_audit.md).
+3. Rehearse the [artifact-based demo](final_demo_readiness.md) on the presentation machine.
+4. Confirm course requirements, responsibilities, and submission. These deliverables are not
+   verified by the research results or local checks.
+
+See the [phase checklist](phases.md) for exact completion boundaries. Its archived October 27
+plan preserves the early schedule and technical recipes; its old branch and machine states are
+historical. Reproduction of frozen runs must follow their pinned implementations.
+
+No active-branch ownership is inferred from old roadmap entries. This readiness pass does not
+run new experiments, acquire data, prepare the final paper/slides, commit, push, or submit.

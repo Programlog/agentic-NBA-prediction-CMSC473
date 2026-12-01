@@ -6,6 +6,29 @@
 
 **Scope:** Command-line interface accessibility, existing demonstration materials, committed H1/H2 visualizations, external execution requirements, and final presentation readiness.
 
+## Current check (November 30, 2026)
+
+On macOS with Python 3.11.7, the main, `baseline`, `evaluate`, `report`, and `predict-llm`
+help interfaces each exited successfully using the existing environment:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m nba_shots --help
+PYTHONPATH=src .venv/bin/python -m nba_shots baseline --help
+PYTHONPATH=src .venv/bin/python -m nba_shots evaluate --help
+PYTHONPATH=src .venv/bin/python -m nba_shots report --help
+PYTHONPATH=src .venv/bin/python -m nba_shots predict-llm --help
+```
+
+The expanded integrity check covers the committed summaries and predictions for H1 round 3,
+pose, and H2 experiments 10 and 11 as well as the frozen primary studies. See the
+[current reproducibility record](final_reproducibility_audit.md#current-readiness-check-november-30-2026).
+No model fitting, extraction, inference, notebook execution, or presentation rehearsal was run.
+The local `data/` cohort is absent; unit tests and saved-result checks do not restore it.
+
+The original Windows checks below are historical. Their commands are interface examples,
+not instructions to rerun a frozen test with current code. Frozen H2 reproduction uses its
+pinned `64ee854` implementation. The later hosted studies need their own recorded protocols.
+
 ## 1. Purpose
 
 This document establishes which project components are ready for a lightweight demonstration and which require additional datasets, models, credentials, or computing resources.
@@ -20,7 +43,7 @@ This audit distinguishes between:
 
 A working command-line help interface does not establish that the corresponding experimental workflow can execute successfully from beginning to end.
 
-## 2. Verified Environment
+## 2. Historical Verified Environment (November 27)
 
 The demo-readiness checks were performed in a local Windows environment using:
 
@@ -253,6 +276,12 @@ This supports a multi-agent advantage over the matched LLM control under the fro
 
 Exploratory experiment 10 compared every architecture with and without CV on the same 500 BasketEvent test shots, with matched inputs. Its shots come from the H1 test games, so it is not a second frozen test.
 
+Experiment 11 added prior-season shooting statistics and player names on the 446 remaining
+test shots; none of its five planned comparisons detected a difference. H1 round 3 and the
+911-shot pose study are also completed exploratory follow-ups without a detectable added gain.
+Frozen H2's primary conditions used three calls per shot; 08–11 use five. Report each study's
+actual budget.
+
 | Model (experiment 10, 500 shots) | No CV | + CV |
 |---|---:|---:|
 | XGBoost | 0.2117 | 0.2098 |
@@ -329,7 +358,8 @@ Introduce the overall research question:
 
 Can computer-vision features and LLM-based agent collaboration improve NBA shot-make probability estimation?
 
-Explain that H1 and H2 are distinct studies rather than one unified comparison.
+Explain that frozen H1 and H2 are distinct studies, with an additional exploratory matched-input
+comparison in experiment 10 and a player-skill extension in experiment 11.
 
 ### Part B: Code and CLI
 
@@ -378,12 +408,18 @@ Conclude by acknowledging:
 - H1 and H2 use different shot cohorts.
 - CV-derived box measurements are not precise physical shooting measurements.
 - Release timing and tracking reliability remain limited.
+- Two frozen H1 features use post-release frames; seven-feature follow-ups retain look-ahead
+  in release selection and full-clip filtering, so the complete pipeline is not strictly pre-release.
+- Development CV needs fold-aware history validation; it is not independent confirmation of H1.
 - The multi-agent advantage does not generalize automatically to every LLM configuration.
 - Full raw-data reproduction was not verified during this audit.
 
 This sequence provides a presentation-ready walkthrough without requiring live model inference.
 
 ## 9. Demo-Readiness Checklist
+
+The five help checks and integrity checks were refreshed November 30. Other entries retain
+their historical meaning; no notebook execution or rehearsal was added by the readiness pass.
 
 | Component | Verified status |
 |---|---|

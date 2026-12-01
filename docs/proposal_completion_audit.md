@@ -3,6 +3,8 @@
 **Project:** NBA Shot Prediction with Agentic AI and Computer Vision
 **Audit date:** 2026-11-25
 **Baseline:** main at c01507d (merged PR #30)
+**Readiness update:** November 30, 2026, based on main `5a8dd7b` plus local readiness edits.
+The date and baseline above identify the original audit; this update includes later studies.
 **Scope:** Original written proposal, 15-slide proposal presentation,
 and existing H1/H2 research evidence.
 
@@ -80,7 +82,7 @@ Later exploratory experiments with stronger models, calibration,
 and tool-assisted prompting substantially qualified the initial
 multi-agent advantage.
 
-Exploratory experiments 08–10 then ran the LLMs on BasketEvent
+Exploratory experiments 08–11 then ran the LLMs on BasketEvent
 2025-26 test shots with the box features:
 - 08 (200 shots) and 09 (400 shots, base-rate anchoring): the
   four-specialist multi-agent system did not beat the
@@ -89,6 +91,13 @@ Exploratory experiments 08–10 then ran the LLMs on BasketEvent
 - 10 (500 shots): every architecture with and without CV
   features, with identical inputs. None of the nine planned
   comparisons showed a detectable difference.
+- 11 (446 remaining test shots): prior-season shooting and names
+  produced no detectable difference in five planned comparisons.
+
+The original H2 primary conditions used three calls per shot.
+The four-specialist conditions in 08–11 and their matched
+single-LLM controls each used five, with one-call references
+reported separately where run.
 
 Evidence:
 - experiments/h2/02_final_test_100/README.md
@@ -97,6 +106,7 @@ Evidence:
 - experiments/h2/08_unified_cv_comparison/README.md
 - experiments/h2/09_anchored_multi_agent/README.md
 - experiments/h2/10_matched_feature_comparison/README.md
+- experiments/h2/11_player_skill_retrieval/README.md
 
 ### Validation and failure analysis
 
@@ -109,10 +119,17 @@ H2 calibration and model-comparison studies.
 A failed measurement check is a reported research result,
 not evidence that no validation occurred.
 
+H1 round 3 (tuning, measurement quality, shot-type splits) and
+the 911-shot, 22-game pose study are also complete and
+exploratory. Neither established an additional improvement.
+Pose had no test-split video; round 3 reused the H1 test games.
+
 Evidence:
 - docs/h1_measurement_check.md
 - docs/h1_failure_cases.md
 - docs/h1_box_error_round.md
+- docs/h1_round3.md
+- docs/h1_pose_round.md
 - experiments/h2/README.md
 
 ## 2. Deviations and limitations requiring disclosure
@@ -141,6 +158,15 @@ changed its Brier score by +0.0000 [−0.0003, +0.0004] on 500
 test shots (exploratory), so H1's small effect does not appear
 to depend on them. The frozen H1 result itself is unchanged and
 still uses all nine.
+
+The `steady()` player-box filter also uses the whole clip's
+median height. Consequently, omitting the two explicit future
+features does not make release selection or preprocessing
+strictly pre-release. The seven-feature analyses in experiment
+10 and round 3 retain those steps. Development CV also uses
+precomputed history while fitting on later folds, which can
+carry held-fold outcomes into training rows. These remain
+research limitations; no frozen pipeline is changed here.
 
 Evidence:
 - docs/h1_results.md
@@ -187,9 +213,9 @@ condition gets identical predictor information:
 - the inputs are checked in code.
 
 Remaining qualifications:
-- The 500 shots are new to every model but come from the 34 H1
-  test games already used for H1, 08 and 09. BasketEvent has no
-  unused game cohort, so the unified comparison is exploratory,
+- The 500 shots cover 33 of the 34 H1 test games already used
+  for H1, 08 and 09. The evaluated local cohort has no unused
+  test games, so the unified comparison is exploratory,
   not a second frozen test.
 - Training is not matched: XGBoost is fit on 6,442 shots, the
   LLMs get a training base-rate table plus their pre-training.
@@ -232,8 +258,10 @@ Evidence:
 
 ### Reproducibility
 
-Status: Instructions and recorded results exist; latest local
-end-to-end reproduction not yet independently verified.
+Status: Instructions and recorded results exist. See the
+[current readiness checks](final_reproducibility_audit.md#current-readiness-check-november-30-2026)
+for local tests, artifact checks, and saved-metric verification.
+Full raw-data and inference reproduction remains unverified.
 
 Checks:
 - Confirm the current source and dependency lock file.

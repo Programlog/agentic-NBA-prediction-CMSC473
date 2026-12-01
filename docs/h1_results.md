@@ -1,13 +1,13 @@
-# H1 results: do release-time box measurements improve NBA shot prediction?
+# H1 results: do video-box measurements improve NBA shot prediction?
 
 **Hypothesis 1:** adding computer-vision measurements of the shooter and nearest defender at
 release improves shot-make prediction beyond traditional shot data.
 
-**Answer:** yes, slightly and consistently, but the evidence is moderate. Adding nine shooter and
-defender measurements from broadcast tracking boxes lowered the Brier score of a tuned XGBoost
-model by about 0.0007 to 0.0009 on 2025-26 jump shots. The effect is significant across 184
-development games, and the 34-game test split shows the same direction and size, but the test
-split alone is too small to confirm it.
+**Answer:** the held-out result is inconclusive. Adding nine shooter and defender measurements
+from broadcast tracking boxes lowered XGBoost's Brier score by about 0.00067 on 2025-26 jump
+shots, but the 95% interval includes zero. Development cross-validation points in the same
+direction; it does not replace the frozen held-out decision. The features and preprocessing
+also use information after release, so this is not confirmation of a strictly pre-release model.
 
 | | Brier change (box − baseline) | 95% interval | Verdict |
 |---|---|---|---|
@@ -34,6 +34,31 @@ games (1,000 resamples).
   dribbles and touch time have no public per-shot source for 2025-26.)
 - **Model:** XGBoost, depth 2, at least 50 shots per leaf, 200 trees (design D0,
   `configs/basketevent_h1_final.json`), the same with and without the box features.
+
+## Timing and preprocessing limitations
+
+The frozen nine-feature design includes `ball_rise_bhps` and `defender_in_front`, both computed
+using the ball at `r + 4` (0.16 seconds after the detected release). Release selection checks
+up to seven following frames (0.28 seconds), and `steady()` filters player boxes against the
+median height over the whole clip. Those steps can depend on future frames even when the final
+feature values are read at or before the selected frame. See `src/nba_shots/basketevent.py`.
+
+[Experiment 10](../experiments/h2/10_matched_feature_comparison/README.md) and
+[H1 round 3](h1_round3.md) exclude the two explicit post-release features. Neither changes the
+release detector or whole-clip filter, so "seven pre-release features" describes the measurement
+windows, not the complete pipeline. Their results remain exploratory and do not establish a
+strictly causal, at-release prediction system. The frozen results below are preserved.
+
+Round 3's seven-feature model had test Δ Brier −0.00080 [−0.00254, +0.00079]; its selected
+quality-feature model had −0.00046 [−0.00212, +0.00122]. Neither established an improvement.
+The [pose study](h1_pose_round.md) found no detectable benefit from five single-frame pose
+features on 911 development shots in 22 games; no test-split shot had video.
+
+The development CV loop uses precomputed earlier-date player history while fitting on the other
+date folds. Later training rows can therefore include outcomes from the held-out fold in their
+history. The development intervals should not be interpreted as independent confirmation until
+fold-aware history or a forward-only design is validated. This readiness update does not refit
+models or change the frozen chronological test result.
 
 ## Every estimate points the same way
 
@@ -167,8 +192,9 @@ heights does not capture.
 
 ## How the comparison was kept fair
 
-- **Release-time inputs only:** boxes up to release plus a few frames of ball flight; no outcome
-  and nothing after the shot.
+- **Outcome fields excluded, but not strictly pre-release:** the frozen extractor uses some
+  post-release ball motion, release-selection look-ahead, and whole-clip filtering. See the
+  timing limitations above; excluding the outcome field does not remove those dependencies.
 - **Missing data can leak:** clips holding several shots are mostly a miss and its putback, so
   blank box features would signal "miss". Shots without a detected release are dropped for every
   model.
@@ -177,22 +203,31 @@ heights does not capture.
 - **Chronological splits:** whole dates go to train, validation or test.
 - **Written down first:** each improvement round, the measurement check and the test protocol were
   committed before being run, with their decision rules.
-- **Test scored once:** after 21 logged development experiments the design was frozen and the test
-  split evaluated a single time.
+- **Frozen primary test:** after the initial development experiments the design was frozen and
+  evaluated. Later rounds reused these games as explicitly exploratory studies; they are not
+  new confirmatory tests.
 
 ## What we can claim
 
-- Box measurements near release add a small, consistent improvement to a strong tabular baseline:
-  about a third of what all the tabular features add over a constant prediction, in
-  cross-validation.
-- The test split agrees in direction and size, with every seed negative, but 34 games cannot detect
-  an effect this small (interval width 0.0033 against an effect of 0.0007).
+- The recorded box-model point estimates are slightly better than the tabular baseline. The
+  frozen test interval includes zero, so it does not establish an improvement. Development
+  history and timing limitations restrict stronger interpretations of the CV findings.
+- The test estimates agree in direction across seeds, but this 34-game comparison does not
+  resolve whether the small apparent gain generalizes (95% interval width 0.0033).
 - The main feature tracks pose only loosely within jump shots; box jump agrees with point
   tracking, and ball rise could not be checked.
 - Results describe BasketEvent's clips, which over-represent misses (27% of cohort jump shots made
   vs 45% of all jump shots in the same games).
 
-## Reproduce
+<a id="reproduce"></a>
+
+## Historical execution recipe and reproduction limits
+
+The following commands describe the H1 data/execution route, not a verification that the current
+checkout regenerates the frozen study. The [frozen protocol](h1_test_protocol.md) records code at
+`15f6eea`; reproduce it in an isolated checkout with the recorded source data and fresh output
+paths. Do not rerun a final evaluation to retune on the same games. For a data-free check of the
+committed predictions, use `python -m nba_shots.frozen_metrics_verification` instead.
 
 ```bash
 uv sync --frozen --all-extras

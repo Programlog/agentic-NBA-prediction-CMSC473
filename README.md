@@ -14,6 +14,8 @@ For a quick review of the project, use the following resources:
 | [H1 results](docs/h1_results.md) | Frozen computer-vision comparison, Brier scores, confidence intervals, calibration, and limitations |
 | [H2 results](experiments/h2/02_final_test_100/README.md) | Frozen multi-agent versus single-agent comparison, statistical evidence, and traditional ML baselines |
 | [Matched-input comparison (experiment 10)](experiments/h2/10_matched_feature_comparison/README.md) | Exploratory: XGBoost, single LLM and multi-agent LLM, each with and without CV features, on the same 500 BasketEvent test shots with identical predictor information |
+| [Player-skill retrieval (experiment 11)](experiments/h2/11_player_skill_retrieval/README.md) | Exploratory: prior-season shooting statistics and player names; none of five planned comparisons detected a difference |
+| [H1 round 3](docs/h1_round3.md) and [pose study](docs/h1_pose_round.md) | Completed exploratory checks of tuning, box quality, and single-frame pose; no detectable additional improvement |
 | [Proposal completion audit](docs/proposal_completion_audit.md) | Comparison of the original proposal with the implemented and evaluated work |
 | [Research-claim consistency audit](docs/final_research_claim_audit.md) | Supported findings, required qualifications, and claims that should not be made |
 | [Reproducibility audit](docs/final_reproducibility_audit.md) | Verified tests, dependency-lock consistency, committed artifacts, and independent-reproduction limitations |
@@ -30,9 +32,10 @@ For a quick review of the project, use the following resources:
 - H1 found a small improvement from video-box-derived features, but its held-out confidence interval includes zero.
 - H2 found a multi-agent advantage over the budget-matched single-agent LLM in the frozen experiment, but XGBoost remained the stronger predictor.
 - H1 and H2 use different datasets and shot cohorts. Their scores must not be presented as a unified, directly comparable model leaderboard.
-- Exploratory experiments 08–10 do compare XGBoost and the LLMs on the same BasketEvent test shots; experiment 10 also matches their inputs exactly. Those shots come from the H1 test games, so these comparisons are exploratory and do not replace the frozen H1 or H2 results. In experiment 10 no model was detectably better than another.
+- Exploratory experiments 08–11 compare XGBoost and the LLMs on BasketEvent test shots; experiment 10 also matches their predictor inputs within each feature condition. Those shots come from the H1 test games, so these comparisons do not replace the frozen H1 or H2 results. Experiments 10 and 11 detected no difference in their planned comparisons; this does not establish equivalence.
 - The video-box features are image-based proxies, not independently validated physical shooting measurements.
-- Local automated tests and CLI help checks passed during the final audits, but complete independent end-to-end reproduction was not established.
+- Frozen H1 includes two explicit post-release features. Later seven-feature analyses remove them, but release selection uses up to 0.28 seconds of future ball motion and `steady()` filters boxes using the whole clip. None establishes a strictly pre-release pipeline; see [H1 limitations](docs/h1_results.md#timing-and-preprocessing-limitations).
+- The [reproducibility audit](docs/final_reproducibility_audit.md) separates current local checks from dated historical checks. Complete independent end-to-end reproduction remains unverified.
 
 For setup commands and detailed experiment instructions, see [Setup and reproduction](#setup-and-reproduction) below.
 
@@ -66,6 +69,8 @@ Both primary held-out evaluations are complete. Follow-up experiments are report
 | Frozen held-out test (six seeds averaged) | −0.00067 | [−0.00237, +0.00096] |
 
 The improvement is consistent in direction but not statistically significant on the held-out test alone. Release height drives much of the gain, yet agrees only weakly with independent pose measurements within jump shots (Spearman 0.32). The cohort over-represents misses. Box features are image-based proxies, not calibrated physical measurements.
+
+The exploratory [round-3 seven-feature model](docs/h1_round3.md) also had an inconclusive test effect (−0.00080 Brier, 95% interval [−0.00254, +0.00079]). Added quality features did not improve on it. The [pose study](docs/h1_pose_round.md) evaluated 911 shots across 22 development games and found no detectable benefit; it had no test-split video. These checks leave the frozen result unchanged and retain the timing limitations above.
 
 Accuracy uses a fixed 0.5 threshold. Only 29% of test shots went in and almost no prediction reaches 0.5, so every model scores about the same as calling every shot a miss (0.707). For this task Brier score and log loss are the more informative measures. The [reliability diagram](reports/basketevent_h1_accuracy/reliability.png) shows both XGBoost models stay close to calibrated across the range they predict.
 
@@ -159,6 +164,7 @@ Primary paired Brier difference (multi − budget-matched single): **−0.0252**
 | 08 | [All four systems on the same H1 test shots](experiments/h2/08_unified_cv_comparison/README.md) | Complete, exploratory; 200 BasketEvent test shots; multi-agent does not beat the matched single LLM; LLMs overpredict makes |
 | 09 | [Anchored multi-agent on fresh H1 test shots](experiments/h2/09_anchored_multi_agent/README.md) | Complete, exploratory; 400 test shots; base rates fix overprediction; multi = single; anchored single LLM ties XGBoost + boxes |
 | 10 | [Matched inputs, with and without CV](experiments/h2/10_matched_feature_comparison/README.md) | Complete, exploratory; 500 test shots, 10 models, identical inputs within each condition; no detectable difference in any of 9 planned comparisons |
+| 11 | [Player-skill retrieval](experiments/h2/11_player_skill_retrieval/README.md) | Complete, exploratory; 446 test shots; prior-season shooting and names produced no detectable difference in 5 planned comparisons |
 
 [Complete H2 experiment directory and reproduction index](experiments/h2/README.md). Only experiment 02 determines the frozen H2 decision.
 

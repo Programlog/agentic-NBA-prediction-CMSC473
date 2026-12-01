@@ -6,6 +6,10 @@
 
 **Date:** November 28, 2026
 
+**Readiness update:** November 30, 2026. Current verification is recorded in the
+[reproducibility audit](final_reproducibility_audit.md#current-readiness-check-november-30-2026).
+Earlier test counts below remain dated historical records.
+
 **Status:** Primary H1/H2 experiments complete; final academic submission and end-to-end reproduction require separate verification.
 
 ## 1. Purpose
@@ -34,7 +38,9 @@ Both primary experiments have been completed and reported. However, their datase
 | Frozen held-out H1 evaluation | Completed | `docs/h1_test_protocol.md` |
 | Frozen held-out H2 evaluation | Completed | `experiments/h2/02_final_test_100/protocol.md` |
 | Calibration, robustness, and failure analysis | Substantially completed | `docs/h1_experiments.md`, `experiments/h2/README.md` |
-| Unified four-model experiment on identical shots | Not demonstrated | `docs/proposal_completion_audit.md` |
+| Unified comparison on identical shots and matched predictor inputs | Completed, exploratory; reused H1 games | `experiments/h2/10_matched_feature_comparison/README.md` |
+| Prior-season player-skill retrieval | Completed, exploratory | `experiments/h2/11_player_skill_retrieval/README.md` |
+| H1 tuning, quality, and pose follow-ups | Completed, exploratory; no detectable added improvement | `docs/h1_round3.md`, `docs/h1_pose_round.md` |
 | Complete independent reproduction from raw data | Not established | `docs/final_reproducibility_audit.md` |
 | Final submitted report, slides, and live demo | Not verified by repository audits | `docs/final_research_claim_audit.md` |
 
@@ -77,6 +83,11 @@ The frozen model used bounding-box-derived measurements and proxies rather than 
 Independent validation found that box-derived release height agreed only weakly with pose-derived release height within jump shots (Spearman correlation approximately 0.32).
 
 Release timing and player/ball tracking also have documented errors.
+
+Two frozen H1 features use post-release ball motion. The later seven-feature analyses omit
+them, but release selection still uses following frames and player-box filtering uses the
+whole clip. Neither validates a strictly pre-release pipeline. Development cross-validation
+also needs fold-aware history validation; see [H1 limitations](h1_results.md#timing-and-preprocessing-limitations).
 
 An exploratory release-angle measurement was investigated but was not included in the frozen predictive model.
 
@@ -148,7 +159,8 @@ The original H2 decision remains tied to the frozen primary experimental conditi
 
 The original proposal envisioned precise shooting-mechanics features and a broader comparison involving traditional ML, CV-enhanced ML, single-agent LLMs, and multi-agent LLMs.
 
-The implemented work includes two separate controlled experiments rather than one unified four-model experiment.
+The implemented work includes two separate frozen primary experiments and an exploratory
+unified matched-input comparison (experiment 10). Experiment 11 adds prior-season player skill.
 
 Important deviations include:
 
@@ -156,15 +168,27 @@ Important deviations include:
 2. The frozen H2 experiment used tabular shot information without the final H1 video-box features.
 3. H1 and H2 used different datasets, seasons, features, and evaluation populations.
 4. The original H2 frozen test used a local Ollama model; stronger hosted-model comparisons were evaluated later.
-5. A comprehensive, comparable cost-versus-prediction-quality analysis across all model families was not established.
+5. Experiment 10 measures calls, tokens, API costs, and latency for the matched comparison,
+   plus supervised fit/prediction time. Local compute was not priced or hardware-normalized.
 
 These deviations should be explicitly described in the final academic report and presentation.
 
-The repository does not establish whether all four proposed model families would rank the same way on identical shots with equivalent information.
+Experiment 10 supplies the proposed same-shot comparison: XGBoost, single LLM, and multi-agent
+LLM, each with and without seven box measurements. None of nine planned comparisons detected
+a difference. Its 500 shots represent 33 of the 34 previously used H1 test games; matched
+predictor inputs do not imply matched training. This is not an independent confirmatory test
+or evidence of model equivalence. Experiment 11's five primary comparisons were also inconclusive.
+
+The frozen H2 primary conditions used three calls per shot; the four-specialist systems in
+08–11 and their matched single-LLM controls use five. Budgets must be reported per experiment.
 
 See [Proposal Completion Audit](proposal_completion_audit.md).
 
-## 6. Repository Verification
+## 6. Historical Repository Verification (November 27–28)
+
+For the current checkout and readiness changes, use the
+[November 30 verification record](final_reproducibility_audit.md#current-readiness-check-november-30-2026).
+The following counts describe earlier revisions and are retained for provenance.
 
 Previous local audits established:
 
@@ -270,7 +294,8 @@ See [Final Demo and Execution Readiness](final_demo_readiness.md).
 The following tasks require confirmation by the project team or course staff.
 
 - [ ] Confirm that two separate controlled H1/H2 evaluations satisfy the accepted final scope.
-- [ ] Confirm whether an identical-shot four-model comparison is required.
+- [x] Locate the identical-shot matched-input comparison (exploratory experiment 10).
+- [ ] Confirm whether the course requires an independent confirmatory unified comparison.
 - [ ] Finalize and review the written report against frozen experimental results.
 - [ ] Finalize and review the presentation slides against the research-claim audit.
 - [ ] Explain the difference between planned physical shooting measurements and implemented box-derived proxies.
@@ -279,7 +304,9 @@ The following tasks require confirmation by the project team or course staff.
 - [ ] Distinguish confirmatory experiments from exploratory follow-ups.
 - [ ] Disclose the differences between the H1 and H2 datasets.
 - [ ] Describe computational costs using measured information only.
-- [ ] Run and record final repository checks.
+- [ ] Include the completed pose, H1 round-3, and experiment-11 follow-ups and their limitations.
+- [ ] Explain post-release features, release-selection look-ahead, and full-clip filtering.
+- [x] Run and record current local repository checks (November 30; see reproducibility audit).
 - [ ] Rehearse the actual demonstration and verify required files are accessible.
 - [ ] Confirm submission requirements, deadlines, final artifacts, and team responsibilities.
 
@@ -309,7 +336,9 @@ Its primary conclusions are qualified:
 - H1: Video-box-derived measurements yielded a small, directionally consistent improvement in Brier score, but the held-out confidence interval included zero and measurement validity remains limited.
 - H2: Multi-agent orchestration improved on a budget-matched single-agent LLM under the frozen small-model configuration, but did not outperform XGBoost and did not consistently retain its advantage in later studies.
 
-The repository should not be presented as having completed a unified four-model experiment, validated precise physical shooting mechanics, or independently reproduced every result from raw data.
+The unified matched-input comparison is complete as exploratory experiment 10. It is not a
+fresh confirmatory test or proof of equivalence. Precise physical shooting mechanics and
+independent reproduction of every result from raw data remain unestablished.
 
 The final report, slides, live demonstration, and course-specific submission acceptance require separate confirmation.
 

@@ -22,8 +22,17 @@ its committed results. Raw run caches stay in `artifacts/`, which Git ignores.
 | 10 | [Matched inputs, with and without CV](10_matched_feature_comparison/README.md) | H1 validation 200 + test 500 shots never shown to an LLM | complete, exploratory | XGBoost, single LLM and multi-agent LLM each with 7 traditional features and with 7 pre-release box features added; identical inputs within each condition. None of 9 planned comparisons is detectable: CV effect XGBoost −0.0019, single −0.0008, multi +0.0008; multi − single −0.0008 (no CV), +0.0009 (CV); XGBoost + CV best (0.2098). $2.75 |
 | 11 | [Player-skill retrieval](11_player_skill_retrieval/README.md) | H1 validation 200 + the 446 remaining H1 test shots no LLM had seen | complete, exploratory | 2024-25 zone shooting given to XGBoost and the LLMs, plus the shooter's name to extra LLM conditions. None of 5 planned comparisons is detectable: prior season helps XGBoost −0.0011; the name adds +0.0003; multi − single −0.0010 (with name), −0.0021 (without); XGBoost + CV + PS best (0.1905); a plain average of the four specialists matches the LLM aggregator. $3.82 |
 
-Only **02** is the pre-registered H2 decision. 01 and 03–10 are exploratory
+Only **02** is the pre-registered H2 decision. 01 and 03–11 are exploratory
 and do not change it.
+
+Call budgets are experiment-specific. The frozen 02 test used three calls per shot for each
+primary LLM condition because the unavailable mechanics specialist was skipped. Experiments
+08–11 use four specialists plus an aggregator and a five-call single-LLM control. The one-call
+single LLM is a separate reference. Equal calls do not imply equal token counts or training.
+
+In 10 and 11, the seven retained box measurements exclude the two explicit post-release
+features; release selection and whole-clip filtering still look ahead. See
+[H1 timing limitations](../../docs/h1_results.md#timing-and-preprocessing-limitations).
 
 ## Layout
 
@@ -125,12 +134,11 @@ run every script from the repository root.
 
 ## Next
 
-- `gpt-5.6-luna` as a third model once the API project has access
-- Replicate 06's small multi-agent gain on a larger test sample before relying on it
-- 07 suggests the tabular features are the ceiling: beating XGBoost needs new
-  information (H1 video features, shot type, play context), not better prompts
-- 08–10 tested exactly that on BasketEvent data: with the video box features and matched
-  inputs, no LLM beat XGBoost and multi-agent did not beat single-agent. A clean confirmation
-  would need a new game cohort (none exists in BasketEvent today)
-- 11 added prior-season player skill (and names for the LLMs): XGBoost still best, the name adds
-  nothing, and a plain average of the four specialists matches the LLM aggregator
+- Finish the report and demonstration with 02 as the frozen H2 decision and 03–11 as exploratory.
+  Present calibration, measured cost, and the lack of a consistent later multi-agent advantage.
+- Experiment 11 did not detect a gain from names or a difference between the LLM aggregator and
+  a plain specialist average. Those intervals do not prove equivalence or that names never help.
+- Any stronger confirmation needs unused games and a frozen protocol. For video inputs it also
+  needs a strictly pre-release extraction pipeline and independent measurement checks. More
+  prompts or model variants on the already evaluated games remain exploratory; no new inference
+  is required for the repository-readiness pass.

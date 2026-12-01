@@ -1,5 +1,17 @@
 # Experiment Execution Guide
 
+**Readiness note (November 30, 2026):** the generic workflow below preserves the earlier
+video/pose execution recipes. It is not the current list of unfinished experiments or a
+reproduction recipe for the frozen studies. H1, H2, the matched-input comparison, pose, and
+player-skill follow-ups already have results; see the [current phase checklist](phases.md).
+
+For frozen H1 use its [recorded protocol and implementation](h1_test_protocol.md) (`15f6eea`);
+for frozen H2 use [its reproduction instructions](../experiments/h2/02_final_test_100/README.md)
+at `64ee854`. Later studies use their own protocols in the [H2 index](../experiments/h2/README.md).
+Keep reproduction in isolated checkouts and fresh output directories. The held-out games
+already evaluated are not unused data for tuning a new design. Local data and inference
+requirements remain separate from [saved-result verification](final_reproducibility_audit.md#current-readiness-check-november-30-2026).
+
 Run commands from the repository root with Python 3.11 or 3.12. Use new output
 folders for each experiment; source snapshots, frozen splits, and completed runs
 must not be overwritten. Generated data and artifacts are ignored by Git.
@@ -40,7 +52,7 @@ benchmark; they cannot establish the effect of adding CV to a recent-season coho
 
 ## 3. Register the video cohort before annotation
 
-The paths below match the existing local layout. If a source snapshot, manifest,
+The paths below describe the historical example layout, not guaranteed local data. If a source snapshot, manifest,
 or prepared cohort already exists, reuse it and skip its creation command. For a
 new experiment, choose new paths consistently throughout this guide.
 

@@ -1,4 +1,65 @@
-# Project Phases: Execution Plan and Remaining Work
+# Project Phases: Current Completion Checklist
+
+**Status reviewed:** November 30, 2026, main `5a8dd7b` plus local readiness edits.
+
+The primary experiments are complete. Their outcomes are qualified rather than uniformly
+positive. Use the linked studies for exact cohorts, protocols, budgets, and results; the
+October 27 execution plan below is retained as a historical reference only.
+
+## Current research evidence
+
+| Work | Status and conclusion | Evidence |
+|---|---|---|
+| Tabular baselines | Complete; compare models within each evaluation cohort | [README](../README.md) |
+| H1: XGBoost with versus without nine box measurements | Frozen test complete: 1,546 shots, 34 games; small Brier reduction, interval includes zero | [H1 results](h1_results.md), [frozen protocol](h1_test_protocol.md) |
+| H2: multi-agent versus matched single LLM | Frozen test complete: 100 shots, 50 games; multi-agent beats its LLM control, XGBoost is better | [Frozen H2](../experiments/h2/02_final_test_100/README.md) |
+| Unified matched-input comparison | Experiment 10 complete, exploratory: 500 shots, 33 previously evaluated games; nine planned comparisons inconclusive | [Experiment 10](../experiments/h2/10_matched_feature_comparison/README.md) |
+| Prior-season skill and names | Experiment 11 complete, exploratory: 446 shots, 34 previously evaluated games; five planned comparisons inconclusive | [Experiment 11](../experiments/h2/11_player_skill_retrieval/README.md) |
+| H1 tuning, quality, and shot-type checks | Round 3 complete, exploratory; no detectable held-out gain from the selected design | [Round 3](h1_round3.md) |
+| Pose measurements | Complete, exploratory: 911 development shots, 22 games; no detectable benefit; no test video | [Pose study](h1_pose_round.md) |
+
+## Interpretation and reproduction boundaries
+
+- H1's frozen held-out comparison is inconclusive. Development CV is not an independent
+  confirmation: precomputed player history can carry held-fold outcomes into later fitting rows.
+- Two frozen H1 features explicitly use post-release frames. Seven-feature follow-ups omit them,
+  but release selection and full-clip box filtering still look ahead. See
+  [timing limitations](h1_results.md#timing-and-preprocessing-limitations).
+- Frozen H2 used three calls per shot in each primary LLM condition; 08–11 use five. Report
+  actual budgets per experiment rather than the historical four-call maximum for all studies.
+- Experiment 10 matches predictor inputs, not training knowledge. Reused H1 games make 08–11
+  exploratory. No detectable difference does not establish equivalence.
+- Absolute scores from the separate frozen H1 and H2 cohorts are not a unified leaderboard.
+- Local tests, CLI help, and recomputation of saved scores do not reproduce the full raw-data,
+  video, or LLM pipeline. The [current verification record](final_reproducibility_audit.md#current-readiness-check-november-30-2026)
+  states what was actually checked and which dependencies remain external.
+
+## Remaining work in order
+
+1. Review the local documentation and test-readiness diff against the saved evidence. Use the
+   [claim audit](final_research_claim_audit.md) and [reproducibility audit](final_reproducibility_audit.md).
+2. Prepare the final paper and slides with frozen primary results separated from exploratory
+   findings, measured costs, timing/history limitations, calibration, and failure cases.
+3. Rehearse the actual demonstration using committed figures and the
+   [experiment-10 worked example](../experiments/h2/10_matched_feature_comparison/results_test/worked_example.md).
+   The existing notebook requires local baseline artifacts and is not an independently verified demo.
+4. Confirm course-specific requirements and submit through the team's normal process. Report,
+   slides, rehearsal, submission, and fresh-environment reproduction remain unverified.
+
+A stronger confirmatory claim would require unused games, independently checked release/player
+annotations, a strictly pre-release pipeline, and a protocol frozen before evaluation. Do not
+retune on the existing test games to seek significance. No additional inference is part of this
+readiness pass.
+
+## Archived execution plan (October 27, 2026)
+
+The statuses, branch references, data counts, machine/model availability, and command examples
+below describe the October 27 snapshot. They are not the current checklist or instructions to
+repeat a final test. For frozen H2 reproduction use its pinned `64ee854` implementation and
+runner instructions, not current agent code. Current study links above take precedence.
+
+<details>
+<summary>Historical plan and implementation reference</summary>
 
 **Course:** CMSC473
 
@@ -1117,3 +1178,6 @@ Regression coverage is organized in `tests/test_data.py`, `test_models.py`,
 `test_evaluation.py`, `test_vision.py`, `test_agents.py`, `test_report.py`, and
 `test_annotate.py`; fixtures are in `tests/conftest.py`. Retain the corresponding
 checks when changing the function contracts above.
+
+
+</details>

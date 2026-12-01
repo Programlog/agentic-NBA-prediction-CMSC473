@@ -6,6 +6,90 @@
 
 **Scope:** Local environment, dependency configuration, H1/H2 result artifacts, automated tests, and repository-wide code quality checks.
 
+## Current readiness check (November 30, 2026)
+
+**Checkout:** main `5a8dd7b4e75ee8d83240135f58e30be76ec34b66`, with local readiness edits.
+**Environment:** macOS 15.8.3, arm64, Python 3.11.7, existing `.venv`.
+The November 27 Windows results below are historical and do not describe this checkout.
+
+### Test fixes
+
+- The frozen-prompt regression now checks whether CrewAI is installed without importing it
+  during collection. It uses temporary storage and enters through the existing adapter, which
+  disables platform authentication before importing CrewAI. The prompt snapshot is unchanged.
+- The experiment-10 deadline regression uses temporary cohort parquet files, real provenance
+  hashes, and a controlled clock. It verifies the early-stop exit code, unstarted count, and
+  successful resumption without duplicate predictions. No production runner was changed.
+
+### Commands and observed results
+
+Run these commands from the repository root in the existing environment:
+
+```bash
+PYTHONPATH=src MPLCONFIGDIR=/private/tmp/nba-readiness-mpl .venv/bin/python -m pytest -q -ra --tb=short --disable-warnings
+UV_CACHE_DIR=/private/tmp/nba-readiness-uv uv lock --check --offline
+PYTHONPATH=src .venv/bin/python tools/check_repository_integrity.py
+PYTHONPATH=src .venv/bin/python -m pytest tests/test_repository_integrity.py -q
+PYTHONPATH=src .venv/bin/python -m nba_shots.frozen_metrics_verification
+.venv/bin/ruff check tests/test_h2_default_prompts_unchanged.py tests/test_h2_10_matched_features.py tools/check_repository_integrity.py
+.venv/bin/ruff format --check tests/test_h2_default_prompts_unchanged.py tests/test_h2_10_matched_features.py tools/check_repository_integrity.py
+```
+
+| Check | Observed result |
+|---|---|
+| Repaired prompt and deadline regressions | 2 passed |
+| Full suite with localhost binding permitted | **487 passed, 0 skipped**, 1,484 dependency warnings, 9.08 seconds |
+| Restricted sandbox run | 486 passed; annotation HTTP test failed solely on denied `127.0.0.1` socket binding |
+| Offline lock check | Passed; 205 packages resolved, lock file unchanged |
+| Artifact and supported local-link check | Passed; **23 required artifacts**, zero missing artifacts or invalid supported local references |
+| Integrity regression suite | 16 passed |
+| Frozen saved-metric verifier | Passed: 8 H1 and 6 H2 model evaluations |
+| Changed Python files | Ruff lint passed; all 3 files already formatted |
+| CLI help | Main, `baseline`, `evaluate`, `report`, `predict-llm`: each exited 0 |
+
+The successful full-suite run used additional execution permission for the annotation test's
+temporary loopback HTTP server. The test remains enabled; its socket failure was not hidden
+or converted into a skip. No real LLM or external dataset was needed by these checks. Warnings
+were retained in the count; most are CrewAI dependency deprecations.
+
+### Saved evidence and unchanged research inputs
+
+Read-only recomputation from committed prediction CSVs matched the saved summaries for:
+
+- Experiment 10: 10 main model metric rows (Brier, log loss, AUC, accuracy), shot/game counts,
+  common-shot membership, and all nine primary Brier point estimates.
+- Experiment 11: the same checks for 10 model metric rows and five primary point estimates.
+- H1 round 3 and pose: four Brier scores and cohort sizes each.
+
+The existing frozen verifier checked the primary H1/H2 published metrics. These checks reuse
+saved predictions; they do not rerun inference or independently validate measurement quality,
+development CV, or bootstrap coverage. The newer interval endpoints were read from the saved
+summaries, not independently regenerated during this pass.
+
+SHA-256 checks against the starting checkout confirmed **556 protected files unchanged**:
+production source, scripts, configurations, dependency manifests/lock, result artifacts,
+experimental code/protocols/selections, frozen prompt fixtures, and selected H1 protocols.
+No frozen result, prompt, feature extractor, split, or model setting was rewritten.
+
+### Remaining limits
+
+- The ignored local `data/` cohort is absent. Full reproduction still needs source datasets,
+  intermediate inputs, pinned implementations, and the appropriate local model or API access.
+- Fresh dependency installation, raw-data regeneration, video extraction, new inference,
+  notebook execution, and presentation rehearsal were not performed.
+- H1 timing/look-ahead and development-history issues remain research limitations; see
+  [H1 limitations](h1_results.md#timing-and-preprocessing-limitations).
+- Repository-wide Ruff cleanup was not repeated or performed. The historical findings below
+  are not a current file count; only the changed Python files were checked here.
+- Final paper, slides, and submission are outside this readiness pass. Changes are local;
+  no commit or push was made.
+
+## Historical audit (November 27, 2026)
+
+The remaining sections preserve the original Windows audit. Their commands, test totals,
+verification boundaries, and conclusions describe that dated revision. Use the current record
+above for the November 30 checkout and later experiment coverage.
+
 ## 1. Purpose
 
 This audit documents which parts of the project were successfully verified and which requirements remain unresolved for independent reproduction.

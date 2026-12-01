@@ -4,6 +4,9 @@
 
 **Audit date:** November 27, 2026
 
+**Readiness update:** November 30, 2026; includes experiment 11, H1 round 3, pose, and
+preprocessing limitations. Frozen metrics and protocols are unchanged.
+
 **Scope:** Original research objectives, frozen H1/H2 experimental evidence, later exploratory findings, and claims requiring qualification in the final presentation and report.
 
 ## 1. Purpose
@@ -32,6 +35,9 @@ The audit draws on the following repository materials:
 - `experiments/h2/08_unified_cv_comparison/README.md`
 - `experiments/h2/09_anchored_multi_agent/README.md`
 - `experiments/h2/10_matched_feature_comparison/README.md`
+- `experiments/h2/11_player_skill_retrieval/README.md`
+- `docs/h1_round3.md`
+- `docs/h1_pose_round.md`
 
 The repository also contains the original proposal PDF.
 
@@ -141,6 +147,23 @@ These diagnostic findings help explain detector behavior but do not demonstrate 
 
 Human reference intervals remain provisional rather than independently adjudicated ground truth.
 
+### Timing and development-validation limitations
+
+Frozen H1 uses `ball_rise_bhps` and `defender_in_front`, both derived from the ball four frames
+after release. The seven-feature follow-ups omit them, but the release detector checks up to
+seven following frames and `steady()` uses the whole clip's median player-box height. Thus the
+complete pipeline is not strictly pre-release, even when individual measurement windows end at
+release. Removing the two explicit future features does not validate the remaining preprocessing.
+
+Development CV uses precomputed earlier-date history and trains on other date folds, including
+later ones. Later fitting rows can carry held-fold outcomes in their history. Its intervals
+need fold-aware or forward-only validation before being treated as independent support.
+
+[Round 3](h1_round3.md) found no detectable held-out improvement from the selected quality-feature
+design (−0.00046 [−0.00212, +0.00122]); the seven-feature model was also inconclusive
+(−0.00080 [−0.00254, +0.00079]). The [pose study](h1_pose_round.md) found no detectable benefit on
+911 development shots in 22 games. No test-split video was available for that study.
+
 ## 5. H2: Multi-Agent Versus Single-Agent LLMs
 
 ### Research question
@@ -205,13 +228,17 @@ Tool-assisted systems could approach traditional-model performance when using pr
 
 These exploratory findings should be reported separately from the frozen primary hypothesis test.
 
-Experiments 08–10 moved the LLM comparison to BasketEvent 2025-26 shots with the video box features, using a hosted Qwen3-30B-A3B model rather than the frozen local Qwen3-4B:
+Experiments 08–11 moved the LLM comparison to BasketEvent 2025-26 shots with the video box features, using a hosted Qwen3-30B-A3B model rather than the frozen local Qwen3-4B. Their primary LLM conditions use five calls per shot (four specialists plus aggregator versus a five-call single analyst), rather than the three calls actually used in frozen H2:
 
 - **08** (200 test shots): the four-specialist multi-agent system was not better than the budget-matched single LLM (+0.0078 Brier [−0.0014, +0.0164]). All LLMs predicted too many makes.
 - **09** (400 fresh test shots, training base rates in every prompt): the overprediction was fixed, but multi-agent was still not better (+0.0026 [−0.0005, +0.0055]). The anchored single LLM tied XGBoost + boxes.
 - **10** (500 test shots, identical inputs within each condition, each architecture with and without CV): none of nine planned comparisons was detectable (Bonferroni-adjusted). Multi − single was −0.0008 without CV and +0.0009 with CV. The CV effect was −0.0019 for XGBoost, −0.0008 for the single LLM and +0.0008 for multi-agent. LLM − XGBoost was +0.0005 to +0.0032.
 
-The 08–10 test shots are new to the LLMs but come from the H1 test games, so all three are exploratory.
+- **11** (446 remaining test shots): prior-season shooting and player names produced no detectable difference in five planned comparisons. Multi minus matched single was −0.0010 with names; the name itself added +0.0003. XGBoost + CV + prior season had the best point estimate (0.1905 Brier). A plain log-odds average of specialists was indistinguishable from the LLM aggregator.
+
+The 08–11 shot selections come from the H1 test games, so all four are exploratory. In particular,
+experiment 10 covers 33 of the 34 games and experiment 11 covers all 34. Later choices cannot
+turn those games into a new confirmatory cohort.
 
 ### Claims requiring qualification
 
@@ -238,7 +265,7 @@ The repository supports two separate primary hypothesis tests.
 
 Exploratory experiment 10 adds the single comparison the proposal described: traditional ML, CV-enhanced ML, single-agent LLMs and multi-agent LLMs, each LLM with and without CV, all on the same 500 BasketEvent test shots with matched predictor information (checked in code). Its qualifications:
 
-- **Not an independent cohort.** The shots come from the 34 H1 test games already used by H1, 08 and 09 (no unused game cohort exists), so it is exploratory, not confirmatory.
+- **Not an independent cohort.** The 500 shots cover 33 of the 34 H1 test games; the evaluated local cohort supplies no unused test games. This is exploratory, not confirmatory.
 - **Different training.** XGBoost is trained on 6,442 shots; the LLMs get a training base-rate table plus pre-training.
 - **Seven box features, not nine.** It uses 7 box features, because two of H1's nine use frames after the release.
 
@@ -250,6 +277,9 @@ Same-shot comparisons should cite experiment 10. The frozen H1 and H2 scores sho
 |---|---|
 | CV box features slightly improved H1 Brier score | Supported |
 | H1 held-out improvement was statistically significant | Not established |
+| The full H1 or seven-feature pipeline is strictly pre-release | Not established; release selection and whole-clip filtering look ahead |
+| Development CV independently confirms H1 | Not established; precomputed history can include held-fold outcomes in later training rows |
+| Pose or H1 round-3 quality features added detectable predictive value | Not established |
 | CV substantially increased classification accuracy | Not supported |
 | The H1 box measurements precisely represent physical shooting mechanics | Not supported |
 | Multi-agent beat budget-matched single-agent on frozen H2 | Supported |
@@ -257,7 +287,8 @@ Same-shot comparisons should cite experiment 10. The frozen H1 and H2 scores sho
 | H2 advantages generalized consistently to stronger models | Not established |
 | H1 and H2 results can be directly ranked by absolute Brier score | Not supported |
 | Models were compared on identical shots with matched inputs | Supported, exploratory (experiment 10; shots from the H1 test games) |
-| Multi-agent beat budget-matched single-agent on BasketEvent shots (08–10) | Not supported (no detectable difference in any of the three) |
+| Multi-agent beat budget-matched single-agent on BasketEvent shots (08–11) | Not established; planned comparisons were inconclusive |
+| Prior-season skill or player names improved experiment-11 predictions | Not established in the five planned comparisons |
 | CV features improved the LLMs (experiment 10) | Not established |
 | An LLM matched or beat XGBoost with identical inputs (experiment 10) | Not established; point estimates favour XGBoost, none detectable |
 | H1's CV effect depends on its two post-release box features | Not supported (dropping them changed XGBoost by +0.0000 in experiment 10, exploratory) |
@@ -279,6 +310,8 @@ The final materials should:
 9. Avoid directly comparing absolute results across the different H1 and H2 cohorts; for same-shot comparisons, use exploratory experiment 10 and state its cohort and training caveats.
 10. Disclose that two of H1's nine box features use post-release frames, and that leaving them out did not change XGBoost in experiment 10.
 11. Distinguish verified repository artifacts from experiments that have not been freshly reproduced.
+12. Disclose release-selection look-ahead, whole-clip filtering, and development-history limitations even for seven-feature analyses.
+13. Include the completed pose, round-3, and experiment-11 studies as exploratory, inconclusive follow-ups.
 
 The final slide deck and paper should be reviewed against this checklist once those actual materials are available.
 

@@ -30,10 +30,18 @@ REQUIRED_ARTIFACTS = (
     "reports/basketevent_h1_test/summary.json",
     "reports/basketevent_h1_test/h1_effect_estimates.png",
     "reports/basketevent_h1_accuracy/reliability.png",
+    "reports/basketevent_h1_round3/test/summary.json",
+    "reports/basketevent_h1_round3/test/test_predictions_seed_mean.csv",
+    "reports/basketevent_h1_pose_round/summary.json",
+    "reports/basketevent_h1_pose_round/cv_predictions_seed_mean.csv",
     "experiments/h2/02_final_test_100/README.md",
     "experiments/h2/02_final_test_100/report/combined_metrics.csv",
     "experiments/h2/02_final_test_100/report/figures/h2_1_brier_all_models.png",
     "experiments/h2/02_final_test_100/report/figures/h2_2_effect_intervals.png",
+    "experiments/h2/10_matched_feature_comparison/results_test/summary.json",
+    "experiments/h2/10_matched_feature_comparison/results_test/predictions.csv",
+    "experiments/h2/11_player_skill_retrieval/results_test/summary.json",
+    "experiments/h2/11_player_skill_retrieval/results_test/predictions.csv",
 )
 
 INLINE_LINK = re.compile(r"!?\[[^\]\n]*\]\((<[^>\n]+>|[^)\n]+)\)")
