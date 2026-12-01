@@ -22,9 +22,10 @@ its committed results. Raw run caches stay in `artifacts/`, which Git ignores.
 | 10 | [Matched inputs, with and without CV](10_matched_feature_comparison/README.md) | H1 validation 200 + test 500 shots never shown to an LLM | complete, exploratory | XGBoost, single LLM and multi-agent LLM each with 7 traditional features and with 7 pre-release box features added; identical inputs within each condition. None of 9 planned comparisons is detectable: CV effect XGBoost −0.0019, single −0.0008, multi +0.0008; multi − single −0.0008 (no CV), +0.0009 (CV); XGBoost + CV best (0.2098). $2.75 |
 | 11 | [Player-skill retrieval](11_player_skill_retrieval/README.md) | H1 validation 200 + the 446 remaining H1 test shots no LLM had seen | complete, exploratory | 2024-25 zone shooting given to XGBoost and the LLMs, plus the shooter's name to extra LLM conditions. None of 5 planned comparisons is detectable: prior season helps XGBoost −0.0011; the name adds +0.0003; multi − single −0.0010 (with name), −0.0021 (without); XGBoost + CV + PS best (0.1905); a plain average of the four specialists matches the LLM aggregator. $3.82 |
 | 12 | [Pre-registered replication of 02](12_replication_of_02/README.md) | test, 544 fresh shots (136 games) | complete, pre-registered | **Replicated**: multi-agent beat the budget-matched single LLM, Brier −0.0135 [−0.0215, −0.0056] (about half 02's); pooled 02 + 12 −0.0152 [−0.0225, −0.0080]. Mostly calibration: with means shifted to the make rate, −0.0027 [−0.0097, +0.0044]. Both LLMs still worse than the constant, logistic regression and XGBoost (0.2274). Colab T4, 3.4 GPU hours |
+| 13 | [Pre-release video tags](13_prerelease_video_tags/README.md) | BARD development, 118 verified releases | complete, exploratory | Multi-agent Brier was 0.089721 over 120 validation shots, a difference of −0.000309 [−0.001257, +0.000608] versus calibrated XGBoost. The baseline was constant, both pilot thresholds were missed, and reserved games stayed unopened. |
 
 We use **02** to answer the primary H2 question under the rule fixed before testing.
-**12** repeats that setup on new test shots. The pilot and experiments 03–11 explore follow-up
+**12** repeats that setup on new test shots. Experiments 01, 03–11, and 13 explore follow-up
 ideas and are reported separately.
 
 Call budgets are experiment-specific. The frozen 02 test used three calls per shot for each
@@ -145,7 +146,7 @@ run every script from the repository root.
 
 ## Next
 
-- Finish the report and demonstration with 02 as the frozen H2 decision and 03–11 as exploratory.
+- Finish the report and demonstration with 02 as the frozen H2 decision and 03–11 and 13 as exploratory.
   Present calibration, measured cost, and the lack of a consistent later multi-agent advantage.
 - Experiment 11 did not detect a gain from names or a difference between the LLM aggregator and
   a plain specialist average. Those intervals do not prove equivalence or that names never help.
@@ -157,3 +158,6 @@ run every script from the repository root.
   at about half 02's size and mostly through calibration (with means shifted to the make rate:
   −0.0027 [−0.0097, +0.0044]). Its games are ones 02 and 04–07 drew from, so it is not an unused-game
   confirmation; a calibrated single LLM is the natural next H2 baseline.
+- Experiment 13's video tags gave a small, uncertain improvement over a constant XGBoost fit.
+  The next video comparison should use a tabular baseline selected on training games and
+  control for whether a clip could be reviewed. [Experiment 13 follow-up](13_prerelease_video_tags/README.md#follow-up)

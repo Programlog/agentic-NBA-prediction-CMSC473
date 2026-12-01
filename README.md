@@ -76,6 +76,12 @@ difference in its planned comparisons. That does not prove the models are equiva
 These studies reuse H1 test games and remain exploratory. The original H1 and H2 studies use
 different datasets, so their scores should be compared within each study.
 
+On BARD development games, experiment 13 used 118 verified release clips to test whether
+pre-release tags improve XGBoost. The multi-agent variant lowered Brier by 0.000309
+over the calibrated baseline, with a 95% interval spanning zero. The baseline predicted
+one probability for all shots. The reserved games stayed unopened.
+[Pre-release video experiment](experiments/h2/13_prerelease_video_tags/README.md)
+
 ## Setup and reproduction
 
 Use Python 3.11 and [uv](https://docs.astral.sh/uv/getting-started/installation/).

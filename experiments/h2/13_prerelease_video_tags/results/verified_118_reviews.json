@@ -1,0 +1,1486 @@
+{
+  "train": {
+    "reviews": {
+      "nba:0022400363:148": {
+        "reason": "uncertain_release",
+        "status": "unusable"
+      },
+      "nba:0022400363:167": {
+        "clip_sha256": "9251bc1f149acddcf54f7d7ae6201bc80e2704285b50c34351f8967b44f04ded",
+        "crop": [
+          95,
+          86,
+          570,
+          475
+        ],
+        "overlay_boxes": [],
+        "release_frame": 288,
+        "status": "verified"
+      },
+      "nba:0022400363:194": {
+        "clip_sha256": "c4b7cab2fa5d8fb25c1e72ee87c88bcf150165e42ea770dd4e23ed3073b8f901",
+        "crop": [
+          755,
+          160,
+          1240,
+          550
+        ],
+        "overlay_boxes": [],
+        "release_frame": 258,
+        "status": "verified"
+      },
+      "nba:0022400363:285": {
+        "clip_sha256": "3ae9e43770a76b36a24d6a8baafa45ba7835ff9576792655c6b2b1ed358cf193",
+        "crop": [
+          35,
+          90,
+          480,
+          495
+        ],
+        "overlay_boxes": [],
+        "release_frame": 260,
+        "status": "verified"
+      },
+      "nba:0022400363:321": {
+        "clip_sha256": "a8745f9b54f7be8ce845c8f7efcc4b00c8444c54069d734021b5ae8580929caf",
+        "crop": [
+          775,
+          155,
+          1240,
+          550
+        ],
+        "overlay_boxes": [],
+        "release_frame": 318,
+        "status": "verified"
+      },
+      "nba:0022400363:397": {
+        "reason": "uncertain_release",
+        "status": "unusable"
+      },
+      "nba:0022400363:467": {
+        "clip_sha256": "ee3638e3ee4bf11d81cc71f81f594c08290b7fb9f350da4e52fd8594e3f78f01",
+        "crop": [
+          490,
+          195,
+          955,
+          660
+        ],
+        "overlay_boxes": [],
+        "release_frame": 244,
+        "status": "verified"
+      },
+      "nba:0022400363:607": {
+        "clip_sha256": "36217e4da0b0cb0091178e993b31769dc9b57fad8f07b0d806aeee508aed5d01",
+        "crop": [
+          515,
+          180,
+          925,
+          670
+        ],
+        "overlay_boxes": [],
+        "release_frame": 438,
+        "status": "verified"
+      },
+      "nba:0022400365:208": {
+        "clip_sha256": "4c14e12718fba7d1b01594dbadae2c233383d26d490beca7b8f3c20c53bc7ec3",
+        "crop": [
+          455,
+          125,
+          925,
+          575
+        ],
+        "overlay_boxes": [],
+        "release_frame": 470,
+        "status": "verified"
+      },
+      "nba:0022400365:28": {
+        "clip_sha256": "cdc4e457a876778efccec3fb2591c9986ee9052e9af13efd3adf4c47326aacfd",
+        "crop": [
+          195,
+          100,
+          710,
+          575
+        ],
+        "overlay_boxes": [],
+        "release_frame": 264,
+        "status": "verified"
+      },
+      "nba:0022400365:287": {
+        "clip_sha256": "699f98f668ad12dfc9e3b823169035aa7805d35248917c24d824b31e0823e6f6",
+        "crop": [
+          235,
+          112,
+          740,
+          585
+        ],
+        "overlay_boxes": [],
+        "release_frame": 234,
+        "status": "verified"
+      },
+      "nba:0022400365:306": {
+        "clip_sha256": "1afb836c9b01079dcb35ba1aa6194d7e9fe9d9e7b7fd3d1c28349b020ef5c97f",
+        "crop": [
+          280,
+          35,
+          730,
+          490
+        ],
+        "overlay_boxes": [],
+        "release_frame": 450,
+        "status": "verified"
+      },
+      "nba:0022400365:346": {
+        "clip_sha256": "4a452ed963d1422eaaf298a736b895327390b8f09ca52e2eb8a13de9980b0f77",
+        "crop": [
+          745,
+          135,
+          1265,
+          560
+        ],
+        "overlay_boxes": [],
+        "release_frame": 386,
+        "status": "verified"
+      },
+      "nba:0022400365:456": {
+        "clip_sha256": "a3402cde908f58fde6d29f7c3da3815cebbb77abbfe3c8f020d877c30339b8e9",
+        "crop": [
+          645,
+          140,
+          1115,
+          605
+        ],
+        "overlay_boxes": [],
+        "release_frame": 224,
+        "status": "verified"
+      },
+      "nba:0022400365:481": {
+        "clip_sha256": "c4d3dfa0fe4bd2f97d5b43793cda5968edc8d03b1d5457318ad656a36754fc4b",
+        "crop": [
+          245,
+          45,
+          785,
+          448
+        ],
+        "overlay_boxes": [],
+        "release_frame": 296,
+        "status": "verified"
+      },
+      "nba:0022400365:635": {
+        "clip_sha256": "8bd179589480fefac31ba9a19b7189a6b08c78303c49b7d9834871a13bc59d50",
+        "crop": [
+          725,
+          158,
+          1200,
+          585
+        ],
+        "overlay_boxes": [],
+        "release_frame": 188,
+        "status": "verified"
+      },
+      "nba:0022400366:295": {
+        "clip_sha256": "e0ec1f6da018853b8696bd36d4b039f871c09ac90814cb2128491fbb81492432",
+        "crop": [
+          110,
+          75,
+          595,
+          560
+        ],
+        "overlay_boxes": [],
+        "release_frame": 176,
+        "status": "verified"
+      },
+      "nba:0022400366:334": {
+        "clip_sha256": "f0ad2cbb0f95d80226da5ed100c3d3a490e129dde2de1e58d82506e3eb16efcd",
+        "crop": [
+          150,
+          65,
+          610,
+          582
+        ],
+        "overlay_boxes": [],
+        "release_frame": 440,
+        "status": "verified"
+      },
+      "nba:0022400366:414": {
+        "clip_sha256": "f64a467679e30ef14439d0642fe69e5277b562061c941f023b6f043c2ef7a4d6",
+        "crop": [
+          60,
+          115,
+          600,
+          557
+        ],
+        "overlay_boxes": [],
+        "release_frame": 520,
+        "status": "verified"
+      },
+      "nba:0022400366:416": {
+        "clip_sha256": "469f6c2c3b24eca4991ead26253fb27057a0221aad01a103b4029dbcdf2cdbe7",
+        "crop": [
+          595,
+          60,
+          1100,
+          543
+        ],
+        "overlay_boxes": [],
+        "release_frame": 402,
+        "status": "verified"
+      },
+      "nba:0022400366:422": {
+        "clip_sha256": "de473c8366b8ab65f9c790fd9179bb98aa56bd42138dcbb66e17f42d012af61f",
+        "crop": [
+          675,
+          150,
+          1225,
+          580
+        ],
+        "overlay_boxes": [],
+        "release_frame": 214,
+        "status": "verified"
+      },
+      "nba:0022400366:444": {
+        "clip_sha256": "a144c414cd0ecc76fcc7b730189cb5a0f12d2f4419b5ff1a90c15fa0542c9940",
+        "crop": [
+          105,
+          115,
+          580,
+          557
+        ],
+        "overlay_boxes": [],
+        "release_frame": 228,
+        "status": "verified"
+      },
+      "nba:0022400366:454": {
+        "clip_sha256": "694bfd0f575f5c155fa68ab1ff71baeea1e5cbdc7d99c9f86e01d06f6f459f1b",
+        "crop": [
+          520,
+          102,
+          1030,
+          582
+        ],
+        "overlay_boxes": [],
+        "release_frame": 426,
+        "status": "verified"
+      },
+      "nba:0022400366:614": {
+        "clip_sha256": "7f98e5c39d6fc6ed960c6e88711641e7fb2e12872fda17486b7a6ef37650c8d4",
+        "crop": [
+          560,
+          80,
+          1080,
+          550
+        ],
+        "overlay_boxes": [],
+        "release_frame": 288,
+        "status": "verified"
+      },
+      "nba:0022400367:143": {
+        "clip_sha256": "d372e46477c2a20f27628f18fb05a0d014836d83f75a0b7ed92db26c578e6935",
+        "crop": [
+          40,
+          125,
+          410,
+          585
+        ],
+        "overlay_boxes": [],
+        "release_frame": 238,
+        "status": "verified"
+      },
+      "nba:0022400367:170": {
+        "clip_sha256": "e491fd4d328825f7044305cb0a209fe1905607a3a4e3f7817afcba00f7052b74",
+        "crop": [
+          650,
+          25,
+          1025,
+          390
+        ],
+        "overlay_boxes": [],
+        "release_frame": 518,
+        "status": "verified"
+      },
+      "nba:0022400367:230": {
+        "clip_sha256": "5c80638e28832c276cb857aa8f3834bdcbfffc3daacdd82e7da5e47b2e9bcb28",
+        "crop": [
+          345,
+          10,
+          695,
+          415
+        ],
+        "overlay_boxes": [],
+        "release_frame": 190,
+        "status": "verified"
+      },
+      "nba:0022400367:24": {
+        "clip_sha256": "47a6e9a2b21e3fd76e650d8d6af1685846e3a2343725f7ec06ebba5e4c9e5d37",
+        "crop": [
+          335,
+          30,
+          735,
+          448
+        ],
+        "overlay_boxes": [],
+        "release_frame": 342,
+        "status": "verified"
+      },
+      "nba:0022400367:405": {
+        "clip_sha256": "392904acccb37e0a868f7b156d3aee0cccebd656a229658a707973e395fa0216",
+        "crop": [
+          500,
+          95,
+          1040,
+          565
+        ],
+        "overlay_boxes": [],
+        "release_frame": 278,
+        "status": "verified"
+      },
+      "nba:0022400367:408": {
+        "clip_sha256": "a98b15c03a89192fa9d742d1b68b14f1963bed80a2d9636c53da6c364b0bbf32",
+        "crop": [
+          545,
+          0,
+          965,
+          419
+        ],
+        "overlay_boxes": [],
+        "release_frame": 390,
+        "status": "verified"
+      },
+      "nba:0022400367:609": {
+        "clip_sha256": "8b47680288efb187bca2c6d11796aa56e808de6d95eb1a2087731b4aae7d59d1",
+        "crop": [
+          220,
+          195,
+          680,
+          625
+        ],
+        "overlay_boxes": [],
+        "release_frame": 226,
+        "status": "verified"
+      },
+      "nba:0022400367:624": {
+        "clip_sha256": "855f68981822ca425fe6b533e28a8013dfe025f5fdcd7a89e26337043b9b8200",
+        "crop": [
+          670,
+          115,
+          1092,
+          570
+        ],
+        "overlay_boxes": [],
+        "release_frame": 282,
+        "status": "verified"
+      },
+      "nba:0022400368:16": {
+        "reason": "uncertain_release",
+        "status": "unusable"
+      },
+      "nba:0022400368:20": {
+        "clip_sha256": "f37881620caf4f4ea0e67ee93fe6cfdebfc5ca12a2fd4197811aa9160c28e808",
+        "crop": [
+          70,
+          45,
+          510,
+          476
+        ],
+        "overlay_boxes": [],
+        "release_frame": 216,
+        "status": "verified"
+      },
+      "nba:0022400368:268": {
+        "clip_sha256": "b6eee919dc1feb349b951ad00def3e10e4b58e0505ac5bc7dd9cb03dff15df9f",
+        "crop": [
+          675,
+          60,
+          1055,
+          400
+        ],
+        "overlay_boxes": [],
+        "release_frame": 320,
+        "status": "verified"
+      },
+      "nba:0022400368:277": {
+        "clip_sha256": "265b378ca40f8c4638ba387ed29de68f2f80c7dd5625da64abbaace9f4eb8f52",
+        "crop": [
+          460,
+          80,
+          990,
+          568
+        ],
+        "overlay_boxes": [],
+        "release_frame": 334,
+        "status": "verified"
+      },
+      "nba:0022400368:307": {
+        "clip_sha256": "20ebf77cb4a35ed7e9231a4ba425a5f9b6c85c79be3f6d8fff85f7b3855fc65d",
+        "crop": [
+          335,
+          155,
+          843,
+          590
+        ],
+        "overlay_boxes": [],
+        "release_frame": 428,
+        "status": "verified"
+      },
+      "nba:0022400368:312": {
+        "clip_sha256": "b1186bca7e0aea59f445a48d0dafe34bc0a4f4214d4d2bc154a598c0c923a7af",
+        "crop": [
+          285,
+          217,
+          665,
+          624
+        ],
+        "overlay_boxes": [],
+        "release_frame": 428,
+        "status": "verified"
+      },
+      "nba:0022400368:345": {
+        "clip_sha256": "89b3889b093b427c7dea49458198ee6d8d8ed65985e40f42fa6b687fe077325e",
+        "crop": [
+          670,
+          55,
+          1088,
+          407
+        ],
+        "overlay_boxes": [],
+        "release_frame": 392,
+        "status": "verified"
+      },
+      "nba:0022400368:61": {
+        "clip_sha256": "1c69419d04b0ae506a5338f2dc33b2fa989694ce17ee3d1ecb59a01213f5d9a4",
+        "crop": [
+          115,
+          135,
+          590,
+          617
+        ],
+        "overlay_boxes": [],
+        "release_frame": 360,
+        "status": "verified"
+      },
+      "nba:0022400371:173": {
+        "clip_sha256": "f6f8b8412a68596d3897f5f373c2d377647270ce83228f5d6fa644eef9592a90",
+        "crop": [
+          261,
+          157,
+          685,
+          551
+        ],
+        "overlay_boxes": [],
+        "release_frame": 206,
+        "status": "verified"
+      },
+      "nba:0022400371:244": {
+        "clip_sha256": "18276d653b4dfb0fa21f831d867cff876280adc1895bdd58523f9743f311825b",
+        "crop": [
+          370,
+          163,
+          785,
+          532
+        ],
+        "overlay_boxes": [],
+        "release_frame": 200,
+        "status": "verified"
+      },
+      "nba:0022400371:255": {
+        "clip_sha256": "796c302409d0917001e96d0ee8f4ca3f2be3fdd41399f95774def8986d239afe",
+        "crop": [
+          174,
+          155,
+          580,
+          590
+        ],
+        "overlay_boxes": [],
+        "release_frame": 368,
+        "status": "verified"
+      },
+      "nba:0022400371:282": {
+        "clip_sha256": "640ece2f53280e2a02eb9f8f86d8c05dfeee5c8d1ddd848900fece0ba65825da",
+        "crop": [
+          826,
+          95,
+          1263,
+          482
+        ],
+        "overlay_boxes": [],
+        "release_frame": 296,
+        "status": "verified"
+      },
+      "nba:0022400371:381": {
+        "clip_sha256": "7e7689d42e10cdb6d8d04a7657eb65497d434f921ec0591fdb246e43966a01c9",
+        "crop": [
+          265,
+          98,
+          675,
+          554
+        ],
+        "overlay_boxes": [],
+        "release_frame": 434,
+        "status": "verified"
+      },
+      "nba:0022400371:414": {
+        "clip_sha256": "e04329978c4f4038f2a4b2c89066421148759e260ecb5a7a7c393e6af2605403",
+        "crop": [
+          489,
+          147,
+          924,
+          535
+        ],
+        "overlay_boxes": [],
+        "release_frame": 346,
+        "status": "verified"
+      },
+      "nba:0022400371:607": {
+        "clip_sha256": "c09d0bf43f04c6fc90463cf24648ccd5ea5861a60db575b914e08c37deb0316d",
+        "crop": [
+          257,
+          156,
+          720,
+          591
+        ],
+        "overlay_boxes": [
+          [
+            0,
+            565,
+            395,
+            720
+          ]
+        ],
+        "release_frame": 314,
+        "status": "verified"
+      },
+      "nba:0022400371:77": {
+        "clip_sha256": "70291c6ad2c1893139b9f803970f3dc0241e5f7736427771ad7576f4cf02d8d7",
+        "crop": [
+          782,
+          190,
+          1224,
+          641
+        ],
+        "overlay_boxes": [],
+        "release_frame": 212,
+        "status": "verified"
+      },
+      "nba:0022400375:126": {
+        "clip_sha256": "c110df15c44c5485f15660b3fe07c0216cbc266bc879e33a628dca658d4d3e2d",
+        "crop": [
+          180,
+          190,
+          715,
+          635
+        ],
+        "overlay_boxes": [],
+        "release_frame": 284,
+        "status": "verified"
+      },
+      "nba:0022400375:135": {
+        "clip_sha256": "e5400d651ac1b65e87caf9b5010cb602abb3770cdefe40d9f4276267087385f1",
+        "crop": [
+          815,
+          50,
+          1258,
+          532
+        ],
+        "overlay_boxes": [],
+        "release_frame": 342,
+        "status": "verified"
+      },
+      "nba:0022400375:23": {
+        "clip_sha256": "d08ac2553fa4971ee09aa3a02ab889223142ec2cb2854d95d5f6d226aa84c95a",
+        "crop": [
+          100,
+          32,
+          580,
+          550
+        ],
+        "overlay_boxes": [],
+        "release_frame": 256,
+        "status": "verified"
+      },
+      "nba:0022400375:261": {
+        "clip_sha256": "e15b534d562c5097bc0cbba1464925f4d011d1c15753e660629a7fef169275e1",
+        "crop": [
+          773,
+          39,
+          1219,
+          539
+        ],
+        "overlay_boxes": [],
+        "release_frame": 252,
+        "status": "verified"
+      },
+      "nba:0022400375:333": {
+        "clip_sha256": "572dfdb16295a944967de79bb30620666a0251a08490cd7b4484d3cce59d000d",
+        "crop": [
+          355,
+          103,
+          755,
+          639
+        ],
+        "overlay_boxes": [],
+        "release_frame": 294,
+        "status": "verified"
+      },
+      "nba:0022400375:442": {
+        "clip_sha256": "334d56e719b00428ad0d09cde96f49360d2aaa4ba245986f3cb9151f26eca2bb",
+        "crop": [
+          720,
+          37,
+          1100,
+          548
+        ],
+        "overlay_boxes": [],
+        "release_frame": 206,
+        "status": "verified"
+      },
+      "nba:0022400375:456": {
+        "clip_sha256": "0978f1e255eb7345c72ff937c387335f412d0d80cca3d018969d9dab6d2a80a9",
+        "crop": [
+          746,
+          35,
+          1278,
+          544
+        ],
+        "overlay_boxes": [],
+        "release_frame": 292,
+        "status": "verified"
+      },
+      "nba:0022400375:574": {
+        "clip_sha256": "1986cd0eaa2857edbfad3557a52cc5af72a6963f3429aed9eabf8147ed1bbddc",
+        "crop": [
+          30,
+          168,
+          540,
+          635
+        ],
+        "overlay_boxes": [],
+        "release_frame": 246,
+        "status": "verified"
+      },
+      "nba:0022400378:21": {
+        "clip_sha256": "cc63de2a134e4b41b9a4b96c1469274e00a6485790b84efd1f433f61ccea4909",
+        "crop": [
+          529,
+          63,
+          1012,
+          489
+        ],
+        "overlay_boxes": [],
+        "release_frame": 200,
+        "status": "verified"
+      },
+      "nba:0022400378:287": {
+        "clip_sha256": "4d07fed93dcd19e00a8923ea53a770cee2da571bc855cbec091b752e57388ba4",
+        "crop": [
+          416,
+          186,
+          849,
+          642
+        ],
+        "overlay_boxes": [],
+        "release_frame": 258,
+        "status": "verified"
+      },
+      "nba:0022400378:384": {
+        "clip_sha256": "b0a3731fb76de8bd980b8a513bdebbff943aacfc6e505b36459ee680fe0376ea",
+        "crop": [
+          470,
+          160,
+          877,
+          646
+        ],
+        "overlay_boxes": [],
+        "release_frame": 334,
+        "status": "verified"
+      },
+      "nba:0022400378:386": {
+        "clip_sha256": "cce810698c00efe4ff20cb8f07948312c5a342107986f61d0c84e500ffcd1227",
+        "crop": [
+          654,
+          118,
+          1130,
+          630
+        ],
+        "overlay_boxes": [],
+        "release_frame": 190,
+        "status": "verified"
+      },
+      "nba:0022400378:44": {
+        "clip_sha256": "1001430928be9388abd0d6e497657d228025d1c853b55ce55d2a04aec40c8d5e",
+        "crop": [
+          625,
+          199,
+          1195,
+          650
+        ],
+        "overlay_boxes": [],
+        "release_frame": 352,
+        "status": "verified"
+      },
+      "nba:0022400378:552": {
+        "clip_sha256": "b6f21655063c38c2720df973161fd159c1a53fed96c7c58b8d039869ecefd72e",
+        "crop": [
+          283,
+          115,
+          742,
+          555
+        ],
+        "overlay_boxes": [],
+        "release_frame": 328,
+        "status": "verified"
+      },
+      "nba:0022400378:575": {
+        "clip_sha256": "ea38d0e644d47c3d0c26ced0d459f308424ef45cde7b0d5dcfd1a5063726f1fa",
+        "crop": [
+          240,
+          60,
+          742,
+          507
+        ],
+        "overlay_boxes": [],
+        "release_frame": 290,
+        "status": "verified"
+      },
+      "nba:0022400378:592": {
+        "clip_sha256": "3ab3db262d2c95fc455c70bad5d4becadea72056c580582693643374ca8231ea",
+        "crop": [
+          733,
+          77,
+          1238,
+          569
+        ],
+        "overlay_boxes": [],
+        "release_frame": 358,
+        "status": "verified"
+      },
+      "nba:0022400382:106": {
+        "clip_sha256": "3d361e6bb6fc86596c530400fe70f6b666d9c69dbdb6f92586f92bac637adf8c",
+        "crop": [
+          693,
+          60,
+          1164,
+          537
+        ],
+        "overlay_boxes": [],
+        "release_frame": 230,
+        "status": "verified"
+      },
+      "nba:0022400382:127": {
+        "clip_sha256": "1b5c9be8e7f62f3d787c1e21b173d7635500fcf4ae1d5775bfdc072991bfdcce",
+        "crop": [
+          102,
+          51,
+          503,
+          539
+        ],
+        "overlay_boxes": [],
+        "release_frame": 246,
+        "status": "verified"
+      },
+      "nba:0022400382:154": {
+        "clip_sha256": "5fe065d1622e6e3bba490485a2bf2eef9ddf93fec2598212b958549507c55f06",
+        "crop": [
+          176,
+          48,
+          655,
+          518
+        ],
+        "overlay_boxes": [],
+        "release_frame": 322,
+        "status": "verified"
+      },
+      "nba:0022400382:176": {
+        "clip_sha256": "9ee33d026797d9e2dbd505a9ce5045876bfa33ad6a4115886f49241bdd5f6f5a",
+        "crop": [
+          400,
+          77,
+          770,
+          484
+        ],
+        "overlay_boxes": [],
+        "release_frame": 610,
+        "status": "verified"
+      },
+      "nba:0022400382:26": {
+        "clip_sha256": "865274f802151f06cdbc17bef9670de4291731294e1ed29704aa26be7a5ded71",
+        "crop": [
+          133,
+          66,
+          549,
+          530
+        ],
+        "overlay_boxes": [],
+        "release_frame": 282,
+        "status": "verified"
+      },
+      "nba:0022400382:276": {
+        "reason": "uncertain_release",
+        "status": "unusable"
+      },
+      "nba:0022400382:574": {
+        "clip_sha256": "f2701b5a5fc58213ed027a17945b629e5256b040381ae737eb738d19a5c0355a",
+        "crop": [
+          415,
+          110,
+          811,
+          642
+        ],
+        "overlay_boxes": [],
+        "release_frame": 176,
+        "status": "verified"
+      },
+      "nba:0022400382:98": {
+        "clip_sha256": "6a54566faca2ba46b548fa1265aada0000e50b679896b95359a8943c6d6d084e",
+        "crop": [
+          508,
+          71,
+          959,
+          605
+        ],
+        "overlay_boxes": [],
+        "release_frame": 464,
+        "status": "verified"
+      },
+      "nba:0022400384:122": {
+        "clip_sha256": "13182a035792abeef388586055520a5549d6674d941d2900638f8f7e35ca90f4",
+        "crop": [
+          659,
+          136,
+          1104,
+          646
+        ],
+        "overlay_boxes": [],
+        "release_frame": 302,
+        "status": "verified"
+      },
+      "nba:0022400384:263": {
+        "clip_sha256": "153e103768e2458ce5b0b58d94126162824d7bf779d08742524995fd0eb312f4",
+        "crop": [
+          130,
+          65,
+          571,
+          628
+        ],
+        "overlay_boxes": [],
+        "release_frame": 372,
+        "status": "verified"
+      }
+    },
+    "verified_by_game": {
+      "0022400363": 6,
+      "0022400365": 8,
+      "0022400366": 8,
+      "0022400367": 8,
+      "0022400368": 7,
+      "0022400371": 8,
+      "0022400375": 8,
+      "0022400378": 8,
+      "0022400382": 7,
+      "0022400384": 2
+    }
+  },
+  "validation": {
+    "reviews": {
+      "nba:0022400394:155": {
+        "clip_sha256": "96141f5975c54636a81f94c3ec6fe0a721c392b9bd370bc9aba6a1ab43060cbb",
+        "crop": [
+          760,
+          180,
+          1180,
+          570
+        ],
+        "overlay_boxes": [
+          [
+            995,
+            547,
+            1240,
+            715
+          ]
+        ],
+        "release_frame": 254,
+        "status": "verified"
+      },
+      "nba:0022400394:19": {
+        "clip_sha256": "5a03f4d3db81bbccebf817959e7e9ac14afd2a986804038eb1dc49c0b4c7f96b",
+        "crop": [
+          100,
+          90,
+          600,
+          470
+        ],
+        "overlay_boxes": [],
+        "release_frame": 452,
+        "status": "verified"
+      },
+      "nba:0022400394:219": {
+        "clip_sha256": "71a3c5cf2ea343f31966a70c65de501fff9bcef17b35dd3bf053e548c217b430",
+        "crop": [
+          230,
+          45,
+          665,
+          425
+        ],
+        "overlay_boxes": [],
+        "release_frame": 135,
+        "status": "verified"
+      },
+      "nba:0022400394:22": {
+        "reason": "uncertain_release",
+        "status": "unusable"
+      },
+      "nba:0022400394:27": {
+        "clip_sha256": "630982838aacc759dc9d0f6ee1a3851d17bf0394f728bd2fd10ef9617b1ec8e9",
+        "crop": [
+          80,
+          175,
+          590,
+          610
+        ],
+        "overlay_boxes": [],
+        "release_frame": 266,
+        "status": "verified"
+      },
+      "nba:0022400394:291": {
+        "clip_sha256": "7d8f4bee61c095885b783263e8edca717c2a7bf144ce47bda828619ab70d5acc",
+        "crop": [
+          160,
+          140,
+          625,
+          610
+        ],
+        "overlay_boxes": [],
+        "release_frame": 402,
+        "status": "verified"
+      },
+      "nba:0022400394:315": {
+        "clip_sha256": "a4cd256dc288d02101e3390ca02a92f0f07a574be43c4661680eea249d70897d",
+        "crop": [
+          80,
+          74,
+          580,
+          489
+        ],
+        "overlay_boxes": [],
+        "release_frame": 174,
+        "status": "verified"
+      },
+      "nba:0022400394:375": {
+        "clip_sha256": "c65603c0fcaf47e7fbd75523f95abb4d243edc6b11c20afd377ec6876fe28481",
+        "crop": [
+          510,
+          180,
+          1020,
+          555
+        ],
+        "overlay_boxes": [
+          [
+            995,
+            547,
+            1240,
+            715
+          ]
+        ],
+        "release_frame": 498,
+        "status": "verified"
+      },
+      "nba:0022400394:389": {
+        "clip_sha256": "d304980fa28a691d1b1912decbafa8fdbd8019224aefc695d7c08d96e9083c11",
+        "crop": [
+          640,
+          145,
+          1170,
+          545
+        ],
+        "overlay_boxes": [],
+        "release_frame": 272,
+        "status": "verified"
+      },
+      "nba:0022400394:523": {
+        "clip_sha256": "f517707bc9ae5950a9a6e46dce5c11719d06938f950c4f6c838241321a6f209e",
+        "crop": [
+          235,
+          145,
+          745,
+          535
+        ],
+        "overlay_boxes": [],
+        "release_frame": 210,
+        "status": "verified"
+      },
+      "nba:0022400394:551": {
+        "clip_sha256": "8518a1aeb17207b36017a59901119746797c07ad99cb888c0317447fcd2829a5",
+        "crop": [
+          65,
+          130,
+          640,
+          535
+        ],
+        "overlay_boxes": [],
+        "release_frame": 192,
+        "status": "verified"
+      },
+      "nba:0022400394:657": {
+        "clip_sha256": "843cce0b58ba7e16d4a61da8ba5ded340dffc44bcf4e893a698cb5ed6b8ae6c4",
+        "crop": [
+          325,
+          140,
+          815,
+          555
+        ],
+        "overlay_boxes": [],
+        "release_frame": 234,
+        "status": "verified"
+      },
+      "nba:0022400397:141": {
+        "clip_sha256": "21ddddba67cbb6f93b6ed817722177720fa97274de67cf3190fac57f060bf6fe",
+        "crop": [
+          345,
+          180,
+          852,
+          665
+        ],
+        "overlay_boxes": [],
+        "release_frame": 394,
+        "status": "verified"
+      },
+      "nba:0022400397:159": {
+        "clip_sha256": "086b4280c8f73649ff19458d1ac85d8107ed0c9ce3ebd15d6d078406bf5234cf",
+        "crop": [
+          95,
+          30,
+          610,
+          525
+        ],
+        "overlay_boxes": [],
+        "release_frame": 352,
+        "status": "verified"
+      },
+      "nba:0022400397:276": {
+        "clip_sha256": "977d0f77afb5a78e4db668054f9582daf8313f491733f4ead325c0df21ded97f",
+        "crop": [
+          225,
+          75,
+          695,
+          430
+        ],
+        "overlay_boxes": [],
+        "release_frame": 412,
+        "status": "verified"
+      },
+      "nba:0022400397:301": {
+        "clip_sha256": "355a7d730c4304d8888924f12c9496e589bca6b3ed6f0a12a357ab87fbfe18a9",
+        "crop": [
+          585,
+          60,
+          1135,
+          458
+        ],
+        "overlay_boxes": [],
+        "release_frame": 340,
+        "status": "verified"
+      },
+      "nba:0022400397:386": {
+        "clip_sha256": "98919dbe48b3d20baa589eb1e73e35e67e6055dbd93f53e1e9b7b85024d1f369",
+        "crop": [
+          410,
+          52,
+          895,
+          483
+        ],
+        "overlay_boxes": [],
+        "release_frame": 354,
+        "status": "verified"
+      },
+      "nba:0022400397:541": {
+        "clip_sha256": "ae839c4a04474745e7204fb2048cc1fcfa9dec0cdf39ba41f012ee7e8e6a6f1f",
+        "crop": [
+          315,
+          67,
+          855,
+          515
+        ],
+        "overlay_boxes": [],
+        "release_frame": 374,
+        "status": "verified"
+      },
+      "nba:0022400397:546": {
+        "clip_sha256": "f018762dcf8a54e44c005d939f94ccdd376643e7420580d938fc324af8fe541e",
+        "crop": [
+          610,
+          60,
+          1115,
+          432
+        ],
+        "overlay_boxes": [],
+        "release_frame": 574,
+        "status": "verified"
+      },
+      "nba:0022400397:55": {
+        "clip_sha256": "3708c080d1c11376fc1cb7e64c2de99837e8493b641aa07fd6326e48347fb3fd",
+        "crop": [
+          320,
+          72,
+          800,
+          509
+        ],
+        "overlay_boxes": [],
+        "release_frame": 190,
+        "status": "verified"
+      },
+      "nba:0022400397:627": {
+        "clip_sha256": "d709dd5130083a31f0cf655daaa088a17b92a39b789565aaf9067b8f9c9d6659",
+        "crop": [
+          70,
+          118,
+          579,
+          526
+        ],
+        "overlay_boxes": [],
+        "release_frame": 250,
+        "status": "verified"
+      },
+      "nba:0022400397:70": {
+        "clip_sha256": "9dc4212a51fdfcafdd779edd92cb35b601e9bf5797d834ae48f75af7450c58d7",
+        "crop": [
+          310,
+          118,
+          790,
+          528
+        ],
+        "overlay_boxes": [],
+        "release_frame": 162,
+        "status": "verified"
+      },
+      "nba:0022400433:218": {
+        "clip_sha256": "498b81c0bc1d494495b307eccf741e2eef8de84ea98e6a0482bcf01f64b6509d",
+        "crop": [
+          88,
+          93,
+          459,
+          486
+        ],
+        "overlay_boxes": [],
+        "release_frame": 248,
+        "status": "verified"
+      },
+      "nba:0022400433:231": {
+        "clip_sha256": "1562a88a193b98655ec6ee7788b99181ab1c9c6d216e5bc5570139ff99f38beb",
+        "crop": [
+          371,
+          63,
+          732,
+          457
+        ],
+        "overlay_boxes": [],
+        "release_frame": 460,
+        "status": "verified"
+      },
+      "nba:0022400433:259": {
+        "clip_sha256": "77d8fd00c4778c966a95e4609f5213246ed50bf3e61eb406546dfe576f350e17",
+        "crop": [
+          740,
+          186,
+          1210,
+          628
+        ],
+        "overlay_boxes": [],
+        "release_frame": 590,
+        "status": "verified"
+      },
+      "nba:0022400433:365": {
+        "clip_sha256": "08eea702e03bf04ef35f4b1a3977624f8a2bc90552b3f0674972a0a086b35ea0",
+        "crop": [
+          185,
+          103,
+          546,
+          474
+        ],
+        "overlay_boxes": [],
+        "release_frame": 266,
+        "status": "verified"
+      },
+      "nba:0022400433:447": {
+        "clip_sha256": "c215f1bf06c7b42272e524f8761bd1a915a50e7951cd224ef6cc7c8c1c756f51",
+        "crop": [
+          90,
+          196,
+          515,
+          632
+        ],
+        "overlay_boxes": [],
+        "release_frame": 246,
+        "status": "verified"
+      },
+      "nba:0022400433:538": {
+        "clip_sha256": "2947d9af1e2eca8ca6b4eb28292c078b9fa02fbc12fde16adca4739a1d733969",
+        "crop": [
+          630,
+          111,
+          1202,
+          555
+        ],
+        "overlay_boxes": [],
+        "release_frame": 259,
+        "status": "verified"
+      },
+      "nba:0022400433:547": {
+        "clip_sha256": "2d8f40ced56ee51794860ef2292afeb3a2e402efd4ba54acd0b36631b97a0e20",
+        "crop": [
+          124,
+          104,
+          581,
+          582
+        ],
+        "overlay_boxes": [],
+        "release_frame": 340,
+        "status": "verified"
+      },
+      "nba:0022400433:574": {
+        "clip_sha256": "88b6132518ac8e24bf8bd0cf82321f0c980f0c28e685c50e4881cbf64cbe11bc",
+        "crop": [
+          465,
+          110,
+          971,
+          462
+        ],
+        "overlay_boxes": [],
+        "release_frame": 354,
+        "status": "verified"
+      },
+      "nba:0022400433:647": {
+        "clip_sha256": "3809730010f962ff736dd05083e9db90f50836166f49a5c11dfb57470c6856ec",
+        "crop": [
+          717,
+          60,
+          1148,
+          573
+        ],
+        "overlay_boxes": [],
+        "release_frame": 299,
+        "status": "verified"
+      },
+      "nba:0022400433:658": {
+        "clip_sha256": "5d47abb4aecf0d340f4178f0f16af2623899cc35870a8ae032806dd39c89eb84",
+        "crop": [
+          624,
+          172,
+          1112,
+          634
+        ],
+        "overlay_boxes": [],
+        "release_frame": 496,
+        "status": "verified"
+      },
+      "nba:0022400433:87": {
+        "clip_sha256": "6a14f1591fb4875ed19f96be5de48e9692e574728e75bc765f0755fd48bf699c",
+        "crop": [
+          104,
+          153,
+          510,
+          637
+        ],
+        "overlay_boxes": [],
+        "release_frame": 440,
+        "status": "verified"
+      },
+      "nba:0022400860:11": {
+        "clip_sha256": "9305b28773023460b9268323ff3a4fb91a89df369cd9c62174cfb9cbeec77803",
+        "crop": [
+          493,
+          35,
+          876,
+          447
+        ],
+        "overlay_boxes": [],
+        "release_frame": 248,
+        "status": "verified"
+      },
+      "nba:0022400860:157": {
+        "clip_sha256": "1c785d96c4f885917c6a1bf3c9b3f6c2fe940c5f27b73c614051bd4b6fc52228",
+        "crop": [
+          263,
+          198,
+          703,
+          631
+        ],
+        "overlay_boxes": [],
+        "release_frame": 246,
+        "status": "verified"
+      },
+      "nba:0022400860:305": {
+        "clip_sha256": "ba4cae56e6e2fbb66052255693f81a758f08f2e806600038690ce764143e0398",
+        "crop": [
+          416,
+          30,
+          832,
+          455
+        ],
+        "overlay_boxes": [],
+        "release_frame": 214,
+        "status": "verified"
+      },
+      "nba:0022400860:313": {
+        "clip_sha256": "371e156f2d19e0cecb91120696e7b04c8bd8ef8b9a00024f2052b694d91bfe53",
+        "crop": [
+          523,
+          37,
+          925,
+          436
+        ],
+        "overlay_boxes": [],
+        "release_frame": 430,
+        "status": "verified"
+      },
+      "nba:0022400860:315": {
+        "clip_sha256": "3f68d4f633bdc1aa7be2b7d389495895070f6b099161d0f110d0aaf56eea1a75",
+        "crop": [
+          586,
+          188,
+          936,
+          635
+        ],
+        "overlay_boxes": [],
+        "release_frame": 294,
+        "status": "verified"
+      },
+      "nba:0022400860:317": {
+        "clip_sha256": "195bb1176922ff3c2166380cd497353829bb85f8d081567c25414198eef319a0",
+        "crop": [
+          759,
+          163,
+          1135,
+          637
+        ],
+        "overlay_boxes": [],
+        "release_frame": 208,
+        "status": "verified"
+      },
+      "nba:0022400860:371": {
+        "clip_sha256": "cf7d76a3881755e5257e7b578a2ad334f40221f31e4ab76db689335319c325ec",
+        "crop": [
+          113,
+          51,
+          513,
+          477
+        ],
+        "overlay_boxes": [],
+        "release_frame": 434,
+        "status": "verified"
+      },
+      "nba:0022400860:405": {
+        "clip_sha256": "0243b3d8c40d45572aef1ba653663834955dd143bcae74468a764c9e627fc86f",
+        "crop": [
+          771,
+          83,
+          1127,
+          521
+        ],
+        "overlay_boxes": [],
+        "release_frame": 234,
+        "status": "verified"
+      },
+      "nba:0022400860:422": {
+        "clip_sha256": "ea32bb09a9960af3fed6700ce699d4e6698703978ad9f33dd84d49d28e66df7c",
+        "crop": [
+          118,
+          79,
+          572,
+          509
+        ],
+        "overlay_boxes": [],
+        "release_frame": 150,
+        "status": "verified"
+      },
+      "nba:0022400860:44": {
+        "clip_sha256": "d1264a93908b26123dd79c4bb67391dac9bc78cce533e7fb34ddc12abf0d613c",
+        "crop": [
+          737,
+          84,
+          1110,
+          536
+        ],
+        "overlay_boxes": [],
+        "release_frame": 258,
+        "status": "verified"
+      },
+      "nba:0022400860:656": {
+        "clip_sha256": "0bb1eeb2b51a2da3e976e6709e7f2f9a3fdd37a03915c42fe92b786b997dbe81",
+        "crop": [
+          432,
+          77,
+          943,
+          612
+        ],
+        "overlay_boxes": [],
+        "release_frame": 396,
+        "status": "verified"
+      },
+      "nba:0022400860:91": {
+        "clip_sha256": "be1499f42e4af501708c08b6cb12d353558202617981ad613cb3fcf617e1753f",
+        "crop": [
+          105,
+          95,
+          568,
+          554
+        ],
+        "overlay_boxes": [],
+        "release_frame": 364,
+        "status": "verified"
+      },
+      "nba:0022400862:190": {
+        "clip_sha256": "b597288a68c117333af0c0dac90e11e18a82ffb55545a10b8587c9fd91dd92fe",
+        "crop": [
+          83,
+          124,
+          588,
+          593
+        ],
+        "overlay_boxes": [],
+        "release_frame": 296,
+        "status": "verified"
+      },
+      "nba:0022400862:286": {
+        "clip_sha256": "d70014407778bd1039c853893e903209f297e23189b9fc3bf344ff0b73018537",
+        "crop": [
+          740,
+          127,
+          1004,
+          576
+        ],
+        "overlay_boxes": [],
+        "release_frame": 460,
+        "status": "verified"
+      },
+      "nba:0022400862:357": {
+        "clip_sha256": "814280ac7d2fec5b413628cb984df0c3de0d02e1faa501c4f1db208a9b227e69",
+        "crop": [
+          565,
+          100,
+          925,
+          494
+        ],
+        "overlay_boxes": [],
+        "release_frame": 460,
+        "status": "verified"
+      },
+      "nba:0022400862:365": {
+        "clip_sha256": "655b963d1d5ae82eaf75b7317aef3064ead0e6aefa4b3fa61f8caa466ed34de6",
+        "crop": [
+          152,
+          122,
+          580,
+          537
+        ],
+        "overlay_boxes": [],
+        "release_frame": 218,
+        "status": "verified"
+      }
+    },
+    "verified_by_game": {
+      "0022400394": 11,
+      "0022400397": 10,
+      "0022400433": 11,
+      "0022400860": 12,
+      "0022400862": 4
+    }
+  }
+}

@@ -1,0 +1,3448 @@
+{
+  "train": {
+    "nba:0022400363:148": {
+      "reason": "uncertain_release",
+      "status": "unusable"
+    },
+    "nba:0022400363:167": {
+      "clip_sha256": "9251bc1f149acddcf54f7d7ae6201bc80e2704285b50c34351f8967b44f04ded",
+      "frame_indices": [
+        228,
+        237,
+        245,
+        254,
+        262,
+        271,
+        279,
+        288
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "b626c43ec40a9ef4780c261d03fc747608d10c4fb9f64306b856ca386298402e",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400363:194": {
+      "clip_sha256": "c4b7cab2fa5d8fb25c1e72ee87c88bcf150165e42ea770dd4e23ed3073b8f901",
+      "frame_indices": [
+        198,
+        207,
+        215,
+        224,
+        232,
+        241,
+        249,
+        258
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "cf0c1fba73a0db8b332ae9faf7b32a421d039e50ee6f7ec374120bff376b2f84",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400363:285": {
+      "clip_sha256": "3ae9e43770a76b36a24d6a8baafa45ba7835ff9576792655c6b2b1ed358cf193",
+      "frame_indices": [
+        200,
+        209,
+        217,
+        226,
+        234,
+        243,
+        251,
+        260
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "2bb1d677857d2bef6d51a29dcc1e0e415cf36bfbf9cbc177fc189cc985329343",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400363:321": {
+      "clip_sha256": "a8745f9b54f7be8ce845c8f7efcc4b00c8444c54069d734021b5ae8580929caf",
+      "frame_indices": [
+        258,
+        267,
+        275,
+        284,
+        292,
+        301,
+        309,
+        318
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "7c0641e03d37404cc6e2ef96bfbb40cd78d5d8cea20b0611feb564668daa8684",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400363:397": {
+      "reason": "uncertain_release",
+      "status": "unusable"
+    },
+    "nba:0022400363:467": {
+      "clip_sha256": "ee3638e3ee4bf11d81cc71f81f594c08290b7fb9f350da4e52fd8594e3f78f01",
+      "frame_indices": [
+        184,
+        193,
+        201,
+        210,
+        218,
+        227,
+        235,
+        244
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "c9fa0edbe673ea800316e08ea5d5de79df56ec846dc5213f1d5b26ac1f075ebd",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400363:607": {
+      "clip_sha256": "36217e4da0b0cb0091178e993b31769dc9b57fad8f07b0d806aeee508aed5d01",
+      "frame_indices": [
+        378,
+        387,
+        395,
+        404,
+        412,
+        421,
+        429,
+        438
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "f5389a9c17fe2bf20be0d9458d4408fe77b14f9dffca26c70c3979135a454eed",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400365:208": {
+      "clip_sha256": "4c14e12718fba7d1b01594dbadae2c233383d26d490beca7b8f3c20c53bc7ec3",
+      "frame_indices": [
+        410,
+        419,
+        427,
+        436,
+        444,
+        453,
+        461,
+        470
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "e71788b35a5c12b267896a4e4ee4841c256fbbafdf71a7adba69de9ea38bbeb9",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400365:28": {
+      "clip_sha256": "cdc4e457a876778efccec3fb2591c9986ee9052e9af13efd3adf4c47326aacfd",
+      "frame_indices": [
+        204,
+        213,
+        221,
+        230,
+        238,
+        247,
+        255,
+        264
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "d2dd7d810df83181441495dbcfc85bf5ec33c6540a6085b31cfbf0e849ba1f57",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400365:287": {
+      "clip_sha256": "699f98f668ad12dfc9e3b823169035aa7805d35248917c24d824b31e0823e6f6",
+      "frame_indices": [
+        174,
+        183,
+        191,
+        200,
+        208,
+        217,
+        225,
+        234
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "3985422e8decca3502ebada9d49fe43354bed0f11e6c9406827fe5d1cf40510e",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400365:306": {
+      "clip_sha256": "1afb836c9b01079dcb35ba1aa6194d7e9fe9d9e7b7fd3d1c28349b020ef5c97f",
+      "frame_indices": [
+        390,
+        399,
+        407,
+        416,
+        424,
+        433,
+        441,
+        450
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "9996f027f3709c42c8bf288b6dbb522ead6e35b85666995be6a8c31c074ead6b",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400365:346": {
+      "clip_sha256": "4a452ed963d1422eaaf298a736b895327390b8f09ca52e2eb8a13de9980b0f77",
+      "frame_indices": [
+        326,
+        335,
+        343,
+        352,
+        360,
+        369,
+        377,
+        386
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "d9c186c1a80af04e58b799a29d508825875f2c835fb6a426553a33eae2dc4465",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400365:456": {
+      "clip_sha256": "a3402cde908f58fde6d29f7c3da3815cebbb77abbfe3c8f020d877c30339b8e9",
+      "frame_indices": [
+        164,
+        173,
+        181,
+        190,
+        198,
+        207,
+        215,
+        224
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "414132d8a70a3588933f90a8a2adad955984c00435c489f085b65c24b11c6080",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400365:481": {
+      "clip_sha256": "c4d3dfa0fe4bd2f97d5b43793cda5968edc8d03b1d5457318ad656a36754fc4b",
+      "frame_indices": [
+        236,
+        245,
+        253,
+        262,
+        270,
+        279,
+        287,
+        296
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "04efda905219e211d77598d88103b70a92d621663bdded89bda42eede921cbf8",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "unknown",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400365:635": {
+      "clip_sha256": "8bd179589480fefac31ba9a19b7189a6b08c78303c49b7d9834871a13bc59d50",
+      "frame_indices": [
+        128,
+        137,
+        145,
+        154,
+        162,
+        171,
+        179,
+        188
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "9b8ea59b32455189d58700bef0bc30ec577bdded45d0aa56fbec9cde76745f29",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400366:295": {
+      "clip_sha256": "e0ec1f6da018853b8696bd36d4b039f871c09ac90814cb2128491fbb81492432",
+      "frame_indices": [
+        116,
+        125,
+        133,
+        142,
+        150,
+        159,
+        167,
+        176
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "39a25fefc7788589274ce22c90241ba903e51e597612b2b8bc011d097e2da833",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400366:334": {
+      "clip_sha256": "f0ad2cbb0f95d80226da5ed100c3d3a490e129dde2de1e58d82506e3eb16efcd",
+      "frame_indices": [
+        380,
+        389,
+        397,
+        406,
+        414,
+        423,
+        431,
+        440
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "a779b58d8effd4c1bd5e899af94ff35e58728b280e528eaaff73967a69b1df46",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "unknown",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400366:414": {
+      "clip_sha256": "f64a467679e30ef14439d0642fe69e5277b562061c941f023b6f043c2ef7a4d6",
+      "frame_indices": [
+        460,
+        469,
+        477,
+        486,
+        494,
+        503,
+        511,
+        520
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "4188949d31f9528d86b7fbefd477b1c55c1414f4c5110e1c3550ba7df7f8e4ae",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400366:416": {
+      "clip_sha256": "469f6c2c3b24eca4991ead26253fb27057a0221aad01a103b4029dbcdf2cdbe7",
+      "frame_indices": [
+        342,
+        351,
+        359,
+        368,
+        376,
+        385,
+        393,
+        402
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "2c0888225454f75eb9cee0679763c22d5166b68c044307ed85e9bc5a2c0ea7e2",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400366:422": {
+      "clip_sha256": "de473c8366b8ab65f9c790fd9179bb98aa56bd42138dcbb66e17f42d012af61f",
+      "frame_indices": [
+        154,
+        163,
+        171,
+        180,
+        188,
+        197,
+        205,
+        214
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "ccefc2528f377c04f3f109ed726c585f290323491855615974a4726683682704",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400366:444": {
+      "clip_sha256": "a144c414cd0ecc76fcc7b730189cb5a0f12d2f4419b5ff1a90c15fa0542c9940",
+      "frame_indices": [
+        168,
+        177,
+        185,
+        194,
+        202,
+        211,
+        219,
+        228
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "02c95035e4700c30d6c79a056577791244d2f5c02a3bae5e995334e88f392c09",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400366:454": {
+      "clip_sha256": "694bfd0f575f5c155fa68ab1ff71baeea1e5cbdc7d99c9f86e01d06f6f459f1b",
+      "frame_indices": [
+        366,
+        375,
+        383,
+        392,
+        400,
+        409,
+        417,
+        426
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "1b8932bc5d069ced008543b1ba9aec3b21b0572c2138edbcd3b462d2d0595991",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400366:614": {
+      "clip_sha256": "7f98e5c39d6fc6ed960c6e88711641e7fb2e12872fda17486b7a6ef37650c8d4",
+      "frame_indices": [
+        228,
+        237,
+        245,
+        254,
+        262,
+        271,
+        279,
+        288
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "a98952edb1682d8ddea2b0ce6b2ab3be0805418a08b3bdee6084273522eeb5fe",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400367:143": {
+      "clip_sha256": "d372e46477c2a20f27628f18fb05a0d014836d83f75a0b7ed92db26c578e6935",
+      "frame_indices": [
+        178,
+        187,
+        195,
+        204,
+        212,
+        221,
+        229,
+        238
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "35cec38b2de1485a381d44e220c0f758dabc72d343c1d77ed680fbae4f7821bc",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400367:170": {
+      "clip_sha256": "e491fd4d328825f7044305cb0a209fe1905607a3a4e3f7817afcba00f7052b74",
+      "frame_indices": [
+        458,
+        467,
+        475,
+        484,
+        492,
+        501,
+        509,
+        518
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "f38667296c1f8a6414a10acd9ad9236407d6bb8fb5123020bd4a55c94971f585",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400367:230": {
+      "clip_sha256": "5c80638e28832c276cb857aa8f3834bdcbfffc3daacdd82e7da5e47b2e9bcb28",
+      "frame_indices": [
+        130,
+        139,
+        147,
+        156,
+        164,
+        173,
+        181,
+        190
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "940479e9eb8d2e5099fa7271e516f1ab59de997cdd928b556de3609620cfd95e",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400367:24": {
+      "clip_sha256": "47a6e9a2b21e3fd76e650d8d6af1685846e3a2343725f7ec06ebba5e4c9e5d37",
+      "frame_indices": [
+        282,
+        291,
+        299,
+        308,
+        316,
+        325,
+        333,
+        342
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "51f9a6120939a1bf3fcd697de39709200f9a9e2b545549609a54e65c3a752aef",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400367:405": {
+      "clip_sha256": "392904acccb37e0a868f7b156d3aee0cccebd656a229658a707973e395fa0216",
+      "frame_indices": [
+        218,
+        227,
+        235,
+        244,
+        252,
+        261,
+        269,
+        278
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "9f4458c247cc9da75a97d248a9b804d6cb7fefdc1faae8e80dad9b36c59cd7fc",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400367:408": {
+      "clip_sha256": "a98b15c03a89192fa9d742d1b68b14f1963bed80a2d9636c53da6c364b0bbf32",
+      "frame_indices": [
+        330,
+        339,
+        347,
+        356,
+        364,
+        373,
+        381,
+        390
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "2c525ab75a9256f19a48075c8e36efd128e44850100b749fa1847a55ede10293",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400367:609": {
+      "clip_sha256": "8b47680288efb187bca2c6d11796aa56e808de6d95eb1a2087731b4aae7d59d1",
+      "frame_indices": [
+        166,
+        175,
+        183,
+        192,
+        200,
+        209,
+        217,
+        226
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "f84c91246410a097cc87cbb5b134e042eeeac63cb0f36bb991ae6f43a5b731aa",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400367:624": {
+      "clip_sha256": "855f68981822ca425fe6b533e28a8013dfe025f5fdcd7a89e26337043b9b8200",
+      "frame_indices": [
+        222,
+        231,
+        239,
+        248,
+        256,
+        265,
+        273,
+        282
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "ae7a706b34b008893e7dd9e65c0f8fc75922132466b351979823592e2b6e52af",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400368:16": {
+      "reason": "uncertain_release",
+      "status": "unusable"
+    },
+    "nba:0022400368:20": {
+      "clip_sha256": "f37881620caf4f4ea0e67ee93fe6cfdebfc5ca12a2fd4197811aa9160c28e808",
+      "frame_indices": [
+        156,
+        165,
+        173,
+        182,
+        190,
+        199,
+        207,
+        216
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "b075ef5e24afaa073f99e5b83f82be09d862d8ce6ca33c95c197ca0f746c0531",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400368:268": {
+      "clip_sha256": "b6eee919dc1feb349b951ad00def3e10e4b58e0505ac5bc7dd9cb03dff15df9f",
+      "frame_indices": [
+        260,
+        269,
+        277,
+        286,
+        294,
+        303,
+        311,
+        320
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "58916155ac0f07c3d993485116ca610aebdca3a2e810f8331e985b2b539224b7",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400368:277": {
+      "clip_sha256": "265b378ca40f8c4638ba387ed29de68f2f80c7dd5625da64abbaace9f4eb8f52",
+      "frame_indices": [
+        274,
+        283,
+        291,
+        300,
+        308,
+        317,
+        325,
+        334
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "unknown",
+        "setup": "other"
+      },
+      "sheet_sha256": "77225c29b77895bbe04eb32c9fcb15d6eef253808fb77f4aba86e52e62064cdf",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400368:307": {
+      "clip_sha256": "20ebf77cb4a35ed7e9231a4ba425a5f9b6c85c79be3f6d8fff85f7b3855fc65d",
+      "frame_indices": [
+        368,
+        377,
+        385,
+        394,
+        402,
+        411,
+        419,
+        428
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "cc21210e2feeed5fdeed98b5cd2282fccd0a46608b12caac35238ffa4c235a19",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400368:312": {
+      "clip_sha256": "b1186bca7e0aea59f445a48d0dafe34bc0a4f4214d4d2bc154a598c0c923a7af",
+      "frame_indices": [
+        368,
+        377,
+        385,
+        394,
+        402,
+        411,
+        419,
+        428
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "871f5b5711079e9df96e6b7bf6da7b2254aeea50ef4d20f8c615aaa8fbc4ca03",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400368:345": {
+      "clip_sha256": "89b3889b093b427c7dea49458198ee6d8d8ed65985e40f42fa6b687fe077325e",
+      "frame_indices": [
+        332,
+        341,
+        349,
+        358,
+        366,
+        375,
+        383,
+        392
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "yes",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "0bb824f0e66fea20e6d190f1e82c5fb6e7f83bb4727f49d4c45d40b028c6800b",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400368:61": {
+      "clip_sha256": "1c69419d04b0ae506a5338f2dc33b2fa989694ce17ee3d1ecb59a01213f5d9a4",
+      "frame_indices": [
+        300,
+        309,
+        317,
+        326,
+        334,
+        343,
+        351,
+        360
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "36029170b3715000662b95594778500372f6a265940531396eee4d1726e05350",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400371:173": {
+      "clip_sha256": "f6f8b8412a68596d3897f5f373c2d377647270ce83228f5d6fa644eef9592a90",
+      "frame_indices": [
+        146,
+        155,
+        163,
+        172,
+        180,
+        189,
+        197,
+        206
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "45984d31b5cf3141d4297c7032f6f9b75775ca1080b07ca9f6df7ecda223bd26",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400371:244": {
+      "clip_sha256": "18276d653b4dfb0fa21f831d867cff876280adc1895bdd58523f9743f311825b",
+      "frame_indices": [
+        140,
+        149,
+        157,
+        166,
+        174,
+        183,
+        191,
+        200
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "5a6b9e3778365709a15e3c5ebb8f94e18aff24a74c9f234a8c53d4fe77d23c51",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400371:255": {
+      "clip_sha256": "796c302409d0917001e96d0ee8f4ca3f2be3fdd41399f95774def8986d239afe",
+      "frame_indices": [
+        308,
+        317,
+        325,
+        334,
+        342,
+        351,
+        359,
+        368
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "b32f24b5acd5696e70b606c22d961181f52e95cb7de876b300664e04b08584b0",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400371:282": {
+      "clip_sha256": "640ece2f53280e2a02eb9f8f86d8c05dfeee5c8d1ddd848900fece0ba65825da",
+      "frame_indices": [
+        236,
+        245,
+        253,
+        262,
+        270,
+        279,
+        287,
+        296
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "98714ff3d560da367d42da8a743491860c52d74a4e1d76583cf8f0255121ec96",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400371:381": {
+      "clip_sha256": "7e7689d42e10cdb6d8d04a7657eb65497d434f921ec0591fdb246e43966a01c9",
+      "frame_indices": [
+        374,
+        383,
+        391,
+        400,
+        408,
+        417,
+        425,
+        434
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "9720d74a97f74dd05307d5d20ed50e8a8491c8abc16c5c6902f7c565153c77e1",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400371:414": {
+      "clip_sha256": "e04329978c4f4038f2a4b2c89066421148759e260ecb5a7a7c393e6af2605403",
+      "frame_indices": [
+        286,
+        295,
+        303,
+        312,
+        320,
+        329,
+        337,
+        346
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "ac890a664499d0d55d360e8442dd24d0ef751ccc90d16dfbc39e7110cf654044",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400371:607": {
+      "clip_sha256": "c09d0bf43f04c6fc90463cf24648ccd5ea5861a60db575b914e08c37deb0316d",
+      "frame_indices": [
+        254,
+        263,
+        271,
+        280,
+        288,
+        297,
+        305,
+        314
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "0d21d2968265921858debd5ff1596c9b18f0c568a8d53d806b7fe454c5ee7b78",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400371:77": {
+      "clip_sha256": "70291c6ad2c1893139b9f803970f3dc0241e5f7736427771ad7576f4cf02d8d7",
+      "frame_indices": [
+        152,
+        161,
+        169,
+        178,
+        186,
+        195,
+        203,
+        212
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "4fc66f4f31a366b8d90b12eb44276df709f6449d78d176ffb802ecce8d513e0c",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400375:126": {
+      "clip_sha256": "c110df15c44c5485f15660b3fe07c0216cbc266bc879e33a628dca658d4d3e2d",
+      "frame_indices": [
+        224,
+        233,
+        241,
+        250,
+        258,
+        267,
+        275,
+        284
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "b7f69143992a7309d1fc347d8f4f3969589acb376f42ff72b48822f5b4cbfe15",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400375:135": {
+      "clip_sha256": "e5400d651ac1b65e87caf9b5010cb602abb3770cdefe40d9f4276267087385f1",
+      "frame_indices": [
+        282,
+        291,
+        299,
+        308,
+        316,
+        325,
+        333,
+        342
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "1a53884b7763443469e0d633443cacb2b4cc8892ac7880461d7d5f775720bf8c",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400375:23": {
+      "clip_sha256": "d08ac2553fa4971ee09aa3a02ab889223142ec2cb2854d95d5f6d226aa84c95a",
+      "frame_indices": [
+        196,
+        205,
+        213,
+        222,
+        230,
+        239,
+        247,
+        256
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "f6458561c18a1708d65e82ad2719bb14104c343955cef0f58127b18e80e031b0",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400375:261": {
+      "clip_sha256": "e15b534d562c5097bc0cbba1464925f4d011d1c15753e660629a7fef169275e1",
+      "frame_indices": [
+        192,
+        201,
+        209,
+        218,
+        226,
+        235,
+        243,
+        252
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "9079068ce936ef51cd6fdb4ab241098ae7cb29b3b5652ac32acfda6190d0fa26",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400375:333": {
+      "clip_sha256": "572dfdb16295a944967de79bb30620666a0251a08490cd7b4484d3cce59d000d",
+      "frame_indices": [
+        234,
+        243,
+        251,
+        260,
+        268,
+        277,
+        285,
+        294
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "373f20c4f7f8d952f00e62b9bc29b2cb43d51b2599997058394504548cfb0e39",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "unknown",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400375:442": {
+      "clip_sha256": "334d56e719b00428ad0d09cde96f49360d2aaa4ba245986f3cb9151f26eca2bb",
+      "frame_indices": [
+        146,
+        155,
+        163,
+        172,
+        180,
+        189,
+        197,
+        206
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "3c92b896d14f2e96558c40a0bc357e0e03ac09295730b731481e885da42347ca",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400375:456": {
+      "clip_sha256": "0978f1e255eb7345c72ff937c387335f412d0d80cca3d018969d9dab6d2a80a9",
+      "frame_indices": [
+        232,
+        241,
+        249,
+        258,
+        266,
+        275,
+        283,
+        292
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "27340c17d273fed4ccc4657b8b4fd4910f80e4495ad09b7b0e3250783566a896",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400375:574": {
+      "clip_sha256": "1986cd0eaa2857edbfad3557a52cc5af72a6963f3429aed9eabf8147ed1bbddc",
+      "frame_indices": [
+        186,
+        195,
+        203,
+        212,
+        220,
+        229,
+        237,
+        246
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "bd1161105227aaa4ed22ae2a750a179c96fe7af27f04d44151345fb6360f42e9",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400378:21": {
+      "clip_sha256": "cc63de2a134e4b41b9a4b96c1469274e00a6485790b84efd1f433f61ccea4909",
+      "frame_indices": [
+        140,
+        149,
+        157,
+        166,
+        174,
+        183,
+        191,
+        200
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "9eed1565521a7ac8dfe340fb906d612e2d95ec7e0d0128c101b454a4334bc9ad",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400378:287": {
+      "clip_sha256": "4d07fed93dcd19e00a8923ea53a770cee2da571bc855cbec091b752e57388ba4",
+      "frame_indices": [
+        198,
+        207,
+        215,
+        224,
+        232,
+        241,
+        249,
+        258
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "1ca7fd28f8d12c6eef833081e74c3c68b85710eabbe060d1e097967599dd6b6b",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400378:384": {
+      "clip_sha256": "b0a3731fb76de8bd980b8a513bdebbff943aacfc6e505b36459ee680fe0376ea",
+      "frame_indices": [
+        274,
+        283,
+        291,
+        300,
+        308,
+        317,
+        325,
+        334
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "d9f0062e8e8117f8e99a6937455a895fb548f3da178273dc4f2a2160ff6709f5",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400378:386": {
+      "clip_sha256": "cce810698c00efe4ff20cb8f07948312c5a342107986f61d0c84e500ffcd1227",
+      "frame_indices": [
+        130,
+        139,
+        147,
+        156,
+        164,
+        173,
+        181,
+        190
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "76dfcfe78dc4d7b3515ae5429b5c932d767b78842d0ff82dfaa1c2ab44820e8d",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400378:44": {
+      "clip_sha256": "1001430928be9388abd0d6e497657d228025d1c853b55ce55d2a04aec40c8d5e",
+      "frame_indices": [
+        292,
+        301,
+        309,
+        318,
+        326,
+        335,
+        343,
+        352
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "9f9f55cd54799e6a312bc579432eea1fb7e968604ddcb5da02caf2da2c45af5a",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400378:552": {
+      "clip_sha256": "b6f21655063c38c2720df973161fd159c1a53fed96c7c58b8d039869ecefd72e",
+      "frame_indices": [
+        268,
+        277,
+        285,
+        294,
+        302,
+        311,
+        319,
+        328
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "bd742f3a7d8b6a1deffc4d17754964752c58fcfb23f61bf7643b2fff6ab82cce",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "unknown",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400378:575": {
+      "clip_sha256": "ea38d0e644d47c3d0c26ced0d459f308424ef45cde7b0d5dcfd1a5063726f1fa",
+      "frame_indices": [
+        230,
+        239,
+        247,
+        256,
+        264,
+        273,
+        281,
+        290
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "5ad6f852245e124710b76e7b4dd14ca0f3e6bcb6e3164363230be63585527774",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "unknown",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400378:592": {
+      "clip_sha256": "3ab3db262d2c95fc455c70bad5d4becadea72056c580582693643374ca8231ea",
+      "frame_indices": [
+        298,
+        307,
+        315,
+        324,
+        332,
+        341,
+        349,
+        358
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "258b73906e41f61b251ced59517b9ffd579965d1fc02bb93807252062325104a",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400382:106": {
+      "clip_sha256": "3d361e6bb6fc86596c530400fe70f6b666d9c69dbdb6f92586f92bac637adf8c",
+      "frame_indices": [
+        170,
+        179,
+        187,
+        196,
+        204,
+        213,
+        221,
+        230
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "77b4c193cd070ffd0af19614b93cf4b1700c5097170bd2e2c4dcbbc0af5a2165",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400382:127": {
+      "clip_sha256": "1b5c9be8e7f62f3d787c1e21b173d7635500fcf4ae1d5775bfdc072991bfdcce",
+      "frame_indices": [
+        186,
+        195,
+        203,
+        212,
+        220,
+        229,
+        237,
+        246
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "yes",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "09014aa5ee0403d89efd72c2583007cd8fbf4b1a910e76cc78e275c9c17e89ad",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "unknown",
+        "lateral_movement": "yes",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400382:154": {
+      "clip_sha256": "5fe065d1622e6e3bba490485a2bf2eef9ddf93fec2598212b958549507c55f06",
+      "frame_indices": [
+        262,
+        271,
+        279,
+        288,
+        296,
+        305,
+        313,
+        322
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "3f763ac14818214403c83618a9f4eb16a2bdddb421f537ca9cc803403584b315",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400382:176": {
+      "clip_sha256": "9ee33d026797d9e2dbd505a9ce5045876bfa33ad6a4115886f49241bdd5f6f5a",
+      "frame_indices": [
+        550,
+        559,
+        567,
+        576,
+        584,
+        593,
+        601,
+        610
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "ca79915b5af8e8cbe7b0063fa9b18a0870239086e48b5909a60b0f4269adfb62",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400382:26": {
+      "clip_sha256": "865274f802151f06cdbc17bef9670de4291731294e1ed29704aa26be7a5ded71",
+      "frame_indices": [
+        222,
+        231,
+        239,
+        248,
+        256,
+        265,
+        273,
+        282
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "sheet_sha256": "46ccbde7ca75876a2c467afb05182ac2424e6a5e1fd0a52094b32428d1f6887f",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400382:276": {
+      "reason": "uncertain_release",
+      "status": "unusable"
+    },
+    "nba:0022400382:574": {
+      "clip_sha256": "f2701b5a5fc58213ed027a17945b629e5256b040381ae737eb738d19a5c0355a",
+      "frame_indices": [
+        116,
+        125,
+        133,
+        142,
+        150,
+        159,
+        167,
+        176
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "a5269992d1f58b65fb1303dfea06b826615644b07461a7bb2e59ca5249bbb6b1",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400382:98": {
+      "clip_sha256": "6a54566faca2ba46b548fa1265aada0000e50b679896b95359a8943c6d6d084e",
+      "frame_indices": [
+        404,
+        413,
+        421,
+        430,
+        438,
+        447,
+        455,
+        464
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "da217912b7be55238c4d29e44cf980e7cef2a5b48035091ea2c98a19c858cff8",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "unknown",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400384:122": {
+      "clip_sha256": "13182a035792abeef388586055520a5549d6674d941d2900638f8f7e35ca90f4",
+      "frame_indices": [
+        242,
+        251,
+        259,
+        268,
+        276,
+        285,
+        293,
+        302
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "0d5b5eb7959db6b4905690a6387e80413cdc42cf26dbdfa5b8d3dffbca2fa5c1",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400384:263": {
+      "clip_sha256": "153e103768e2458ce5b0b58d94126162824d7bf779d08742524995fd0eb312f4",
+      "frame_indices": [
+        312,
+        321,
+        329,
+        338,
+        346,
+        355,
+        363,
+        372
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "7a9ae830b5d6c9d68605269e27f37021f832fb51282fa017192e5e992afc6c29",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    }
+  },
+  "validation": {
+    "nba:0022400394:155": {
+      "clip_sha256": "96141f5975c54636a81f94c3ec6fe0a721c392b9bd370bc9aba6a1ab43060cbb",
+      "frame_indices": [
+        194,
+        203,
+        211,
+        220,
+        228,
+        237,
+        245,
+        254
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "acf21f2c4acaf7d8d6306cedd9ecf37d1cf4894f6d7d80cdd69bd1685710a8cf",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400394:19": {
+      "clip_sha256": "5a03f4d3db81bbccebf817959e7e9ac14afd2a986804038eb1dc49c0b4c7f96b",
+      "frame_indices": [
+        392,
+        401,
+        409,
+        418,
+        426,
+        435,
+        443,
+        452
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "3dda61a1f4e6bcf5df8d66eeeedd032b1677cb19756e2c22d7be0197ad81af0c",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400394:219": {
+      "clip_sha256": "71a3c5cf2ea343f31966a70c65de501fff9bcef17b35dd3bf053e548c217b430",
+      "frame_indices": [
+        75,
+        84,
+        92,
+        101,
+        109,
+        118,
+        126,
+        135
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "e6c9e970c676f7da1cc9841787f51c0c454273acc144ec4070bebcc5771ecdf8",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400394:22": {
+      "reason": "uncertain_release",
+      "status": "unusable"
+    },
+    "nba:0022400394:27": {
+      "clip_sha256": "630982838aacc759dc9d0f6ee1a3851d17bf0394f728bd2fd10ef9617b1ec8e9",
+      "frame_indices": [
+        206,
+        215,
+        223,
+        232,
+        240,
+        249,
+        257,
+        266
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "8e74e59278b0aa09f29a311b8d2c7f26b9e9dd7af36901494b5881de95b04abc",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400394:291": {
+      "clip_sha256": "7d8f4bee61c095885b783263e8edca717c2a7bf144ce47bda828619ab70d5acc",
+      "frame_indices": [
+        342,
+        351,
+        359,
+        368,
+        376,
+        385,
+        393,
+        402
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "b1e11ac2d0b0755c7fb8f77dce2b66826ffa6b07f7052b45b03bd36891e015ea",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400394:315": {
+      "clip_sha256": "a4cd256dc288d02101e3390ca02a92f0f07a574be43c4661680eea249d70897d",
+      "frame_indices": [
+        114,
+        123,
+        131,
+        140,
+        148,
+        157,
+        165,
+        174
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "8741bf5e11b06dc4c614db0a79bb49017120b4e81b8221ce290fc6ea6e0627e7",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400394:375": {
+      "clip_sha256": "c65603c0fcaf47e7fbd75523f95abb4d243edc6b11c20afd377ec6876fe28481",
+      "frame_indices": [
+        438,
+        447,
+        455,
+        464,
+        472,
+        481,
+        489,
+        498
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "d4ad3c0a7ea6be77082f32c37e0f0466a6b70930bcc11264a06d3e9a79789dea",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400394:389": {
+      "clip_sha256": "d304980fa28a691d1b1912decbafa8fdbd8019224aefc695d7c08d96e9083c11",
+      "frame_indices": [
+        212,
+        221,
+        229,
+        238,
+        246,
+        255,
+        263,
+        272
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "e774ea2f246e1f8fd1c4d3139f86df72d670bde82931d0f5166380defe40022d",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400394:523": {
+      "clip_sha256": "f517707bc9ae5950a9a6e46dce5c11719d06938f950c4f6c838241321a6f209e",
+      "frame_indices": [
+        150,
+        159,
+        167,
+        176,
+        184,
+        193,
+        201,
+        210
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "f079d04d488231b3e9ba94a9e5536574a93ddbbfef5329fe57764d2af3f3976c",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400394:551": {
+      "clip_sha256": "8518a1aeb17207b36017a59901119746797c07ad99cb888c0317447fcd2829a5",
+      "frame_indices": [
+        132,
+        141,
+        149,
+        158,
+        166,
+        175,
+        183,
+        192
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "f5528eaf8abc4c13ec8cb2641b2fe04ce80a0e75a3959d8370f889b85daed736",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400394:657": {
+      "clip_sha256": "843cce0b58ba7e16d4a61da8ba5ded340dffc44bcf4e893a698cb5ed6b8ae6c4",
+      "frame_indices": [
+        174,
+        183,
+        191,
+        200,
+        208,
+        217,
+        225,
+        234
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "8f832f0a298bae3c6cef4e3761489e5c945d68864d4aa64a359e864f03b58ca4",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400397:141": {
+      "clip_sha256": "21ddddba67cbb6f93b6ed817722177720fa97274de67cf3190fac57f060bf6fe",
+      "frame_indices": [
+        334,
+        343,
+        351,
+        360,
+        368,
+        377,
+        385,
+        394
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "66f5e318de83d4a49393c81300ec42cefbcdcc14f11f563e91c20cac1877fb9c",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400397:159": {
+      "clip_sha256": "086b4280c8f73649ff19458d1ac85d8107ed0c9ce3ebd15d6d078406bf5234cf",
+      "frame_indices": [
+        292,
+        301,
+        309,
+        318,
+        326,
+        335,
+        343,
+        352
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "dbf6fff2980c7901ffdd97b05e4823527e266987e132eb6e3f312c17acaa9102",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400397:276": {
+      "clip_sha256": "977d0f77afb5a78e4db668054f9582daf8313f491733f4ead325c0df21ded97f",
+      "frame_indices": [
+        352,
+        361,
+        369,
+        378,
+        386,
+        395,
+        403,
+        412
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "9796f6689f09f46b3ad197a86ebcc4852dca5c886433544e62e203638408d3f7",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "unknown",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400397:301": {
+      "clip_sha256": "355a7d730c4304d8888924f12c9496e589bca6b3ed6f0a12a357ab87fbfe18a9",
+      "frame_indices": [
+        280,
+        289,
+        297,
+        306,
+        314,
+        323,
+        331,
+        340
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "7122c07f8404763b6e034246438e7bad6b48f6821674381da58a1e03ca9097ba",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400397:386": {
+      "clip_sha256": "98919dbe48b3d20baa589eb1e73e35e67e6055dbd93f53e1e9b7b85024d1f369",
+      "frame_indices": [
+        294,
+        303,
+        311,
+        320,
+        328,
+        337,
+        345,
+        354
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "fbbbefc0e3bd4e7f4b2b60055adc8bb0b833422091d8c58f4fed2b68ce1f0bb7",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400397:541": {
+      "clip_sha256": "ae839c4a04474745e7204fb2048cc1fcfa9dec0cdf39ba41f012ee7e8e6a6f1f",
+      "frame_indices": [
+        314,
+        323,
+        331,
+        340,
+        348,
+        357,
+        365,
+        374
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "sheet_sha256": "8150013f7c55e37778ffd5e83fd0c197682bcc986a184c5284ed911ad1460250",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400397:546": {
+      "clip_sha256": "f018762dcf8a54e44c005d939f94ccdd376643e7420580d938fc324af8fe541e",
+      "frame_indices": [
+        514,
+        523,
+        531,
+        540,
+        548,
+        557,
+        565,
+        574
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "a6cfe6c971991c9dac790b287e219bed596424b15d3f7f5d475c68c578745fce",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400397:55": {
+      "clip_sha256": "3708c080d1c11376fc1cb7e64c2de99837e8493b641aa07fd6326e48347fb3fd",
+      "frame_indices": [
+        130,
+        139,
+        147,
+        156,
+        164,
+        173,
+        181,
+        190
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "add5ed170e7f8a7fca658c0ca2b8baa314dc76758a58a2d8083c7aacf807ca18",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400397:627": {
+      "clip_sha256": "d709dd5130083a31f0cf655daaa088a17b92a39b789565aaf9067b8f9c9d6659",
+      "frame_indices": [
+        190,
+        199,
+        207,
+        216,
+        224,
+        233,
+        241,
+        250
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "43543dd09aad1a245d251dd1fd7965198c69551f4b84bab8668b31714afad1fb",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400397:70": {
+      "clip_sha256": "9dc4212a51fdfcafdd779edd92cb35b601e9bf5797d834ae48f75af7450c58d7",
+      "frame_indices": [
+        102,
+        111,
+        119,
+        128,
+        136,
+        145,
+        153,
+        162
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "76066d1f50f1e3ccee2b46ebb6b73acff9d59f0e0a163b6a3f112850385ca3b6",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400433:218": {
+      "clip_sha256": "498b81c0bc1d494495b307eccf741e2eef8de84ea98e6a0482bcf01f64b6509d",
+      "frame_indices": [
+        188,
+        197,
+        205,
+        214,
+        222,
+        231,
+        239,
+        248
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "55476176eaaccaa4cf559612fd92e2602674eb51c55988dbe9cec7822439f519",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400433:231": {
+      "clip_sha256": "1562a88a193b98655ec6ee7788b99181ab1c9c6d216e5bc5570139ff99f38beb",
+      "frame_indices": [
+        400,
+        409,
+        417,
+        426,
+        434,
+        443,
+        451,
+        460
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "f9c4ab85a45c7a492e8239ad0949ff6660441bac36150036821b6752b6964f6b",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400433:259": {
+      "clip_sha256": "77d8fd00c4778c966a95e4609f5213246ed50bf3e61eb406546dfe576f350e17",
+      "frame_indices": [
+        530,
+        539,
+        547,
+        556,
+        564,
+        573,
+        581,
+        590
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "79160528b493272038a032f3d8329a78a28d2f81269268d0363e73baed151ff8",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400433:365": {
+      "clip_sha256": "08eea702e03bf04ef35f4b1a3977624f8a2bc90552b3f0674972a0a086b35ea0",
+      "frame_indices": [
+        206,
+        215,
+        223,
+        232,
+        240,
+        249,
+        257,
+        266
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "c0a015ba34bb7cebaba19c123961dd2c13841f0f85ce8f08f0b094c1a7703334",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400433:447": {
+      "clip_sha256": "c215f1bf06c7b42272e524f8761bd1a915a50e7951cd224ef6cc7c8c1c756f51",
+      "frame_indices": [
+        186,
+        195,
+        203,
+        212,
+        220,
+        229,
+        237,
+        246
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "abaf35b74e3ab986daa8453c1c5bba6d4647429aa2979184d0268019338d4ec2",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400433:538": {
+      "clip_sha256": "2947d9af1e2eca8ca6b4eb28292c078b9fa02fbc12fde16adca4739a1d733969",
+      "frame_indices": [
+        199,
+        208,
+        216,
+        225,
+        233,
+        242,
+        250,
+        259
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "ec2f46ef4be8272e7f45c37fdf5ef4124e622a0f34d30a57e162e5887bb1338b",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400433:547": {
+      "clip_sha256": "2d8f40ced56ee51794860ef2292afeb3a2e402efd4ba54acd0b36631b97a0e20",
+      "frame_indices": [
+        280,
+        289,
+        297,
+        306,
+        314,
+        323,
+        331,
+        340
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "sheet_sha256": "bc10bbad8507f2d356037f3dcb0415aad7acd8d21e3b6f2235b9641006d625fb",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400433:574": {
+      "clip_sha256": "88b6132518ac8e24bf8bd0cf82321f0c980f0c28e685c50e4881cbf64cbe11bc",
+      "frame_indices": [
+        294,
+        303,
+        311,
+        320,
+        328,
+        337,
+        345,
+        354
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "b686a1f983525cc6cb74a977d9dfdcd1cc652b46f0ddadb8abd5a2b76441426b",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400433:647": {
+      "clip_sha256": "3809730010f962ff736dd05083e9db90f50836166f49a5c11dfb57470c6856ec",
+      "frame_indices": [
+        239,
+        248,
+        256,
+        265,
+        273,
+        282,
+        290,
+        299
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "961d89a115245605d466b3bbddd662f60d4c19eaf113f604982d56aa1ed38c6a",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400433:658": {
+      "clip_sha256": "5d47abb4aecf0d340f4178f0f16af2623899cc35870a8ae032806dd39c89eb84",
+      "frame_indices": [
+        436,
+        445,
+        453,
+        462,
+        470,
+        479,
+        487,
+        496
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "1c6e4b32378056b13f6ab3df86973fbbc11b59fbbdad84878d3a4ec59ee2897e",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400433:87": {
+      "clip_sha256": "6a14f1591fb4875ed19f96be5de48e9692e574728e75bc765f0755fd48bf699c",
+      "frame_indices": [
+        380,
+        389,
+        397,
+        406,
+        414,
+        423,
+        431,
+        440
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "41f15721c5c1b80f4a1b0fbe477eb93919b59c76ce322eaae83f21fe443856e2",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400860:11": {
+      "clip_sha256": "9305b28773023460b9268323ff3a4fb91a89df369cd9c62174cfb9cbeec77803",
+      "frame_indices": [
+        188,
+        197,
+        205,
+        214,
+        222,
+        231,
+        239,
+        248
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "56a591f61201ffb278f3fdaf64e655115beded487c78fa67a3bb8e3953178e59",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400860:157": {
+      "clip_sha256": "1c785d96c4f885917c6a1bf3c9b3f6c2fe940c5f27b73c614051bd4b6fc52228",
+      "frame_indices": [
+        186,
+        195,
+        203,
+        212,
+        220,
+        229,
+        237,
+        246
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "sheet_sha256": "70831d2de7b1779a1dd6a21a6f8ea925505a4d264365f16ccc29f7d410d8c584",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400860:305": {
+      "clip_sha256": "ba4cae56e6e2fbb66052255693f81a758f08f2e806600038690ce764143e0398",
+      "frame_indices": [
+        154,
+        163,
+        171,
+        180,
+        188,
+        197,
+        205,
+        214
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "c4dc96c6d646ffe7291e204f2bad33fb0c7e7ef0a73fdee1710c53570b236ee2",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400860:313": {
+      "clip_sha256": "371e156f2d19e0cecb91120696e7b04c8bd8ef8b9a00024f2052b694d91bfe53",
+      "frame_indices": [
+        370,
+        379,
+        387,
+        396,
+        404,
+        413,
+        421,
+        430
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "8727465bbe277b0ec388c6b16655bda0c16bd0d889a64a2b13db505d529b1210",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400860:315": {
+      "clip_sha256": "3f68d4f633bdc1aa7be2b7d389495895070f6b099161d0f110d0aaf56eea1a75",
+      "frame_indices": [
+        234,
+        243,
+        251,
+        260,
+        268,
+        277,
+        285,
+        294
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "ca82e5a900fc412dc395586027287069639c2976b38342123cf02f5eb05e5bf8",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400860:317": {
+      "clip_sha256": "195bb1176922ff3c2166380cd497353829bb85f8d081567c25414198eef319a0",
+      "frame_indices": [
+        148,
+        157,
+        165,
+        174,
+        182,
+        191,
+        199,
+        208
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "dec313705e3d824401517029231f80d2316a8e170ecc8abdfa6525c64296f4ef",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400860:371": {
+      "clip_sha256": "cf7d76a3881755e5257e7b578a2ad334f40221f31e4ab76db689335319c325ec",
+      "frame_indices": [
+        374,
+        383,
+        391,
+        400,
+        408,
+        417,
+        425,
+        434
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "5d1b44991938e388f39236862be589b80dac858ee48f8de5191de9c911f51ea2",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400860:405": {
+      "clip_sha256": "0243b3d8c40d45572aef1ba653663834955dd143bcae74468a764c9e627fc86f",
+      "frame_indices": [
+        174,
+        183,
+        191,
+        200,
+        208,
+        217,
+        225,
+        234
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "sheet_sha256": "bb75bb44f8b468096777c1a935bbd47592d9de44bdb8545b9bde003d618623b6",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400860:422": {
+      "clip_sha256": "ea32bb09a9960af3fed6700ce699d4e6698703978ad9f33dd84d49d28e66df7c",
+      "frame_indices": [
+        90,
+        99,
+        107,
+        116,
+        124,
+        133,
+        141,
+        150
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "f69bd3872cc57333eba7e961831b3f7c337a0a5c310f0ad3a4441e984f8aa747",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "unknown",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400860:44": {
+      "clip_sha256": "d1264a93908b26123dd79c4bb67391dac9bc78cce533e7fb34ddc12abf0d613c",
+      "frame_indices": [
+        198,
+        207,
+        215,
+        224,
+        232,
+        241,
+        249,
+        258
+      ],
+      "multi": {
+        "balance": "unknown",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "678707d37a442b5008bfdac54caa3a426f561850509a9f01f19a4940b0499b16",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400860:656": {
+      "clip_sha256": "0bb1eeb2b51a2da3e976e6709e7f2f9a3fdd37a03915c42fe92b786b997dbe81",
+      "frame_indices": [
+        336,
+        345,
+        353,
+        362,
+        370,
+        379,
+        387,
+        396
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "6616cb31d10846c25dd3340480d7f6662f4189fc70006a39f800c20822fe2c04",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400860:91": {
+      "clip_sha256": "be1499f42e4af501708c08b6cb12d353558202617981ad613cb3fcf617e1753f",
+      "frame_indices": [
+        304,
+        313,
+        321,
+        330,
+        338,
+        347,
+        355,
+        364
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "504a16a9e67ab98f50526d1f0dc8a917e2397ffe5503058bfb17971770627466",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400862:190": {
+      "clip_sha256": "b597288a68c117333af0c0dac90e11e18a82ffb55545a10b8587c9fd91dd92fe",
+      "frame_indices": [
+        236,
+        245,
+        253,
+        262,
+        270,
+        279,
+        287,
+        296
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "catch_and_shoot"
+      },
+      "sheet_sha256": "c72c86ca8a312791fb9e2cc6b3ef73e4dff882a816acc8420152c1e97422cb22",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400862:286": {
+      "clip_sha256": "d70014407778bd1039c853893e903209f297e23189b9fc3bf344ff0b73018537",
+      "frame_indices": [
+        400,
+        409,
+        417,
+        426,
+        434,
+        443,
+        451,
+        460
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "7afab223416d2006758a7614d0b8e7ac60e10dae783f30f8f90db059be0e7c7d",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "no",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "other"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400862:357": {
+      "clip_sha256": "814280ac7d2fec5b413628cb984df0c3de0d02e1faa501c4f1db208a9b227e69",
+      "frame_indices": [
+        400,
+        409,
+        417,
+        426,
+        434,
+        443,
+        451,
+        460
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "unknown",
+        "setup": "unknown"
+      },
+      "sheet_sha256": "e81c48b4af18d57883a1141ae10c3cb4ad4f79ca688d11c4e38fbc80922fff3a",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "yes",
+        "lateral_movement": "no",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    },
+    "nba:0022400862:365": {
+      "clip_sha256": "655b963d1d5ae82eaf75b7317aef3064ead0e6aefa4b3fa61f8caa466ed34de6",
+      "frame_indices": [
+        158,
+        167,
+        175,
+        184,
+        192,
+        201,
+        209,
+        218
+      ],
+      "multi": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "sheet_sha256": "f4022cbd0c9ec20bbd61deb1baeefef89885cc02233432df20ff078f1012750b",
+      "single": {
+        "balance": "stable",
+        "closes_lane": "yes",
+        "hand_near_release": "no",
+        "lateral_movement": "yes",
+        "setup": "pull_up"
+      },
+      "status": "tagged"
+    }
+  }
+}
