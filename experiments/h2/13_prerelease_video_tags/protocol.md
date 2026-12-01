@@ -20,10 +20,17 @@ hidden. Record the first frame showing ball-hand separation and a crop containin
 the shooter and primary contest. Mask overlays. Unverified reviews or unusable
 clips fall back to calibrated XGBoost. Only the eight-frame chronological sheet
 from the final second through release is sent to OpenAI. Record clip and sheet
-hashes. Reuse the same sheet in both arms. Use the pinned
-`gpt-4.1-mini-2025-04-14` snapshot, strict structured output, no tools, and a
-shared $5 API cap across pilot and final. The model is pinned for reproducibility;
-an unavailable snapshot stops paid inference.
+hashes. Reuse the same sheet in both arms. Use
+`gpt-6-luna` with reasoning effort `none`, strict structured output, no tools,
+and a shared $5 API cap across pilot and final. Record the provider's returned
+model identifier.
+
+**Protocol amendment (December 1, 2026).** The original GPT-4.1 mini snapshot
+returned HTTP 403 on the first tagging call and HTTP 404 on model lookup.
+The user approved GPT-6 Luna before any tag or pilot score was generated. Luna's
+published knowledge cutoff follows the BARD games, so prior exposure is possible.
+Both arms receive only the same cropped pre-release image and tagging instructions.
+[GPT-6 Luna model card](https://developers.openai.com/api/docs/models/gpt-6-luna)
 
 Two specialists make independent calls for setup and contest. One agent makes
 an initial full assessment and revises it with the same evidence in a second

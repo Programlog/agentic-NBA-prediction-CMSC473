@@ -80,6 +80,7 @@ def test_cached_conditions_budget_and_fallback(tmp_path, monkeypatch):
     assert results["multi"]["closes_lane"] == "unknown"
     assert results["single"]["setup"] == "unknown"
     assert len(requests) == client.status()["calls"] == 4
+    assert all(r["model"] == "gpt-6-luna" and r["reasoning_effort"] == "none" for r in requests)
     assert invoke(b"fixture") == results
     assert len(requests) == 4
     monkeypatch.setattr(tagging, "LIMIT", tagging.RESERVE)
@@ -160,3 +161,7 @@ def test_permission_error_does_not_poison_resume(tmp_path):
     )
     assert client.call(b"image", "test", ("balance",)) == {"balance": "stable"}
     assert client.status()["calls"] == 2
+
+
+def test_luna_charge_is_rounded_up():
+    assert tagging.request_charge(SimpleNamespace(prompt_tokens=101, completion_tokens=20)) == 23

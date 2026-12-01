@@ -8,7 +8,8 @@ import time
 from collections import Counter
 from pathlib import Path
 
-MODEL = "gpt-4.1-mini-2025-04-14"
+MODEL = "gpt-6-luna"
+REASONING_EFFORT = "none"
 LIMIT = 5_000_000  # microdollars
 REJECTED_STATUSES = (400, 401, 403, 404, 429)
 RESERVE = 2_000  # Covers the fixed sheet, bounded prompt and up to 160 output tokens.
@@ -90,7 +91,9 @@ class VisionClient:
                 f" Reassess and revise this first pass: {json.dumps(prior, sort_keys=True)}"
             )
         schema = response_schema(fields)
-        spec = json.dumps([MODEL, instruction, schema, 160, "high"], sort_keys=True)
+        spec = json.dumps(
+            [MODEL, REASONING_EFFORT, instruction, schema, 160, "high"], sort_keys=True
+        )
         key = hashlib.sha256(image + spec.encode()).hexdigest()
         path = self.cache / f"{key}.json"
         unknown = {field: "unknown" for field in fields}
@@ -114,6 +117,7 @@ class VisionClient:
             try:
                 response = self.api.chat.completions.create(
                     model=MODEL,
+                    reasoning_effort=REASONING_EFFORT,
                     temperature=0,
                     max_completion_tokens=160,
                     store=False,
@@ -170,6 +174,7 @@ class VisionClient:
                     "status": status,
                     "charge": charge,
                     "tags": tags,
+                    "response_model": getattr(response, "model", None),
                     "seconds": time.monotonic() - start,
                 },
             )
@@ -179,5 +184,6 @@ class VisionClient:
 
 
 def request_charge(usage):
-    # Round up the combined list-price charge to whole microdollars.
-    return (2 * usage.prompt_tokens + 8 * usage.completion_tokens + 4) // 5
+    # Use the $0.125/M cache-write input rate for every input token as an upper
+    # bound and $0.50/M for output, then round up to whole microdollars.
+    return (usage.prompt_tokens + 4 * usage.completion_tokens + 7) // 8
