@@ -10,6 +10,7 @@ from pathlib import Path
 
 MODEL = "gpt-4.1-mini-2025-04-14"
 LIMIT = 5_000_000  # microdollars
+REJECTED_STATUSES = (400, 401, 403, 404, 429)
 RESERVE = 2_000  # Covers the fixed sheet, bounded prompt and up to 160 output tokens.
 SCHEMA = {
     "setup": ("catch_and_shoot", "pull_up", "other", "unknown"),
@@ -97,9 +98,15 @@ class VisionClient:
             fcntl.flock(lock, fcntl.LOCK_EX)
             if path.exists():
                 record = json.loads(path.read_text())
-                if record["status"] == "pending":
-                    return unknown
-                return validate(record.get("tags", unknown), fields)
+                if record.get("http_status") not in REJECTED_STATUSES and record["status"] not in (
+                    "BadRequestError",
+                    "AuthenticationError",
+                    "PermissionDeniedError",
+                    "NotFoundError",
+                    "RateLimitError",
+                ):
+                    return validate(record.get("tags", unknown), fields)
+                path.replace(self.cache / f"{key}-rejected-{time.time_ns()}.json")
             if round(self.status()["charged_or_reserved_usd"] * 1_000_000) + RESERVE > LIMIT:
                 raise BudgetStop("Shared $5 OpenAI cap reached")
             _save(path, {"status": "pending", "charge": RESERVE})
@@ -142,9 +149,10 @@ class VisionClient:
                         "status": type(error).__name__,
                         "charge": RESERVE,
                         "seconds": time.monotonic() - start,
+                        "http_status": getattr(error, "status_code", None),
                     },
                 )
-                if getattr(error, "status_code", None) in (400, 401, 403, 404, 429):
+                if getattr(error, "status_code", None) in REJECTED_STATUSES:
                     raise BudgetStop(
                         f"OpenAI request stopped with HTTP {error.status_code}"
                     ) from None

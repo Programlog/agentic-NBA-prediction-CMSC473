@@ -141,3 +141,22 @@ def test_fixture_fit_and_score():
     assert effects[1]["brier_delta_candidate_minus_baseline"] < 0
     fallback = predictions[predictions.shot_id.eq("6:0")].set_index("model").p_make
     assert fallback["multi"] == fallback["single"] == fallback["xgboost_calibrated"]
+
+
+def test_permission_error_does_not_poison_resume(tmp_path):
+    class PermissionError(RuntimeError):
+        status_code = 403
+
+    def rejected(**_):
+        raise PermissionError()
+
+    api = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=rejected)))
+    client = tagging.VisionClient(tmp_path, api)
+    with pytest.raises(tagging.BudgetStop, match="403"):
+        client.call(b"image", "test", ("balance",))
+    api.chat.completions.create = lambda **_: SimpleNamespace(
+        usage=SimpleNamespace(prompt_tokens=100, completion_tokens=20),
+        choices=[SimpleNamespace(message=SimpleNamespace(content='{"balance":"stable"}'))],
+    )
+    assert client.call(b"image", "test", ("balance",)) == {"balance": "stable"}
+    assert client.status()["calls"] == 2

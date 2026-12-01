@@ -45,3 +45,13 @@ command requires a review disposition for every selected shot. If the pilot pass
 run `freeze-final`, commit the resulting `final_lock.json`, and run the same prepare,
 review, tag, and score commands with `--split test`. The runner checks the committed lock
 before opening reserved footage.
+
+## Pilot status
+
+All 216 development clips downloaded. Two training clips were spot-reviewed locally,
+with one verified release and one uncertain release. On the verified crop, the first
+live OpenAI tagging request returned HTTP 403 and produced zero tags. Model metadata
+lookup for the pinned snapshot returned HTTP 404 with the configured credential.
+The budget ledger reserves $0.002 for the rejected call as a conservative upper
+bound. The remaining manual reviews and pilot scoring are pending. The reserved
+games are still gated.
