@@ -135,12 +135,16 @@ def record_review(work, split, args):
     write_json(review_path, reviews)
 
 
-def tag_split(work, rows, split):
+def tag_split(work, rows, split, reviewed_only=False):
     review_path, tags_path = frame_paths(work, split)
     reviews = json.loads(review_path.read_text()) if review_path.exists() else {}
     missing = set(rows.shot_id) - reviews.keys()
-    if missing:
+    if missing and not reviewed_only:
         raise ValueError(f"{split}: {len(missing)} release reviews are still pending")
+    ready = rows[rows.shot_id.isin(reviews)]
+    if ready.empty:
+        print(f"{split}: no reviewed shots available")
+        return
     from openai import OpenAI
 
     for line in Path(".env").read_text().splitlines() if Path(".env").exists() else []:
@@ -148,7 +152,7 @@ def tag_split(work, rows, split):
             os.environ.setdefault("OPENAI_API_KEY", line.split("=", 1)[1].strip().strip("'\x22"))
     client = tagging.VisionClient(API_CACHE, OpenAI(max_retries=0, timeout=45))
     records = json.loads(tags_path.read_text()) if tags_path.exists() else {}
-    for shot in rows.shot_id:
+    for shot in ready.shot_id:
         if shot in records:
             continue
         review = reviews[shot]
@@ -170,7 +174,17 @@ def tag_split(work, rows, split):
                     "clip_sha256": review["clip_sha256"],
                 }
         write_json(tags_path, records)
-    print(json.dumps(client.status()))
+    print(
+        json.dumps(
+            {
+                "split": split,
+                "reviewed": len(ready),
+                "processed": len(records),
+                "reviews_pending": len(missing),
+                "api": client.status(),
+            }
+        )
+    )
 
 
 def read_tags(work, selected, split):
@@ -260,6 +274,8 @@ def main():
         sub = commands.add_parser(command)
         if command != "freeze-final":
             sub.add_argument("--split", choices=("train", "validation", "test"), required=True)
+        if command == "tag":
+            sub.add_argument("--reviewed-only", action="store_true")
         if command == "prepare":
             sub.add_argument("--download", action="store_true")
         if command in ("review-sheet", "record-review"):
@@ -306,7 +322,7 @@ def main():
         if not cv2.imwrite(str(args.output), image):
             raise ValueError("Could not write the review sheet")
     elif args.command == "tag":
-        tag_split(work, rows, args.split)
+        tag_split(work, rows, args.split, reviewed_only=args.reviewed_only)
     elif args.command == "score":
         if args.split == "train":
             parser.error("Scoring requires validation or test")

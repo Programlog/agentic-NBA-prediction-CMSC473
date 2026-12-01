@@ -165,3 +165,20 @@ def test_permission_error_does_not_poison_resume(tmp_path):
 
 def test_luna_charge_is_rounded_up():
     assert tagging.request_charge(SimpleNamespace(prompt_tokens=101, completion_tokens=20)) == 23
+
+
+def test_incremental_tagging_leaves_pending_reviews_out(tmp_path, monkeypatch):
+    import openai
+
+    monkeypatch.setattr(openai, "OpenAI", lambda **kwargs: None)
+    monkeypatch.setattr(run, "API_CACHE", tmp_path / "api")
+    review_path, tags_path = run.frame_paths(tmp_path, "train")
+    review_path.write_text(json.dumps({"ready": {"status": "unusable", "reason": "missing_clip"}}))
+    selected = pd.DataFrame({"shot_id": ["ready", "pending"]})
+
+    with pytest.raises(ValueError, match="1 release reviews"):
+        run.tag_split(tmp_path, selected, "train")
+    run.tag_split(tmp_path, selected, "train", reviewed_only=True)
+    assert set(json.loads(tags_path.read_text())) == {"ready"}
+    with pytest.raises(ValueError, match="Incomplete train"):
+        run.read_tags(tmp_path, selected, "train")

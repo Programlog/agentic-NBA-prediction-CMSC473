@@ -41,7 +41,8 @@ above are illustrative. Inspect the actual clip to choose the bounds.
 ```
 
 Review records, cached responses, and fitted models live in `artifacts/h2_13/`. The tagging
-command requires a review disposition for every selected shot. If the pilot passes,
+command can process completed reviews in batches with `--reviewed-only`. Scoring
+requires every selected shot to have a review disposition and a tagging record. If the pilot passes,
 run `freeze-final`, commit the resulting `final_lock.json`, and run the same prepare,
 review, tag, and score commands with `--split test`. The runner checks the committed lock
 before opening reserved footage.
