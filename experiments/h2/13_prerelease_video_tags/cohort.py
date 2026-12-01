@@ -19,7 +19,8 @@ KEYS = ["shot_id", "game_id", "split"]
 
 
 def sha256(path):
-    return hashlib.file_digest(Path(path).open("rb"), "sha256").hexdigest()
+    with Path(path).open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def verify_source():
@@ -33,12 +34,14 @@ def selection():
     manifest = pd.read_csv(COHORT / "manifest.csv", dtype=str)
     dates = pd.read_parquet(COHORT / "shots.parquet", columns=[*KEYS, "game_date"])
     data = manifest.merge(dates, on=KEYS, validate="one_to_one")
-    if len(data) != len(manifest) or data.game_id.groupby(data.game_id).size().empty:
+    if len(data) != len(manifest) or data.empty:
         raise ValueError("Source manifests differ or are empty")
     if data.groupby("game_id").split.nunique().max() != 1:
         raise ValueError("Game crosses splits")
     engineering = set(pd.read_csv(ENGINEERING, dtype=str).shot_id)
-    if len(engineering) != 50 or not engineering <= set(data.query("split == 'validation'").shot_id):
+    if len(engineering) != 50 or not engineering <= set(
+        data.query("split == 'validation'").shot_id
+    ):
         raise ValueError("Engineering sample differs")
     warmup = sorted(data.query("split == 'train'").game_date.unique())[:2]
     data = data[~data.shot_id.isin(engineering) & ~data.game_date.isin(warmup)].copy()
