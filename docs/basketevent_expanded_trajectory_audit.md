@@ -2,11 +2,9 @@
 
 ## Purpose
 
-This experiment expands the release-preprocessing investigation from PR #36 to a reproducible sample of BasketEvent training and test clips.
-
-The goal is to measure whether the existing `steady()` shooter-box filter removes frames that would otherwise satisfy the frozen release detector's geometric candidate criteria.
-
-This analysis does not retrain models, change detection thresholds, or modify frozen H1 predictions.
+We expanded the check from PR #36 to 400 BasketEvent training and test clips. We ask whether
+`steady()`, the shooter-box filter, removes frames that otherwise meet the frozen release
+detector's rules. The check keeps the original model predictions and detector settings.
 
 ## Dataset and sampling
 

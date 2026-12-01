@@ -6,9 +6,9 @@ points, and short point histories. The annotated release-frame bounding boxes
 appear **only on the last frame**: their locations were not independently
 verified at earlier times.
 
-Crucially, this visualizer **imports the same `seed_queries` function** as
-`h1_motion_tracker.py`, using 25%, 50%, 75% release-frame box positions.
-It replaces the earlier standalone visualizer's 20%, 50%, 80% grid.
+The visualizer now uses the same `seed_queries` function as `h1_motion_tracker.py`:
+points at 25%, 50%, and 75% of the release-frame box. The earlier version used 20%, 50%,
+and 80%, so its measurements are not directly interchangeable.
 
 ## Install
 

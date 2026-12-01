@@ -3,12 +3,8 @@
 
 ## Purpose
 
-This exploratory audit measures whether the existing `steady()` shooter-box
-filter removes frames that would otherwise satisfy the frozen H1 release
-detector's geometric candidate rules.
-
-It does not modify the frozen detector, retrain a model, or change any
-previously reported H1 results.
+We checked whether `steady()`, the shooter-box filter, removes possible release frames that
+meet the frozen H1 detector's rules. We kept the detector and saved model results unchanged.
 
 ## Method
 

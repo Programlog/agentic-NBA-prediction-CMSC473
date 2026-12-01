@@ -148,16 +148,14 @@ These files preserve the recorded experimental results and supporting analysis. 
 
 ## 5. H2 Artifact Verification
 
-The following H2 paths were confirmed to exist locally:
+We found these H2 files locally:
 
 - `experiments/h2/02_final_test_100/README.md`
 - `experiments/h2/02_final_test_100/protocol.md`
 - `experiments/h2/02_final_test_100/report/combined_metrics.csv`
 - `experiments/h2/02_final_test_100/report/predictions.csv`
 
-Both checked H2 result artifacts were confirmed to be tracked by Git.
-
-The frozen H2 inference experiment was not rerun during this audit.
+Both checked result files were tracked by Git. We did not rerun frozen H2 inference.
 
 ## 6. Repository-Wide Code Quality
 
@@ -169,13 +167,13 @@ Ruff lint and formatting checks were performed across the following directories:
 
 ### Lint findings
 
-The repository-wide lint check identified existing issues, including:
+The lint check found existing issues:
 
 - Lines exceeding the configured length limit
 - Unsorted imports
 - Unused imports
 
-These findings were recorded rather than automatically corrected.
+We recorded these issues and left the code unchanged.
 
 ### Formatting findings
 
@@ -184,9 +182,7 @@ The Ruff formatting check reported:
 - 15 files would be reformatted
 - 57 files were already formatted
 
-Therefore, the repository does not currently pass all repository-wide Ruff checks.
-
-No existing source files were reformatted as part of this audit.
+At that check, Ruff did not pass across the repository. No source files were reformatted.
 
 ## 7. External Data and Software Requirements
 
@@ -214,7 +210,7 @@ Full H2 reproduction may require:
 
 The H2 documentation distinguishes the original frozen runner from subsequent agent implementations.
 
-These requirements were identified from existing project documentation rather than verified through a fresh end-to-end execution.
+These requirements come from the study docs. We did not verify them with a fresh full run.
 
 ## 8. Verification Boundaries
 
@@ -242,24 +238,18 @@ These unverified items should not be described as completed independent reproduc
 
 ## 9. Research Interpretation
 
-H1 and H2 were evaluated on different datasets and shot cohorts.
+The studies use different shots and datasets. H1's small Brier reduction is inconclusive on
+the frozen test. H2 favors multi-agent over the single LLM with the same call budget, while
+XGBoost does better and later studies limit the multi-agent finding. Release timing and
+tracking errors also affect how we interpret the video features.
 
-The H1 experiment found a small improvement from box-derived features, but the frozen held-out confidence interval included zero.
-
-The frozen H2 experiment favored the multi-agent LLM over its budget-matched single-agent comparison. However, XGBoost performed better, and subsequent exploratory experiments qualified the original multi-agent advantage.
-
-The separate H1 and H2 results do not establish how all evaluated models would rank on one identical dataset.
-
-The release-detection follow-up audits also identified uncertainty involving provisional human release intervals, geometric conditions, and missing ball trajectories.
-
-These limitations remain important when interpreting the predictive results.
+Recomputing scores from saved predictions checks the arithmetic. It does not validate the
+feature measurements or reproduce the data collection and inference.
 
 ## 10. Conclusion
 
-The repository successfully passed 384 automated tests, maintained a consistent dependency lock, and contained the checked H1/H2 result artifacts in version control.
-
-However, the repository-wide Ruff checks identified existing issues, and the complete experiments were not independently reproduced from raw datasets during this audit.
-
-The evidence therefore supports local test verification and availability of committed experimental artifacts, but not a claim of complete end-to-end reproducibility.
+The November 27 check recorded 384 passing tests, a consistent dependency lock, and the
+selected H1/H2 results in Git. Ruff still had existing issues. A complete rerun from raw data
+was not performed. Use the November 30 record at the top for the later checkout's checks.
 
 No frozen H1/H2 experiment, prediction, model configuration, or detector threshold was modified during this audit.

@@ -6,16 +6,12 @@ previously frozen H2 held-out findings.
 
 ## Goal
 
-The original project proposal describes specialized agents that separately
-analyze the available shot features from different perspectives and feed
-their outputs to a prediction agent that estimates shot-success
-probability. This experiment tests whether supplying explicit summaries
-of disagreement among the specialist agents helps the prediction agent
-combine their outputs.
+We ask whether the prediction agent combines specialist outputs better when it can see a
+summary of their disagreement. `llm_multi_disagreement` adds the specialists' mean probability,
+range, and standard deviation; `llm_multi` uses the original aggregation approach.
 
-The new `llm_multi_disagreement` condition provides specialist
-probability mean, range, and standard deviation to the aggregator, while
-`llm_multi` retains the original aggregation strategy.
+This follows the specialized-agent setup in our proposal. The run was interrupted, so the
+results below cover only the completed predictions.
 
 ## Configuration
 

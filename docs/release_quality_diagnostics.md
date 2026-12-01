@@ -2,11 +2,9 @@
 
 ## Purpose
 
-This diagnostic examines how the existing BasketEvent release-frame detector selects candidate frames from shooter and ball bounding-box trajectories.
-
-The original detector chooses the last frame satisfying its geometric release criteria. Because multiple frames can satisfy those criteria, this analysis investigates whether candidate frames form one continuous sequence or several distinct sequences.
-
-The diagnostic is read-only. It does not modify the original release detector, regenerate H1 model features, or change previously reported experimental results.
+The BasketEvent release detector chooses the last frame that meets its rules. Several frames
+can qualify, sometimes in separate parts of a clip. We checked how often that happens to help
+identify releases that need a closer look. This check uses the existing detector and saved data.
 
 ## Implementation
 

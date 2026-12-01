@@ -14,16 +14,16 @@ Earlier test counts below remain dated historical records.
 
 ## 1. Purpose
 
-This document provides a final handoff for the project's code, experiments, research findings, supporting artifacts, reproducibility instructions, and known limitations.
+This is the handoff for our code, results, reproduction instructions, and remaining submission work.
 
-It consolidates existing documentation without changing the original experiments or claiming that unverified work has been completed.
+Our proposal asks two questions:
 
-The repository contains two separate primary research studies:
+- **H1:** Do computer-vision features help predict NBA shot success better than traditional NBA statistics alone?
+- **H2:** Given the same information and features, does a multi-agent LLM pipeline predict shot success better than a single LLM?
 
-- **H1:** Does adding computer-vision-derived features improve traditional NBA shot-make probability prediction?
-- **H2:** Does multi-agent LLM orchestration improve predictions compared with a budget-matched single-agent LLM and traditional supervised-learning baselines?
-
-Both primary experiments have been completed and reported. However, their datasets and experimental conditions differ, so their numerical results must not be combined into a single model leaderboard.
+We completed both primary experiments. They use different datasets, so compare scores within
+each study. Later experiments bring the models onto the same shots, but reuse previously
+evaluated games and remain exploratory.
 
 ## 2. Research Deliverables
 
@@ -44,13 +44,12 @@ Both primary experiments have been completed and reported. However, their datase
 | Complete independent reproduction from raw data | Not established | `docs/final_reproducibility_audit.md` |
 | Final submitted report, slides, and live demo | Not verified by repository audits | `docs/final_research_claim_audit.md` |
 
-A completed experiment can support a negative or inconclusive hypothesis result. Completion status must not be confused with statistical significance or practical usefulness.
+Complete means we ran and reported the experiment. The result can still be negative or inconclusive.
 
 ## 3. H1: Computer Vision Research Findings
 
-The primary H1 experiment used BasketEvent 2025–26 shots matched to NBA records.
-
-The study compared XGBoost with and without nine measurements derived from broadcast-video tracking boxes.
+We compared XGBoost with and without nine video-box measurements on BasketEvent 2025–26 shots
+matched to NBA records.
 
 ### Evaluation population
 
@@ -72,17 +71,14 @@ Primary comparison:
 - CV-enhanced XGBoost minus standard XGBoost: approximately -0.00067.
 - 95% game-bootstrap interval: [-0.00237, +0.00096].
 
-The added box-derived features produced a small improvement in held-out Brier score, consistent in direction with development findings.
-
-However, the held-out interval includes zero, so the held-out test alone does not establish a statistically significant improvement.
+The box features slightly lowered test Brier score, in the same direction as the development
+results. The interval includes zero, so the test remains inconclusive.
 
 ### Measurement limitations
 
-The frozen model used bounding-box-derived measurements and proxies rather than precise physical shooting mechanics.
-
-Independent validation found that box-derived release height agreed only weakly with pose-derived release height within jump shots (Spearman correlation approximately 0.32).
-
-Release timing and player/ball tracking also have documented errors.
+The boxes give us image-based estimates of shooting motion and defense. Release height agreed
+only weakly with independent pose measurements within jump shots (Spearman correlation about
+0.32). Release timing and player/ball tracking also have known errors.
 
 Two frozen H1 features use post-release ball motion. The later seven-feature analyses omit
 them, but release selection still uses following frames and player-box filtering uses the
@@ -103,11 +99,8 @@ Therefore, H1 results should not be interpreted as proof that precise physical r
 
 ## 4. H2: Agentic AI Research Findings
 
-The primary frozen H2 experiment used Kaggle 2014–15 NBA shot logs.
-
-The held-out comparison evaluated 100 shots from 50 games with matched input information for the competing systems.
-
-The multi-agent and budget-matched single-agent conditions each used three LLM calls per shot.
+We evaluated 100 Kaggle 2014–15 shots from 50 games. The primary multi-agent and single-LLM
+conditions had the same shot information and each used three calls per shot.
 
 ### Frozen held-out Brier scores
 
@@ -125,26 +118,16 @@ Primary comparison:
 - Multi-agent minus budget-matched single-agent: approximately -0.0252.
 - 95% game-bootstrap interval: [-0.0441, -0.0073].
 
-The frozen experiment favored the multi-agent LLM over the budget-matched single-agent LLM.
-
-However, XGBoost remained the stronger predictor.
+Multi-agent beat the single LLM with the same call budget, while XGBoost remained better than both.
 
 ### Exploratory follow-up findings
 
-Later experiments investigated:
+We explored better calibration, stronger models, player history, prompt changes, similar-shot
+evidence, and XGBoost predictions as an agent tool. The multi-agent advantage weakened or
+disappeared with stronger or better-calibrated setups. Agents could approach XGBoost when
+given its prediction, but that does not show they add predictive value beyond it.
 
-- LLM overconfidence and calibration.
-- Stronger hosted models.
-- Additional shooter-history information.
-- Prompt improvements.
-- Similar-shot evidence.
-- Traditional model predictions supplied as agent tools.
-
-These follow-up studies showed that the multi-agent advantage was configuration-dependent and weakened or disappeared under stronger or better-calibrated LLM settings.
-
-Tool-assisted systems could approach XGBoost performance by using its predictions, but this does not demonstrate independent LLM superiority over XGBoost.
-
-The original H2 decision remains tied to the frozen primary experimental conditions.
+Keep these follow-ups separate from the frozen H2 decision.
 
 ### H2 reference files
 
@@ -329,17 +312,9 @@ Unchecked items represent work requiring confirmation, not necessarily work that
 
 ## 11. Final Assessment
 
-The repository contains completed primary H1/H2 research experiments, traditional machine-learning baselines, computer-vision-derived features, a multi-agent prediction system, comparative evaluations, research audits, recorded artifacts, and automated repository-integrity verification.
-
-Its primary conclusions are qualified:
-
-- H1: Video-box-derived measurements yielded a small, directionally consistent improvement in Brier score, but the held-out confidence interval included zero and measurement validity remains limited.
-- H2: Multi-agent orchestration improved on a budget-matched single-agent LLM under the frozen small-model configuration, but did not outperform XGBoost and did not consistently retain its advantage in later studies.
-
-The unified matched-input comparison is complete as exploratory experiment 10. It is not a
-fresh confirmatory test or proof of equivalence. Precise physical shooting mechanics and
-independent reproduction of every result from raw data remain unestablished.
-
-The final report, slides, live demonstration, and course-specific submission acceptance require separate confirmation.
+The primary studies and exploratory matched-input comparison are complete. H1 remains
+inconclusive on the frozen test; H2 supports multi-agent over its matched LLM control only
+for the original setup. Precise physical measurements and full raw-data reproduction remain
+unverified. The team still needs to confirm the final report, slides, demo, and submission.
 
 This handoff is documentation-only and does not alter any frozen research results, configurations, predictions, or model weights.

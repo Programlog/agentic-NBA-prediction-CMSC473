@@ -1,7 +1,7 @@
 # H1 improvement round (fixed before running)
 
-Written before any of the runs below. Train and validation games only; the test split stays
-untouched until one design is frozen.
+We wrote this plan before running it. We try to improve release-height measurement on training
+and validation games, keeping the test games untouched until we choose and freeze one design.
 
 ## Starting point
 

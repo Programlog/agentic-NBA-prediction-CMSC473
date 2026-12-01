@@ -1,8 +1,8 @@
 # H1 box-error round (fixed before running)
 
-Written before any of the runs below. Exploratory: the test split was scored once
-(`h1_test_protocol.md`), so nothing here can be confirmed on it, and nothing here reads it. Every
-run is 5-fold date-blocked cross-validation on the 184 train and validation games.
+We wrote this plan before running it. We use five date-blocked folds on the 184 training and
+validation games to try fixes for the box errors found in video review. The test games have
+already been scored (`h1_test_protocol.md`) and are excluded from this exploratory round.
 
 ## Why
 

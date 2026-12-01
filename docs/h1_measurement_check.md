@@ -1,7 +1,7 @@
 # H1 measurement check (fixed before running)
 
-Written before any of the measurements below were computed. No shot outcomes are read: this
-checks whether the box features measure what they claim, not whether they predict makes.
+We wrote this plan before taking measurements. We compare the box features with independent
+video measurements to check what they capture. Shot outcomes are excluded from this check.
 
 ## Why
 

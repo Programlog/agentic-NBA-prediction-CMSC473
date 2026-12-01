@@ -4,7 +4,9 @@
 
 ## Research question
 
-Can we reproducibly identify and match BasketEvent shot-event clips to existing NBA shot records across several games, preserve failed and ambiguous matches, and build a release-annotation manifest without downloading all videos?
+Can we match BasketEvent shot clips to NBA shot records across several games and build a
+manifest for release annotation? We want to keep failed and ambiguous matches visible while
+avoiding a download of every video.
 
 ## Motivation and prior observations
 

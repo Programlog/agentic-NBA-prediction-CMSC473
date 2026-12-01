@@ -17,9 +17,8 @@ always predicting the average make rate. The per-shot predictions show why:
 | Logistic regression | 0.462 | 0.42 | 0.2198 | 0.681 |
 
 The multi-agent LLM ranks shots about as well as logistic regression
-(ROC-AUC 0.687 vs. 0.681), but predicts made shots about 18 percentage
-points too often. The Brier problem is mainly **calibration bias**, not a lack of
-signal. This follow-up tests two ways to remove that bias.
+(ROC-AUC 0.687 vs. 0.681), but its average prediction is about 18 percentage points above
+the make rate. We test two ways to bring those probabilities closer to how often shots go in.
 
 ## Questions
 

@@ -1,8 +1,8 @@
 # H1 failure-case analysis (definitions fixed before looking)
 
-Written before any per-shot error was examined. The proposal promises an analysis of "shots the
-model got completely wrong". This is exploratory and descriptive: it reads predictions that
-already exist, refits nothing, scores nothing new, and changes no H1 result.
+Our proposal calls for looking at "shots the model got completely wrong". We wrote the selection
+rules before examining individual errors, then used saved predictions to look for patterns and
+measurement problems. This exploratory review keeps the original models and H1 results.
 
 ## Predictions used
 

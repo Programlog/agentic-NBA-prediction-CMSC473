@@ -11,13 +11,14 @@ were used before by H1 and experiments 08-10. It does not replace the pre-regist
 
 ## Answer
 
-On 446 held-out BasketEvent jump shots, adding the shooter's **2024-25 shooting by court zone**
-and, for the LLMs, the **shooter's name** produced **no detectable difference in any of the five
-planned comparisons** (95% and Bonferroni 99% intervals all contain 0).
+We added the shooter's **2024–25 shooting statistics by court zone** and tested whether giving
+the LLMs the **player's name** helped further. On 446 BasketEvent jump shots, **none of the five
+planned comparisons showed a clear difference**. All 95% intervals and Bonferroni-adjusted
+99% intervals include zero.
 
 - **Prior-season skill and XGBoost:** XGBoost + CV + prior season was the best model of all
   (Brier 0.1905, AUC 0.614). It beat XGBoost + CV by 0.0011, not detectably.
-- **Does the name add anything?** No. Multi-agent with the name minus without: +0.0003
+- **Player names:** we found no detectable benefit. Multi-agent with the name minus without: +0.0003
   (−0.0009 to +0.0015). The Player History analyst names the player in its rationale but barely
   moves (mean 32.0% → 32.4%).
 - **Multi-agent vs. the matched single LLM:** the multi-agent system was ahead in both conditions

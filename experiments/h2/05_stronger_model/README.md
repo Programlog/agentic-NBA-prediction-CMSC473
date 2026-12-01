@@ -6,11 +6,9 @@
 
 ## Why this experiment
 
-Experiment 02 found that the multi-agent system beat a budget-matched single LLM on
-test (Brier −0.025). However, every LLM condition was overconfident, and none beat
-XGBoost. Experiment 04 showed that most of the gap was overconfidence in the small
-local model (`qwen3:4b-instruct`). Anchoring agents to training make rates fixed
-much of it. This experiment asks two things:
+In experiment 02, multi-agent beat the single LLM with the same call budget (Brier −0.025),
+but every LLM was overconfident and trailed XGBoost. In 04, giving the small local model
+(`qwen3:4b-instruct`) training make rates helped. We now ask:
 
 1. Does a **much stronger model** (OpenAI `gpt-6-luna`) predict better?
 2. Once both systems are anchored, does **multi-agent still beat single-agent**?

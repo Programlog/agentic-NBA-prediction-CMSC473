@@ -2,14 +2,10 @@
 
 ## Scope
 
-This commit adds an offline, non-destructive workflow for preparing and checking
-human review observations for the existing eight BasketEvent video candidates.
-It does **not** independently view videos, establish shot identity, validate
-release frames, or approve training data.
-
-The workflow deliberately separates the previous *provisional* release-frame
-intervals from an independent reviewer's observed timing fields. It never copies
-the proposed release into an observed release field.
+Use this workflow to prepare and check human observations for the eight BasketEvent video
+candidates. A reviewer still needs to watch each clip and check the player, shot event, and
+release timing. The worksheet keeps earlier proposed intervals separate from the reviewer's
+observations and never copies a proposal into an observed-release field.
 
 ## Workflow
 

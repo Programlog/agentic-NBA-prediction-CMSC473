@@ -2,9 +2,9 @@
 
 ## Purpose
 
-This exploratory analysis examines whether the frozen release detector's `steady()` shooter-box filter removes geometric release candidates near manually estimated shot-release intervals.
-
-It extends the earlier 400-JSON trajectory audit with human observations from 20 BasketEvent test videos.
+We checked whether `steady()` removes possible release frames near the intervals marked by a
+human reviewer. This follows the 400-JSON check and uses 20 manually reviewed BasketEvent test
+videos. The intervals are provisional, so this remains an exploratory check.
 
 ## Method
 

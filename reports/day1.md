@@ -11,9 +11,10 @@ The chronological split keeps whole games and dates together: 91,072 training sh
 | Logistic regression | 60.84% | 0.234374 | 0.660993 | 0.627413 |
 | XGBoost | 62.08% | 0.228181 | 0.646257 | 0.642430 |
 
-An independent rerun matched prepared data, validation predictions, and metrics.
-These are development results; the test set was not evaluated. They do not establish
-CV or multi-agent improvements. Real-video and real-Qwen experiments remain pending.
+An independent rerun matched the prepared data, validation predictions, and metrics.
+This was a baseline development run; it did not score the test split or test CV and agent
+features. Real-video and Qwen runs were still pending at this October 22 checkpoint.
+See the [project overview](../README.md) for the later results.
 
 The source run is `artifacts/day1/`; the independent run is
 `artifacts/day1_reproduced/`. Generated artifacts are local and ignored by Git.

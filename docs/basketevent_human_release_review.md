@@ -2,14 +2,11 @@
 
 ## Scope and limitations
 
-This report summarizes a **first-pass manual-review checkpoint**, not a finalized
-ground-truth dataset or a detector-accuracy evaluation. The reviewer examined
-basketball videos and recorded candidate ball-hand separation intervals.
-Some frame interpretations and note wording were assisted by an AI assistant.
-Identity decisions marked `confirmed` are the reviewing user's judgments
-about matches to the annotated shot events, not independent adjudications.
-A `provisional` release interval is **not** a verified release frame.
-No detector predictions or timing residuals were accessed for this report.
+This is the first manual review of 20 videos. The reviewer marked intervals where the ball
+appears to leave the shooter's hands, with AI assistance on some frame interpretations and
+notes. The release intervals remain provisional. Identities marked `confirmed` record the
+reviewing user's judgment and still need independent review. Detector predictions and timing
+errors were hidden during this review, so this report does not score detector accuracy.
 
 ## Coverage
 

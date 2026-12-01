@@ -31,17 +31,9 @@ pinned `64ee854` implementation. The later hosted studies need their own recorde
 
 ## 1. Purpose
 
-This document establishes which project components are ready for a lightweight demonstration and which require additional datasets, models, credentials, or computing resources.
-
-The goal is to provide a practical guide for demonstrating the completed research without unnecessarily rerunning computationally expensive experiments or modifying frozen results.
-
-This audit distinguishes between:
-
-- Commands whose help interfaces were successfully executed.
-- Existing notebooks and visualizations whose paths were verified.
-- Full experimental pipelines that were not executed during this audit.
-
-A working command-line help interface does not establish that the corresponding experimental workflow can execute successfully from beginning to end.
+Use this guide to present our saved results and plan what to show live. We checked command-line
+help and the presence of figures and notebooks. Running the full data, video, or LLM workflow
+still requires the inputs and services listed below.
 
 ## 2. Historical Verified Environment (November 27)
 
@@ -75,7 +67,7 @@ The main command-line help interface was successfully executed using:
 .\.venv\Scripts\python.exe -m nba_shots --help
 ```
 
-The command displayed the project's available subcommands, including:
+The help screen listed these commands:
 
 - `download`
 - `prepare`
@@ -95,7 +87,7 @@ The command displayed the project's available subcommands, including:
 - `predict-llm`
 - `report`
 
-The following individual help interfaces were also successfully executed:
+These subcommand help screens also worked:
 
 ```powershell
 .\.venv\Scripts\python.exe -m nba_shots baseline --help
@@ -125,21 +117,14 @@ The help output confirms that:
 - `predict-llm` requires `--shots` and `--output`.
 - `baseline` accepts optional input, output, and configuration paths.
 
-The CLI help screens worked successfully. The underlying training, evaluation, reporting, and LLM inference operations were not executed during this audit.
+These checks only opened help screens. Training, scoring, reporting, and LLM inference were
+not run in this review.
 
 ## 4. Existing Demonstration Materials
 
-The repository contains an existing demonstration notebook:
-
-`notebooks/demo.ipynb`
-
-The file was confirmed to exist locally and is tracked by Git.
-
-This notebook provides a starting point for demonstrating the project's tabular modeling workflow.
-
-However, the notebook was not executed during this audit. Its current outputs, execution order, and external data dependencies were not independently verified.
-
-Therefore, the notebook should be described as an available demonstration resource rather than a fully validated, immediately executable demonstration.
+The tracked [demo notebook](../notebooks/demo.ipynb) walks through the tabular modeling workflow.
+Its execution, output order, and data dependencies were not checked in this review. Rehearse it
+with the required local files before using it in the presentation.
 
 ## 5. H1: Computer Vision Demonstration
 
@@ -161,14 +146,9 @@ The supporting documentation includes:
 
 ### Recommended H1 demonstration
 
-A lightweight demonstration can use the existing committed artifacts to explain:
-
-1. The research question comparing tabular XGBoost against XGBoost with video-derived box features.
-2. How the additional features were derived from broadcast-video tracking boxes.
-3. The difference between baseline and CV-enhanced prediction quality.
-4. The held-out Brier-score comparison and confidence interval.
-5. The reliability diagram and why classification accuracy is not the primary evaluation metric.
-6. The limitations of release detection and box-derived physical proxies.
+Show how we turn player and ball boxes into features, then open the effect-estimate and
+reliability figures. Explain the small Brier difference, its uncertainty, and the limits of
+release detection. Section 8 puts this into a full demo sequence.
 
 ### Key H1 findings
 
@@ -181,13 +161,9 @@ The frozen held-out test used 1,546 shots.
 | XGBoost | 0.2010 | 70.70% |
 | XGBoost + CV boxes | 0.2003 | 70.76% |
 
-The CV-enhanced XGBoost model achieved a small reduction in Brier score compared with standard XGBoost.
-
-The held-out confidence interval for the difference included zero, so this result does not establish a statistically significant improvement on the held-out test.
-
-The accuracy values were very similar across models. Because most shots were misses, predicting nearly every shot as a miss already achieved approximately 70.7% accuracy.
-
-These results should be presented as evidence of a small improvement in probabilistic prediction quality, not a large increase in classification accuracy.
+Adding box features slightly lowered Brier score, but the test interval includes zero. Accuracy
+barely separates the models: calling every shot a miss already gives about 70.7%. Use Brier
+score and its interval to explain the result, keeping the uncertainty clear.
 
 ### Requirements for full H1 execution
 
@@ -245,14 +221,9 @@ For a demo of the matched-input comparison (experiment 10), the most useful comm
 
 ### Recommended H2 demonstration
 
-A lightweight presentation can:
-
-1. Explain the single-agent and multi-agent LLM conditions.
-2. Explain the budget-matching procedure.
-3. Show the frozen 100-shot held-out Brier-score comparison.
-4. Show the paired confidence interval for the primary hypothesis.
-5. Compare the LLM conditions with XGBoost.
-6. Discuss overconfidence and the exploratory follow-up results.
+Explain the agent roles and why the single LLM gets the same call budget. Then show the frozen
+Brier scores and paired interval, with XGBoost as the reference. Use the follow-ups to explain
+why the multi-agent advantage depends on the setup.
 
 ### Key H2 findings
 
@@ -266,13 +237,9 @@ The frozen H2 test used 100 shots from 50 games.
 | Multi-agent LLM | 0.2483 |
 | Budget-matched single-agent LLM | 0.2735 |
 
-The multi-agent LLM outperformed the budget-matched single-agent system on the frozen held-out comparison.
-
-The paired Brier difference was approximately -0.0252, with a 95% game-bootstrap interval of [-0.0441, -0.0073].
-
-However, XGBoost achieved the lowest Brier score among these models.
-
-This supports a multi-agent advantage over the matched LLM control under the frozen configuration, not superiority over traditional machine learning.
+Multi-agent beat the single LLM with the same call budget: Brier difference -0.0252,
+95% game-bootstrap interval [-0.0441, -0.0073]. XGBoost had the lowest Brier score overall.
+The result supports H2 for the frozen setup; later studies test how far it carries.
 
 Exploratory experiment 10 compared every architecture with and without CV on the same 500 BasketEvent test shots, with matched inputs. Its shots come from the H1 test games, so it is not a second frozen test.
 
@@ -320,33 +287,9 @@ For reproduction instructions, consult:
 
 ## 7. Existing README Instructions
 
-The README documents the following setup and baseline commands:
-
-```powershell
-uv sync --frozen
-
-uv run --frozen nba-shots baseline --output artifacts/baseline
-```
-
-It also documents optional dependencies and CLI discovery:
-
-```powershell
-uv sync --frozen --all-extras
-
-uv run --frozen nba-shots --help
-```
-
-These commands are documented entry points. Their complete execution was not verified during this demo-readiness audit.
-
-The README also provides links to:
-
-- H1 reproduction instructions.
-- H2 reproduction instructions.
-- General experiment instructions.
-- Initial tabular baseline results.
-- The demonstration notebook.
-
-The existing README remains the primary source of setup instructions.
+Start with the [README setup instructions](../README.md#setup-and-reproduction) for dependencies,
+baseline training, and study-specific reproduction links. This review checked help screens;
+it did not run those complete workflows.
 
 ## 8. Recommended Lightweight Demo Sequence
 
@@ -442,12 +385,7 @@ their historical meaning; no notebook execution or rehearsal was added by the re
 
 ## 10. Conclusion
 
-The repository contains a functioning command-line help interface, an existing demo notebook, and committed visualizations for its frozen H1 and H2 research results.
-
-These materials are sufficient to prepare a lightweight, artifact-based demonstration of the project's research findings.
-
-However, full pipeline execution, notebook execution, and fresh-environment setup were not verified during this audit.
-
-The recommended final demonstration should prioritize the existing validated research artifacts and clearly distinguish them from workflows that require additional external data, credentials, or inference resources.
+We have the saved figures and CLI help needed to prepare a demo. The notebook, a fresh install,
+and the full pipelines still need a rehearsal on the presentation machine.
 
 No frozen experiments, models, predictions, detector thresholds, or scientific results were modified as part of this audit.

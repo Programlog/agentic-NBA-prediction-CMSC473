@@ -1,13 +1,13 @@
 # H1 results: do video-box measurements improve NBA shot prediction?
 
-**Hypothesis 1:** adding computer-vision measurements of the shooter and nearest defender at
-release improves shot-make prediction beyond traditional shot data.
+**Our question:** can computer-vision features help predict NBA shot success better than
+traditional NBA statistics alone?
 
-**Answer:** the held-out result is inconclusive. Adding nine shooter and defender measurements
-from broadcast tracking boxes lowered XGBoost's Brier score by about 0.00067 on 2025-26 jump
-shots, but the 95% interval includes zero. Development cross-validation points in the same
-direction; it does not replace the frozen held-out decision. The features and preprocessing
-also use information after release, so this is not confirmation of a strictly pre-release model.
+**What we found:** adding nine shooter and defender measurements from video tracking boxes
+lowered XGBoost's Brier score by about 0.00067 on 2025–26 jump shots. The 95% interval includes
+zero, so the held-out result is inconclusive. Development cross-validation points the same way,
+but has a player-history limitation. Some features and preprocessing also use frames after
+release. These results leave the proposal's strictly pre-release prediction question unresolved.
 
 | | Brier change (box − baseline) | 95% interval | Verdict |
 |---|---|---|---|

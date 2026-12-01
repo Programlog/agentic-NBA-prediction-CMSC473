@@ -6,9 +6,9 @@
 
 ## Why this experiment
 
-In 05 and 06, the best LLM setup (GPT-6 Luna) came within about 0.007 Brier of XGBoost
-but never beat it. The agent prompts (`release-v4-feature-semantics`) were frozen for
-pre-registration and never tuned for accuracy. This experiment asks:
+In 05 and 06, our best LLM setup (GPT-6 Luna) came within about 0.007 Brier of XGBoost
+but did not beat it. We had kept the original prompts (`release-v4-feature-semantics`)
+fixed for the primary study. Here we try better prompts and more evidence:
 
 1. Do **better prompts** help? These are rewritten instructions, a training make-rate
    table, and reasoning before the number.

@@ -1,8 +1,8 @@
 # H1 round 3: tuned XGBoost, measurement quality, shot-type splits (fixed before running)
 
-Written and committed before any of the runs below. Exploratory: the H1 test split was scored once
-(`h1_test_protocol.md`), so whatever is found here cannot confirm H1 on it. The frozen H1 result
-(D0, `h1_results.md`) is not changed by this round.
+We wrote and committed this plan before running it. We try model tuning, box-quality features,
+and separate effects for twos and threes. This round is exploratory because the H1 test games
+have already been evaluated. The frozen D0 result stays in `h1_results.md`.
 
 ## Why
 

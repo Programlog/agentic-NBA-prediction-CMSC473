@@ -9,28 +9,36 @@
 
 ---
 
-## 1. Executive Summary & Problem Statement
+## 1. Problem and research questions
 
-Predicting the outcome of an NBA field goal attempt is a foundational problem in modern basketball analytics. While public tabular datasets (such as the Kaggle 2014–15 shot logs containing ~128,000 attempts) provide situational context—such as shot distance, defender proximity, shot clock, and dribbles—model accuracy on pre-release positional features has historically plateaued in the mid-60% range (Meehan 2017; Grinsztajn et al. 2022). 
-
-Proprietary optical tracking systems (such as Noah and Hawk-Eye) demonstrate that shot entry angle, ball release depth, and shooting mechanics capture substantial predictive variance beyond raw positional logs (Daly-Grafstein & Bornn 2019). However, such sensor streams are proprietary and unavailable to public research.
-
-Simultaneously, LLM-based multi-agent workflows have become popular for predictive and forecasting tasks, yet recent literature reveals that multi-agent LLM systems are frequently overconfident, prone to hallucination, and often derive their gains from web retrieval rather than reasoning orchestration (Halawi et al. 2024).
+Predicting whether an NBA shot will go in is difficult. Shot distance, defender proximity,
+game context, and player history all matter, but traditional NBA statistics leave out parts
+of the shooting motion. Our project asks whether we can get useful information from video
+and whether specialized LLM agents can make better use of the same inputs.
 
 ### Core Research Objective
-To build and benchmark an end-to-end, reproducible system that investigates:
-1. **Computer Vision Enhancement**: Can 2D pose mechanics (release elbow angle, wrist release height, defender contest proximity/elevation) extracted from public broadcast clips improve calibrated probability estimates over tabular baselines?
-2. **Agentic AI Evaluation**: Can an orchestrator of specialized LLM agents (Game Context, Player History, Shot Mechanics) rival or outperform a tuned gradient-boosted tree baseline (XGBoost), or does it introduce uncalibrated variance?
+
+We investigate two questions from our proposal:
+
+1. Can computer-vision features help predict NBA shot success better than traditional NBA statistics alone?
+2. Given the same information and features, does a multi-agent LLM pipeline predict shot success better than a single LLM?
+
+We compare XGBoost with and without video features, then compare the single LLM and multi-agent
+system with XGBoost using controlled inputs. Our goal is better-calibrated shot success probabilities.
+
+This document records the original requirements and schedule. For what we actually completed,
+including BasketEvent box features and later hosted-LLM studies, see the
+[proposal review](proposal_completion_audit.md) and [results](../README.md).
 
 ---
 
-## 2. Target Users & Stakeholders
+## 2. Who this could help
 
-| Stakeholder | Use Case & Value Proposition |
+| Audience | Possible use |
 |---|---|
-| **Basketball Analytics Teams** | Understand shot quality independent of make/miss noise for player evaluation and tactical defense planning. |
-| **Player Development Coaches** | Identify mechanical flaws at release (e.g., suboptimal elbow angle under heavy contest) that correlate with lower shot probability. |
-| **Academic & ML Researchers** | Rigorous empirical benchmarks on whether multi-agent LLM reasoning adds value over tabular gradient-boosted trees on medium-scale sports data. |
+| **Basketball Analytics Teams** | Study shot quality, defensive performance, and player decision-making. |
+| **Player Development Coaches** | Explore how shooting motion and defensive pressure relate to shot quality. |
+| **Academic & ML Researchers** | Test whether video features and LLM agents add value beyond traditional prediction models. |
 
 ---
 
@@ -77,7 +85,7 @@ To build and benchmark an end-to-end, reproducible system that investigates:
 
 ---
 
-## 4. Key Performance Indicators & Evaluation Targets
+## 4. Original evaluation targets
 
 | Metric | Target / Benchmark | Rationale |
 |---|---|---|

@@ -2,9 +2,9 @@
 
 ## Purpose
 
-This exploratory analysis investigates why the frozen release detector does not generate geometrically qualifying release candidates inside certain manually estimated shot-release intervals.
-
-It builds on the human-referenced candidate-filter audit from PR #43. That audit found seven provisional release intervals without overlapping raw candidates, even before the `steady()` shooter-box filter was applied.
+In the review from PR #43, seven provisional human release intervals contained no frames that
+met the detector's rules, even before `steady()` filtering. Here we look at why those frames
+failed. This is an exploratory check of the frozen detector.
 
 ## Method
 

@@ -6,11 +6,9 @@
 
 ## Why this experiment
 
-In [experiment 05](../05_stronger_model/README.md), GPT-6 Luna fixed the calibration
-problem but still trailed XGBoost (0.213 vs. 0.206). Its predictions tracked
-XGBoost's closely (r = 0.89), so the agents were not adding information beyond the 9
-tabular features they share with XGBoost. This experiment gives them something new:
-the **shooter's history**.
+In [experiment 05](../05_stronger_model/README.md), GPT-6 Luna was better calibrated but
+still trailed XGBoost (0.213 vs. 0.206). Their predictions were closely related (r = 0.89).
+We now add the **shooter's history**, one of the inputs named in our proposal:
 
 - **Arm A, history rates:** the player's make rate in earlier games, overall and from
   the shot's distance band.

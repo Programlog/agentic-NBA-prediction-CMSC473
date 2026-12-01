@@ -3,9 +3,10 @@
 **H1:** adding box-tracking features (shooter and defender measurements from BasketEvent's
 per-frame player and ball boxes) improves shot-make prediction beyond tabular shot data.
 
-**Final result (frozen design D0, `configs/basketevent_h1_final.json`):** the box features give a
-small improvement that is consistent everywhere it was measured but confirmed only in
-cross-validation.
+**Main result (frozen design D0, `configs/basketevent_h1_final.json`):** adding box features
+slightly lowered Brier score. The held-out interval includes zero, so we cannot conclude that
+they improve prediction. The development results also need the history and timing checks
+described in [H1 results](h1_results.md#timing-and-preprocessing-limitations).
 
 - **Cross-validation** (7,726 unblocked jump shots, 184 train and validation games, 5 date-blocked
   folds): Brier lower by **0.0009** (95% game-bootstrap interval 0.0001 to 0.0017), Brier 0.1963

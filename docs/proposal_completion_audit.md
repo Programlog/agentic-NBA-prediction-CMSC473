@@ -10,13 +10,10 @@ and existing H1/H2 research evidence.
 
 ## Purpose
 
-This document distinguishes completed implementation, completed experiments
-with limitations, changes from the original proposal, and work that has not
-yet been verified.
-
-An unsuccessful hypothesis is not an unfinished experiment. Likewise,
-a working implementation is not proof that every proposed measurement
-was successfully obtained or independently validated.
+We use this review to compare what we proposed with what we completed: the models we built,
+the experiments we ran, the measurements we could check, and the work still unverified.
+An inconclusive result still answers part of the research question. Building a feature extractor
+also leaves us with a separate question: does it measure the shooting motion accurately?
 
 ## 1. Completed core research
 

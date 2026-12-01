@@ -2,19 +2,14 @@
 
 ## Research purpose
 
-H1 asks whether computer-vision-derived shooting/defender features improve
-NBA shot-success predictions beyond traditional shot logs. Existing
-`nba-shots extract-cv` uses YOLO-Pose at the annotated release frame.
-This **experimental, separate** CoTracker3 pilot measures movement of
-annotated image points **before** release. It does not yet train XGBoost,
-produce an H1 verdict, or replace the team's existing CV feature schema.
+Our proposal asks whether video features add useful information about shooting motion and
+defense. This pilot uses [CoTracker3](https://github.com/facebookresearch/co-tracker) to track
+points inside the annotated shooter and defender boxes backward from release. The existing
+`nba-shots extract-cv` tool measures YOLO pose in a single frame.
 
-[CoTracker3](https://github.com/facebookresearch/co-tracker) is a pretrained
-point tracker, **not** a basketball-specific player detector, skeleton estimator,
-or ball tracker. We seed points **inside the annotated release-frame shooter and
-optional defender bounding boxes** and track them backward over a short
-pre-release window. Motion can include camera movement, occlusion, or person
-mix-ups; manually audit results before treating any proxy as meaningful.
+This pilot measures image movement; it does not train XGBoost or test H1. CoTracker3 tracks
+points rather than identifying basketball players or the ball. Camera movement, blocked views,
+and points drifting onto another person can affect the measurements, so review the tracks.
 
 ## Inputs and leakage safeguards
 

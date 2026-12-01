@@ -6,9 +6,11 @@
 
 ## Research question
 
-Can background optical flow estimate broadcast-camera translation within a short pre-release window, and how does subtracting that estimate change CoTracker3 player motion features?
+Can background optical flow estimate camera movement just before release, and how does
+subtracting that movement change our player-motion measurements?
 
-This is a feature-quality investigation, not a test of whether the resulting features improve XGBoost Brier score. The project H1 hypothesis remains open.
+We checked feature quality on a small sample. We did not train XGBoost or test whether the
+corrected features improve shot success prediction.
 
 ## Context and motivation
 

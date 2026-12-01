@@ -2,16 +2,9 @@
 
 ## Purpose
 
-This commit introduces an offline, fail-closed consistency audit for
-BasketEvent video download reports and preliminary visual-verification
-records.
-
-The quality gate is designed to prevent unsupported verification
-claims from being interpreted as evidence that a clip is ready for
-computer-vision feature extraction or shot-prediction modeling.
-
-It complements, but does not replace, independent manual visual
-verification.
+This offline check compares BasketEvent download reports with the early video-review records.
+It flags missing or conflicting evidence before a clip can be described as ready for CV work.
+A human still needs to verify the video, shot identity, and release timing independently.
 
 ## Inputs
 

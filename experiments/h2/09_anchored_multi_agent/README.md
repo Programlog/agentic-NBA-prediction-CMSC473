@@ -8,11 +8,10 @@ The variant choice was committed after validation and before any test call (`747
 
 ## Answer
 
-**Anchoring fixed the LLMs' overprediction, but the multi-agent system still did not beat a
-single LLM given the same number of calls.** On 400 fresh H1 test shots, the anchored
-multi-agent system's Brier score was 0.0026 higher (worse) than the anchored single LLM's, with a
-95% interval of [−0.0005, +0.0055]. The interval contains 0, so by the protocol's decision rule
-this is **no detectable difference**. The point estimate favours the single LLM.
+**Giving every agent a training make rate helped with overprediction, but we still found no
+clear multi-agent advantage.** On 400 H1 test shots new to these LLMs, multi-agent had a
+Brier score 0.0026 higher (worse) than the single LLM with the same call budget. The 95%
+interval [−0.0005, +0.0055] includes zero: **no detectable difference** under our planned rule.
 
 Anchoring did help the LLMs as a group. In [08](../08_unified_cv_comparison/README.md) they
 predicted 39–44% makes when 34% went in. Here every LLM is within 1.5 points of the actual

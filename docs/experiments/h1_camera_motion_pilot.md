@@ -1,6 +1,7 @@
 # H1 camera-motion correction pilot (experimental)
 
-This add-on is separate from the established H1 `h1_motion_tracker.py` and CoTracker3 audit videos. It does not overwrite the original 10-shot results or change the existing CV feature schema.
+We test a camera-motion correction alongside the original `h1_motion_tracker.py` measurements.
+The original ten-shot results and CV fields are kept so we can compare them with the correction.
 
 ## Method
 

@@ -1,6 +1,7 @@
 # H1 BasketEvent-assisted annotation — manual verification protocol
 
-Use this only with the generated `artifacts/h1_multigame_video_v1/manifest.csv` and its sibling `event_matching_report.csv`. Source manifest and experiment outputs are preserved; the tool writes a separate annotated manifest and checkpoints after each completed shot.
+Use `artifacts/h1_multigame_video_v1/manifest.csv` with `event_matching_report.csv` beside it.
+The tool saves annotations to a new manifest after each completed shot and keeps the source files.
 
 ## One-shot smoke test (Windows PowerShell, repository root)
 
@@ -17,7 +18,9 @@ The UI displays BasketEvent's player boxes as *proposals*. Key commands:
 - `1` / `2`: left / right shooting hand, explicitly inspected by human
 - `S`: save one manually verified release-frame annotation; `K`: skip; `Q`: quit
 
-**Important**: The program starts at the clip's midpoint as a navigation convenience **not** as a guessed release frame. A shot cannot be saved until the user explicitly presses `R` and selects a shooting hand. Verify shooter identity, selected frame, boxes, and defender by looking at the actual video. Saving does not establish that tracking is physically accurate. The defender field can be empty if no defender is identifiable.
+The tool opens at the clip's midpoint to help you navigate. Watch the video, check the shooter
+and boxes, press `R` at release, and select the shooting hand before saving. Leave the defender
+blank if you cannot identify one. A saved annotation still needs separate checks of tracking accuracy.
 
 For a larger batch, use a **new** output path, e.g. `annotated_batch.csv`. A run creates its output file on first launch, checkpoints changes after each saved shot, and refuses to overwrite existing files. To continue an interrupted run, supply the previously generated `annotated_batch.csv` as `--manifest`, and use another **new** `--output` path. The sibling event report must remain next to the manifest.
 

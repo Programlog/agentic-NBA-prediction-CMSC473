@@ -1,6 +1,7 @@
 # H1 pose round: elbow and wrist features from video (fixed before running)
 
-Written and committed before any keypoints are extracted or any model is fit. Exploratory.
+We wrote and committed this plan before extracting keypoints or fitting models. It is an
+exploratory check of the shooting-motion features named in our proposal.
 
 ## Why
 

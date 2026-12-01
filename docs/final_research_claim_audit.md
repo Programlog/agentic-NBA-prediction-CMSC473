@@ -11,11 +11,9 @@ preprocessing limitations. Frozen metrics and protocols are unchanged.
 
 ## 1. Purpose
 
-This audit establishes which research claims are supported by the project's recorded experiments and which claims require qualifications.
-
-The purpose is to provide an evidence-based reference for the final presentation and written report, not to introduce new experiments or reinterpret exploratory findings as confirmatory evidence.
-
-No models, datasets, detector thresholds, or frozen experimental results were modified.
+Use this review when writing the final report and slides. It explains what our experiments
+support, where the evidence is inconclusive, and which limitations need to stay with each claim.
+The primary H1 and H2 results stay separate from the exploratory follow-ups.
 
 ## 2. Materials Reviewed
 
@@ -69,7 +67,8 @@ The held-out comparison used the same shot cohort and corresponding evaluation p
 | XGBoost | 0.2010 | 0.5904 | 0.6048 | 70.70% |
 | XGBoost + CV boxes | 0.2003 | 0.5888 | 0.6089 | 70.76% |
 
-The CV-enhanced XGBoost model achieved the lowest Brier score and log loss of the evaluated models, while logistic regression achieved the highest ROC-AUC and accuracy.
+XGBoost with box features had the lowest Brier score and log loss; logistic regression had
+the highest ROC-AUC and accuracy.
 
 ### Primary statistical result
 
@@ -86,27 +85,16 @@ The development interval excluded zero, but the held-out interval included zero.
 
 ### Supported interpretation
 
-Adding the video-box features produced a small improvement in probabilistic prediction quality.
-
-The direction of the Brier-score difference was consistent across development and held-out evaluation.
-
-However, the held-out result does not independently establish a statistically significant improvement.
+The box features slightly lowered Brier score in development and on the test split. The test
+interval includes zero, so we cannot conclude that they improve shot success prediction.
 
 ### Accuracy and reliability findings
 
-The later accuracy and reliability analysis used the saved H1 test predictions without refitting the models.
-
-At a fixed probability threshold of 0.5, accuracy differed very little among models.
-
-The constant baseline and standard XGBoost predicted zero makes on the held-out cohort. The CV-enhanced XGBoost model predicted five makes, while logistic regression predicted seven.
-
-Because approximately 29% of shots were made, predicting nearly every shot as a miss already produced about 70.7% accuracy.
-
-Therefore, accuracy is not the most informative primary metric for this study.
-
-Brier score and log loss better reflect the quality of the predicted probabilities.
-
-The reliability diagram provides an additional descriptive calibration check. It does not independently establish a large or statistically significant improvement from the video-derived features.
+Using the saved predictions, we checked accuracy at a fixed 0.5 threshold. The constant and
+standard XGBoost models predicted zero makes; the box model predicted five and logistic
+regression seven. Only about 29% of shots went in, so calling every shot a miss already gives
+about 70.7% accuracy. Brier score and log loss tell us more about probability quality here.
+The reliability diagram helps show calibration, but does not establish a clear CV improvement.
 
 ### Claims requiring qualification
 
@@ -121,15 +109,11 @@ The appropriate conclusion is that video-derived box features produced a small, 
 
 ## 4. H1: Measurement and Implementation Limitations
 
-The original proposal discussed physical shooting mechanics, including release angle, elbow angle, defender positioning, and contest-related measurements.
-
-The frozen H1 predictive experiment instead primarily used image-based bounding-box measurements and proxies.
-
-These included release height, jump-related measurements, ball rise, shooter speed, and defender-related spatial features.
-
-An exploratory release-angle measurement was developed separately but was not included in the frozen H1 predictive model.
-
-The implementation should therefore not be described as having comprehensively measured true shooting mechanics.
+The proposal names release angle, elbow angle, defender positioning, and contest height.
+The frozen H1 model uses image-based box measurements: release height, jump, ball rise,
+shooter speed, and defensive context. A separate release-angle pilot was not part of that
+model. We should describe what these measurements capture without claiming that we measured
+all of the proposed physical shooting mechanics.
 
 ### Release measurement reliability
 

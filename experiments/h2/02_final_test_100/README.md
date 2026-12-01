@@ -6,9 +6,10 @@
 
 ## Answer
 
-**H2 is supported on this test set.** The 95% interval for the primary comparison
-lies entirely below zero. Under the frozen decision rule, multi-agent orchestration
-**improves** calibration over a single analyst given the same number of calls.
+**H2 is supported for this setup.** The multi-agent pipeline predicted shot success better
+than one analyst given the same information and number of calls. Its Brier difference is
+below zero across the full 95% interval, meeting the decision rule we fixed before the test.
+XGBoost still did better than every LLM, as the table below shows.
 
 | Comparison | Role | Δ Brier (multi − control) | 95% game-bootstrap interval | Verdict |
 |---|---|---:|---|---|

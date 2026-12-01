@@ -8,11 +8,11 @@
 
 ## Answer
 
-On 200 held-out BasketEvent jump shots, with the box features and player history as inputs,
-**the four-specialist multi-agent LLM did not beat a single LLM given the same number of
-calls.** Its Brier score was 0.0078 *higher* (worse), with a 95% interval of
-[−0.0014, +0.0164]. The interval contains 0, so by the protocol's decision rule this is **no
-detectable difference**.
+We compared the systems on 200 BasketEvent jump shots, using box features and player history.
+**We found no clear multi-agent advantage over a single LLM with the same call budget.**
+The multi-agent Brier score was 0.0078 higher (worse), with a 95% interval of
+[−0.0014, +0.0164]. Because that interval includes zero, the planned verdict is
+**no detectable difference**.
 
 No LLM condition beat XGBoost either. All three LLMs were within about 0.01 Brier of the XGBoost
 models, and every interval contains 0. On these 200 shots the best model was the

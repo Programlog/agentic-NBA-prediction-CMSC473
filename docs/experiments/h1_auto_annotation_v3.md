@@ -4,7 +4,9 @@
 
 Eight manually reviewed shots from four games showed V1 release-frame mean absolute error (MAE) **9.0 frames**, median **6.0**, with **4/8** within three frames. V2 development-set MAE was **20.5 frames**, median **2.0**, with **5/8** within three frames. V2's error for `nba:0022500003:317` was **138 frames** (V1: 1 frame); V1 proposed frame 120, V2 frame 259 and manual release was 121. Neither method is independently validated on unseen shots.
 
-V3 is **not a third ball-release estimator**. It reconciles the frozen outputs of both estimators, avoids false assurance on disagreements, and prioritizes manual review. No new frames, trajectory evidence, or shot outcomes are used in the decision rule.
+V3 compares V1 and V2's saved suggestions and prioritizes shots for manual review. It keeps
+agreement marked as unverified and flags disagreements. The decision uses only those saved
+suggestions; it adds no new frame measurements or shot outcomes.
 
 ## Decision rule (predeclared threshold: 5 frames)
 

@@ -1,7 +1,7 @@
 # H2 Experiments: Multi-Agent vs. Single-Agent LLMs
 
-**H2:** when given the same features, does a multi-agent LLM pipeline predict NBA
-shot success better than a single LLM and conventional models such as XGBoost?
+**Our H2 question:** given the same information and features, does a multi-agent LLM pipeline
+predict NBA shot success better than a single LLM? We also compare both with XGBoost.
 
 Every H2 experiment lives in this folder, in the order it was run. Each
 subfolder holds its write-up (`README.md`), the scripts that produced it, and
@@ -22,8 +22,8 @@ its committed results. Raw run caches stay in `artifacts/`, which Git ignores.
 | 10 | [Matched inputs, with and without CV](10_matched_feature_comparison/README.md) | H1 validation 200 + test 500 shots never shown to an LLM | complete, exploratory | XGBoost, single LLM and multi-agent LLM each with 7 traditional features and with 7 pre-release box features added; identical inputs within each condition. None of 9 planned comparisons is detectable: CV effect XGBoost −0.0019, single −0.0008, multi +0.0008; multi − single −0.0008 (no CV), +0.0009 (CV); XGBoost + CV best (0.2098). $2.75 |
 | 11 | [Player-skill retrieval](11_player_skill_retrieval/README.md) | H1 validation 200 + the 446 remaining H1 test shots no LLM had seen | complete, exploratory | 2024-25 zone shooting given to XGBoost and the LLMs, plus the shooter's name to extra LLM conditions. None of 5 planned comparisons is detectable: prior season helps XGBoost −0.0011; the name adds +0.0003; multi − single −0.0010 (with name), −0.0021 (without); XGBoost + CV + PS best (0.1905); a plain average of the four specialists matches the LLM aggregator. $3.82 |
 
-Only **02** is the pre-registered H2 decision. 01 and 03–11 are exploratory
-and do not change it.
+We use **02** to answer the primary H2 question under the rule fixed before testing.
+The pilot and experiments 03–11 explore follow-up ideas and are reported separately.
 
 Call budgets are experiment-specific. The frozen 02 test used three calls per shot for each
 primary LLM condition because the unavailable mechanics specialist was skipped. Experiments

@@ -1,8 +1,8 @@
 # H1 release-angle pilot (fixed before running)
 
-Written before any angle was computed. Exploratory and after the test run: it asks whether a
-release angle can be measured from BasketEvent's boxes at all. It reads no outcomes and no test
-games, adds nothing to D0, and its result is a measurement finding either way.
+We wrote this plan after the H1 test run and before computing angles. We ask whether
+BasketEvent boxes can give us a useful estimate of release angle. This exploratory measurement
+check excludes shot outcomes and test games, and keeps the frozen D0 model unchanged.
 
 ## Why
 

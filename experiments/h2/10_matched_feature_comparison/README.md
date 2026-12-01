@@ -10,9 +10,10 @@ pre-registered H2 result ([02](../02_final_test_100/README.md)) or the official 
 
 ## Answer
 
-On 500 held-out BasketEvent jump shots, with every model given exactly the same predictor
-information, **no model was detectably better than any other** in the nine planned comparisons.
-All 95% intervals contain 0, and so do the Bonferroni-adjusted ones.
+We gave XGBoost, a single LLM, and multiple agents the same predictor information on 500
+BasketEvent jump shots, with and without CV features. **None of the nine planned comparisons
+showed a clear difference.** Every 95% interval includes zero, including after the Bonferroni
+adjustment for testing several comparisons.
 
 - **CV features:** the point estimates favour CV for XGBoost (−0.0019 Brier) and the single LLM
   (−0.0008), and go against it for the multi-agent LLM (+0.0008). None of the three is

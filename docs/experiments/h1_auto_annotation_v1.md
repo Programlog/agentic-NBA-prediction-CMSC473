@@ -2,12 +2,10 @@
 
 ## Objective
 
-Use the 40-shot, 4-game multi-game cohort to generate *unverified* release-frame,
-shooter, and defender proposals from BasketEvent's existing player and ball
-bounding-box trajectories. Preserve the existing human-verified annotation.
-
-This is a proposal-generation experiment, **not** evidence of accurate automatic
-ball-release detection or improved shot prediction.
+We use BasketEvent's player and ball boxes to suggest release frames, shooters, and defenders
+for the 40-shot, four-game sample. These suggestions need human review. We keep the existing
+manual annotation and treat this as a test of annotation support, with release accuracy and
+prediction performance still to be checked.
 
 ## Inputs and provenance
 

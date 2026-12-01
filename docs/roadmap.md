@@ -16,9 +16,9 @@
 | Unified comparison and player skill | Experiments 10 and 11 complete, exploratory; planned comparisons inconclusive | [10](../experiments/h2/10_matched_feature_comparison/README.md), [11](../experiments/h2/11_player_skill_retrieval/README.md) |
 | H1 robustness and failure analysis | Complete as exploratory studies; round 3 adds no detectable held-out gain | [Round 3](h1_round3.md), [H1 log](h1_experiments.md) |
 
-Completion means saved experimental evidence exists; it does not mean a hypothesis was
-confirmed. H1's test interval includes zero. The seven-feature follow-ups retain release-selection
-and full-clip-filter look-ahead, and development CV needs fold-aware history validation.
+We have saved results for these studies, including the inconclusive ones. H1's test interval
+includes zero. Even the seven-feature follow-ups still use future frames to select releases
+and filter boxes. We also need to check how player history is built across development folds.
 
 ## Remaining delivery work
 
@@ -28,9 +28,7 @@ and full-clip-filter look-ahead, and development CV needs fold-aware history val
 4. Confirm course requirements, responsibilities, and submission. These deliverables are not
    verified by the research results or local checks.
 
-See the [phase checklist](phases.md) for exact completion boundaries. Its archived October 27
-plan preserves the early schedule and technical recipes; its old branch and machine states are
-historical. Reproduction of frozen runs must follow their pinned implementations.
-
-No active-branch ownership is inferred from old roadmap entries. This readiness pass does not
-run new experiments, acquire data, prepare the final paper/slides, commit, push, or submit.
+The [phase checklist](phases.md) has the detailed status and an archived October 27 plan.
+That archive describes the branches and machines at the time; it does not assign today's work.
+Use the pinned code for frozen-study reproduction. The paper, slides, rehearsal, and submission
+are separate delivery tasks.

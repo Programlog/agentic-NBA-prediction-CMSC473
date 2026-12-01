@@ -1,7 +1,7 @@
 # H1 test-split protocol (fixed before running)
 
-Written before any test-split shot was scored. This is the one test-split evaluation of H1; it is
-not repeated or adjusted after its results are seen.
+We wrote this protocol before scoring any test shot. It fixes the design and decision rule for
+the primary H1 test. We do not repeat or adjust that test after seeing its results.
 
 ## Design (frozen)
 

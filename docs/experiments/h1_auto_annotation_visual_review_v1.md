@@ -1,7 +1,11 @@
 # H1 Experiment 10 — BasketEvent automatic annotation visual review v1
 
 ## Purpose
-Validate proposed release frames/boxes from **Experiment 9** before CV modeling. The proposed release-frame estimator is heuristic; a produced candidate is **not** evidence of correct frame timing. Source clips contain outcome and post-release footage: those may assist labeling, but predictive features must be taken at/before a **manually verified** release frame.
+
+Review Experiment 9's suggested release frames and player boxes before using them for CV
+modeling. The estimator uses rules that can pick the wrong frame. Reviewers may watch the full
+clip to mark the release, but prediction features must use only frames at or before a manually
+verified release.
 
 ## Inputs and provenance
 - `artifacts/h1_auto_annotation_v1/auto_annotated_manifest.csv`

@@ -3,7 +3,10 @@
 **Updated:** November 20, 2026  
 **Hypothesis H1:** Do video-derived shot mechanics and defensive context improve held-out shot-success predictions beyond traditional shot-log features?
 
-This chronological record captures **successful, unsuccessful, and inconclusive** exploratory experiments. A completed pipeline run is not evidence that H1 is supported. Counts below come from contemporaneous local terminal output discussed with the experimenter, not a newly audited artifact bundle. Source manifests, raw clips, models, and some local result files have not yet been committed; preserve these for reproducibility.
+We kept the successful, failed, and inconclusive pilots in this log. The counts come from local
+terminal output shared at the time; they have not been rechecked against a complete set of saved
+files. Source manifests, clips, models, and some results were still local, so keep them for
+reproduction. Finishing an extraction run alone does not tell us whether the features help H1.
 
 ## Experiment timeline
 

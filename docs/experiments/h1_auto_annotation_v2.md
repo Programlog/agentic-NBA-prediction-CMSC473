@@ -4,7 +4,10 @@
 
 V1 produced 36 proposals among 39 previously unannotated shots, but the *8-shot manually checked development sample* had **MAE 9 frames**, median absolute error **6**, exact matches **1/8**, and errors <=3 frames **4/8**. Largest errors: game 0022500003 shot 228 (29 frames), game 0022500004 shot 369 (17 frames), game 0022500032 shot 283 (12 frames). **These are V1 development results, not evidence for V2.**
 
-V2 is an exploratory rule-based change. Rather than relying mainly on the maximum observed ball separation, it ranks separation *onsets* using a 3-frame near-ball baseline, local separation, sustained separation and upward movement. If no candidate survives, it explicitly falls back to V1 and labels the fallback. Candidates require manual verification. No outcome is used in release-frame scoring. The shot event label is used only to locate the annotated shooter in the JSON.
+V2 looks for when the ball starts separating from the shooter. It uses a three-frame near-ball
+baseline, local separation, continued separation, and upward movement. If no candidate passes,
+it uses V1 and records that fallback. Every suggestion needs human review. The shot outcome is
+excluded from timing scores; the event label only identifies the shooter in the JSON.
 
 ## Install
 

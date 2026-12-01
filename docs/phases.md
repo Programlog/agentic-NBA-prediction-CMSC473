@@ -2,9 +2,9 @@
 
 **Status reviewed:** November 30, 2026, main `5a8dd7b` plus local readiness edits.
 
-The primary experiments are complete. Their outcomes are qualified rather than uniformly
-positive. Use the linked studies for exact cohorts, protocols, budgets, and results; the
-October 27 execution plan below is retained as a historical reference only.
+We have completed the primary experiments and the follow-ups listed below. The results are
+mixed: finishing a study does not mean its hypothesis was supported. Each link has the exact
+shots, settings, call budgets, and findings. The October 27 plan is kept below as an archive.
 
 ## Current research evidence
 
@@ -46,10 +46,10 @@ October 27 execution plan below is retained as a historical reference only.
 4. Confirm course-specific requirements and submit through the team's normal process. Report,
    slides, rehearsal, submission, and fresh-environment reproduction remain unverified.
 
-A stronger confirmatory claim would require unused games, independently checked release/player
-annotations, a strictly pre-release pipeline, and a protocol frozen before evaluation. Do not
-retune on the existing test games to seek significance. No additional inference is part of this
-readiness pass.
+To test the remaining questions more firmly, we would need unused games, independently
+checked players and release frames, features and preprocessing that use only information
+available at release, and a plan fixed before testing. The existing test games should stay
+out of further tuning. This checklist records readiness; it does not add an inference run.
 
 ## Archived execution plan (October 27, 2026)
 

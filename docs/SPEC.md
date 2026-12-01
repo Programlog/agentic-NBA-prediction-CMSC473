@@ -9,7 +9,13 @@
 
 ## 1. System Architecture
 
-The project consists of six decoupled modules connected via strongly typed contracts, file-based checksum audits, and a unified CLI.
+We prepare shot data, train baselines, extract video features, run LLM agents, and compare
+their predictions. Each step saves files for the next step and can be run from the command line.
+
+This reference describes the original local Ollama and pose workflow. The frozen H1 study uses
+BasketEvent boxes, and later H2 studies also use hosted models. Follow each
+[study protocol](../experiments/h2/README.md) for its actual inputs, settings, and call budget;
+see [H1 results](h1_results.md) for the box pipeline and its timing limitations.
 
 ```mermaid
 flowchart TD
@@ -72,7 +78,7 @@ flowchart TD
 ## 2. Data Schemas & Leakage Prevention Contracts
 
 ### 2.1 Tabular Shot Schema
-Normalized records written to `shots.parquet` conform to the following schema:
+We save cleaned shot records in `shots.parquet` with these fields:
 
 | Column | Type | Description | Source / Mapping |
 |---|---|---|---|
@@ -94,10 +100,10 @@ Normalized records written to `shots.parquet` conform to the following schema:
 | `location` | `object` | Home (`H`) or Away (`A`) | `raw.LOCATION` |
 
 #### Leakage Prevention Invariants:
-1. **Outcome Columns Dropped**: Fields containing future knowledge (`FGM`, `PTS`, `W`, `FINAL_MARGIN`) are explicitly removed during normalization in [`normalize_kaggle`](file:///Users/prannavc/Desktop/473/agentic-NBA-prediction-CMSC473/src/nba_shots/data.py#L84).
-2. **Chronological Whole-Date Splitting**: In [`assign_splits`](file:///Users/prannavc/Desktop/473/agentic-NBA-prediction-CMSC473/src/nba_shots/data.py#L182), splits partition strictly along whole dates ($70\%$ train, $15\%$ validation, $15\%$ test). Games from the same date never cross partition boundaries:
+1. **Outcome Columns Dropped**: Fields containing future knowledge (`FGM`, `PTS`, `W`, `FINAL_MARGIN`) are explicitly removed during normalization in [`normalize_kaggle`](../src/nba_shots/data.py).
+2. **Chronological Whole-Date Splitting**: In [`assign_splits`](../src/nba_shots/data.py), splits partition strictly along whole dates ($70\%$ train, $15\%$ validation, $15\%$ test). Games from the same date never cross partition boundaries:
    $$\max(\text{Date}_{\text{train}}) < \min(\text{Date}_{\text{validation}}) \quad \text{and} \quad \max(\text{Date}_{\text{validation}}) < \min(\text{Date}_{\text{test}})$$
-3. **Player History Anti-Leakage**: [`add_player_history`](file:///Users/prannavc/Desktop/473/agentic-NBA-prediction-CMSC473/src/nba_shots/data.py#L230) aggregates prior attempts and makes strictly from games on *strictly earlier dates*. Shots taken earlier on the *same day* are excluded to prevent intra-day leakage. Smoothed make rate uses a fixed uninformative prior:
+3. **Player History Anti-Leakage**: [`add_player_history`](../src/nba_shots/data.py) aggregates prior attempts and makes strictly from games on *strictly earlier dates*. Shots taken earlier on the *same day* are excluded to prevent intra-day leakage. Smoothed make rate uses a fixed uninformative prior:
    $$\text{prior\_make\_rate} = \frac{\text{prior\_makes} + 1}{\text{prior\_attempts} + 2} \sim \text{Beta}(1, 1)$$
 
 ---
@@ -105,10 +111,11 @@ Normalized records written to `shots.parquet` conform to the following schema:
 ## 3. Computer Vision & Pose Geometry Specification
 
 ### 3.1 Frame Isolation Guarantee
-To avoid outcome or trajectory leakage, [`read_release_frame`](file:///Users/prannavc/Desktop/473/agentic-NBA-prediction-CMSC473/src/nba_shots/vision.py#L262) decodes strictly the single frame at `release_frame`. Follow-through frames, ball flight trajectories, and basket rim interactions are never passed to feature extractors.
+To avoid outcome or trajectory leakage, [`read_release_frame`](../src/nba_shots/vision.py) decodes strictly the single frame at `release_frame`. Follow-through frames, ball flight trajectories, and basket rim interactions are never passed to feature extractors.
 
 ### 3.2 2D Torso-Normalized Pose Math
-Broadcast camera feeds lack depth sensors and court calibration matrices. To produce scale-invariant and distance-invariant features from 2D pixel coordinates, all spatial measurements are normalized by the shooter's torso length:
+Broadcast video does not give us calibrated 3D positions. We divide image distances by the
+shooter's torso length to reduce the effect of camera zoom:
 
 1. **Keypoint Extraction**: 17 COCO keypoints $(x_i, y_i, c_i)$ with confidence $c_i \ge 0.50$.
 2. **Torso Reference Length ($T$)**:
@@ -132,7 +139,7 @@ Broadcast camera feeds lack depth sensors and court calibration matrices. To pro
      $$h_{\text{contest}} = \frac{y_{\text{shoulders}} - \min(y_{\mathbf{w1}}, y_{\mathbf{w2}})}{T}$$
 
 ### 3.3 Interactive Annotation Tool Architecture
-Implemented in [`src/nba_shots/annotate.py`](file:///Users/prannavc/Desktop/473/agentic-NBA-prediction-CMSC473/src/nba_shots/annotate.py):
+Implemented in [`src/nba_shots/annotate.py`](../src/nba_shots/annotate.py):
 - **Server**: Embedded `ThreadingHTTPServer` running locally on port `8765`.
 - **API Surface**:
   - `GET /api/shots`: Returns manifest queue with annotation statuses.
@@ -162,7 +169,8 @@ Implemented in [`src/nba_shots/annotate.py`](file:///Users/prannavc/Desktop/473/
   ```
 
 ### 4.2 Controlled Experimental Conditions
-To isolate the effect of multi-agent orchestration vs. additional compute/token budgets:
+We give the single LLM the same call budget to check whether any gain comes from the agent
+roles. These are the original four-call settings; actual budgets vary by study:
 
 | Condition | Total Calls | Architecture | Description |
 |---|---|---|---|

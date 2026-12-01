@@ -2,15 +2,10 @@
 
 ## Scope
 
-This report records a small, exploratory H1 computer-vision feasibility
-assessment. It does not establish that the video candidates are suitable
-for training or that visual features improve NBA shot prediction.
-
-Eight BasketEvent MP4 clips were selected from four NBA games for
-manual visual review. All eight were downloaded successfully and
-included in the preliminary verification log.
-
-The original 40-shot matching manifest was not modified.
+We reviewed eight downloaded BasketEvent clips from four games to see whether we could
+identify the shots and mark their releases. This was an early feasibility check: none was
+approved for CV training, and it did not test prediction performance. The original 40-shot
+matching manifest was kept unchanged.
 
 ## Video verification results
 

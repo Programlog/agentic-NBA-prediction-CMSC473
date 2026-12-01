@@ -2,8 +2,9 @@
 
 ## Research question
 
-Does a multi-agent LLM system improve NBA shot probability prediction compared
-with single-agent approaches when evaluated on the same basketball shots?
+Does a multi-agent LLM pipeline predict NBA shot success better than a single LLM given the
+same shot information? We tried several single-LLM controls on 30 validation shots before
+freezing the primary H2 test.
 
 ## Experimental setup
 
@@ -37,11 +38,8 @@ one shot each.
 
 ### Cache-assisted recovery
 
-The original execution records were backed up before recovery. The runner
-also archived the previous execution in `execution_history/`.
-
-The unchanged experiment configuration was rerun using the existing
-successful-prediction caches.
+We backed up the original run and kept it in `execution_history/`. Then we resumed with the
+same settings, reusing successful predictions from the cache and retrying the two failures.
 
 - Reused successful predictions: 148
 - Fresh predictions recovered: 2

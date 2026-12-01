@@ -4,17 +4,13 @@
 
 ## Motivation
 
-The project proposal describes specialized agents that analyze the available
-shot information from different perspectives before passing their outputs
-to a prediction agent that estimates shot-success probability. This follow-up
-experiment investigates whether explicitly summarizing disagreements among
-specialists helps the prediction agent combine their outputs.
+Our proposal gives each specialist a different view of the shot, then passes their outputs
+to a prediction agent. Here we ask whether showing that agent how much the specialists
+disagree helps it combine their predictions.
 
-The additional condition, `llm_multi_disagreement`, supplies specialist
-probability summary statistics (mean, range, and standard deviation) to the
-final aggregator. The comparison condition, `llm_multi`, uses the original
-multi-agent aggregation approach. The new condition was implemented on
-`feature/adaptive-aggregation` (commit `83dbab7`).
+The new `llm_multi_disagreement` condition adds the specialists' mean probability, range,
+and standard deviation. We compare it with the original `llm_multi` aggregator. The change
+was implemented on `feature/adaptive-aggregation` at `83dbab7`.
 
 ## Pilot setup
 
