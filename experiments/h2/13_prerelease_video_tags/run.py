@@ -191,6 +191,10 @@ def read_tags(work, selected, split, exploratory=False):
     review_path, tags_path = frame_paths(work, split)
     records = json.loads(tags_path.read_text())
     reviews = json.loads(review_path.read_text())
+    return validate_tag_records(records, reviews, selected, split, exploratory)
+
+
+def validate_tag_records(records, reviews, selected, split, exploratory=False):
     expected = set(selected.shot_id)
     if set(records) != set(reviews) or not set(reviews) <= expected:
         raise ValueError(f"Inconsistent {split} review or tag records")
