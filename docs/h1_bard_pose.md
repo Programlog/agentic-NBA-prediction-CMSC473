@@ -380,9 +380,20 @@ chart (no outcome columns). `python scripts/h1_bard_pose.py wasb_targets` writes
 `reports/h1_bard_pose/wasb_validation_targets.csv`; the run script requires it
 (`--targets`), prints the target on each strip ("TARGET: name (team), Q period clock") and adds
 `target_*` columns to the marking template; `shooter_correct` refers to this target. Result: 24
-clips have one earlier FGA, 1 (seq 10) has two (the earliest is used). **11 of the 25 targets
-are not jump shots** by the `ACTION_TYPE` rule (layups, a hook, a finger roll); they stay in,
-since the target is defined by position in the clip, not by shot type.
+clips have one earlier FGA, 1 (seq 10) has two (the earliest is used). **10 of the 25 targets
+are not jump shots** by the NSVA `ACTION_TYPE` rule (`Jump Shot|Fadeaway|Pullup|Step Back`):
+layups, a hook, a finger roll. They stay in, since the target is defined by position in the
+clip, not by shot type. (Correction, 2026-12-03, before the run: an earlier version of this
+paragraph said 11, a hand count that wrongly put seq 21's "Driving Floating Jump Shot" among
+the non-jump shots; the rule counts it as a jump shot. 15 jump, 10 non-jump.)
+
+**Descriptive secondary (owner's request, 2026-12-03, registered before the run).** The three
+criteria are also reported separately for the **15 jump-shot targets** and the **10 non-jump
+targets** (split by the rule above on `target_action_type`): release found (of 15 / of 10),
+within 3 frames and correct shooter (each of the clips with a release in that group). These are
+descriptive only, with no pass/fail; **the pass/fail decision stays on all 25** as planned. The
+owner's request said 14 / 11, following the miscount above; the frozen rule's split is used.
+Computed by the same `score` command.
 
 **Accepted by the owner (2026-12-03, same message):** the marking rule below (applied to the
 redefined target), the fixed 12 px ball width, and the release search decoding up to release + 4

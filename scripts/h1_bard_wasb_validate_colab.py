@@ -510,11 +510,11 @@ def write_template(clips: pd.DataFrame, out: Path) -> None:
 FOUND_MIN, FRAME_TOL, TIMING_MIN, SHOOTER_MIN = 20, 3, 0.70, 0.85  # pre-registered
 
 
-def score(path: str) -> dict:
-    """The three pre-registered criteria. 'not in strip' counts as more than 3 frames off."""
-    m = pd.read_csv(path, dtype=str).fillna("")
-    if len(m) != 25:
-        raise RuntimeError(f"expected 25 clips, got {len(m)}")
+JUMP_RULE = "Jump Shot|Fadeaway|Pullup|Step Back"  # the NSVA ACTION_TYPE rule (case-sensitive)
+
+
+def _criteria(m: pd.DataFrame) -> dict:
+    """Counts and shares for the three criteria on a set of marked clips."""
     found = m.loc[m.release_found.str.strip().str.lower().eq("yes")]
     marks = found.my_release_frame.str.strip().str.lower()
     shooter = found.shooter_correct.str.strip().str.lower()
@@ -527,17 +527,35 @@ def score(path: str) -> dict:
     detected = pd.to_numeric(found.detected_release_frame_30fps)
     within = (numeric - detected).abs().le(FRAME_TOL) & numeric.notna()
     n = len(found)
-    res = {
-        "release_found": f"{n} of 25",
-        "c1_pass": n >= FOUND_MIN,
+    return {
+        "clips": len(m),
+        "release_found": f"{n} of {len(m)}",
+        "release_found_share": n / len(m) if len(m) else None,
         "within_3_frames": f"{int(within.sum())} of {n}",
         "within_3_share": float(within.mean()) if n else None,
-        "c2_pass": bool(n and within.mean() >= TIMING_MIN),
         "shooter_correct": f"{int(shooter.eq('yes').sum())} of {n}",
         "shooter_share": float(shooter.eq("yes").mean()) if n else None,
-        "c3_pass": bool(n and shooter.eq("yes").mean() >= SHOOTER_MIN),
     }
+
+
+def score(path: str) -> dict:
+    """The three pre-registered criteria on all 25 clips (the decision). 'not in strip' counts as
+    more than 3 frames off. Descriptive secondary (owner, 2026-12-03, before the run): the same
+    three criteria for jump-shot and non-jump targets separately; no pass/fail there."""
+    m = pd.read_csv(path, dtype=str).fillna("")
+    if len(m) != 25:
+        raise RuntimeError(f"expected 25 clips, got {len(m)}")
+    res = _criteria(m)
+    n = int(res["release_found"].split()[0])
+    res["c1_pass"] = n >= FOUND_MIN
+    res["c2_pass"] = bool(n and res["within_3_share"] >= TIMING_MIN)
+    res["c3_pass"] = bool(n and res["shooter_share"] >= SHOOTER_MIN)
     res["all_pass"] = res["c1_pass"] and res["c2_pass"] and res["c3_pass"]
+    jump = m.target_action_type.str.contains(JUMP_RULE)
+    if (jump.sum(), (~jump).sum()) != (15, 10):
+        raise RuntimeError(f"expected 15 jump / 10 non-jump targets, got {jump.sum()}")
+    res["descriptive_jump_targets"] = _criteria(m.loc[jump])
+    res["descriptive_nonjump_targets"] = _criteria(m.loc[~jump])
     print(json.dumps(res, indent=1))
     return res
 
