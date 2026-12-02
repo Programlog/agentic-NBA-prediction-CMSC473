@@ -426,7 +426,57 @@ def wasb_validation_set() -> None:
     )
 
 
+def wasb_validation_targets() -> None:
+    """Owner's change of 2026-12-03 (before any validation output): each listed clip's target is
+    the FIRST FGA in the clip, i.e. the earliest of the earlier FGAs that made the coverage rule
+    exclude the listed shot (same period, earlier in play-by-play order, at most COVER_SECONDS of
+    game clock before it; either team). Same rule as link_game; shot chart only, no outcomes."""
+    clips = pd.read_csv(OUT / "wasb_validation_clips.csv", dtype={"game_id": str})
+    if not clips.shot_id.str.startswith("nba:00224").all():
+        raise RuntimeError("targets are defined for regular-season (shot-chart) clips only")
+    chart = pd.read_parquet(NBA / "league_shots_blind.parquet")
+    rows = []
+    for s in clips.itertuples():
+        game = chart.loc[chart.GAME_ID.eq(s.game_id)].copy()
+        plays = game_plays(s.game_id).sort_values("actionId")
+        order = plays.drop_duplicates("actionNumber").reset_index(drop=True)
+        position = dict(zip(order.actionNumber, order.index))
+        game["pos"] = game.GAME_EVENT_ID.map(lambda v: position.get(int(v), -1))
+        game["t"] = 60.0 * game.MINUTES_REMAINING + game.SECONDS_REMAINING
+        me = game.set_index("shot_id").loc[s.shot_id]
+        gap = game.t - me.t  # clock counts down: earlier shots have more time left
+        earlier = game.loc[
+            game.PERIOD.eq(me.PERIOD)
+            & game.pos.lt(me.pos)
+            & game.shot_id.ne(s.shot_id)
+            & gap.ge(0)
+            & gap.le(COVER_SECONDS)
+        ].sort_values("pos")
+        if earlier.empty:
+            raise RuntimeError(f"{s.shot_id} has no earlier FGA; it should not be in the list")
+        t = earlier.iloc[0]
+        rows.append(
+            {
+                "seq": s.seq,
+                "shot_id": s.shot_id,
+                "n_earlier_fga": len(earlier),
+                "target_shot_id": t.shot_id,
+                "target_shooter": t.PLAYER_NAME,
+                "target_team": t.TEAM_NAME,
+                "target_period": int(t.PERIOD),
+                "target_clock": f"{int(t.MINUTES_REMAINING)}:{int(t.SECONDS_REMAINING):02d}",
+                "target_action_type": t.ACTION_TYPE,
+            }
+        )
+    out = pd.DataFrame(rows)
+    out.to_csv(OUT / "wasb_validation_targets.csv", index=False)
+    print(out.to_string(index=False))
+
+
 if __name__ == "__main__":
-    {"cohort": cohort, "validation": validation_set, "wasb_validation": wasb_validation_set}[
-        sys.argv[1]
-    ]()
+    {
+        "cohort": cohort,
+        "validation": validation_set,
+        "wasb_validation": wasb_validation_set,
+        "wasb_targets": wasb_validation_targets,
+    }[sys.argv[1]]()

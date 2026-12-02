@@ -286,7 +286,7 @@ def find_release(frames: base.Frames, track: BallTrack, pose: Pose) -> dict:
 # ---------------------------------------------------------------- strips
 
 
-def write_strip(path: Path, rec: dict, out: Path) -> None:
+def write_strip(path: Path, rec: dict, out: Path, caption: str = "") -> None:
     """Full frame at r (shooter boxed) + shooter-area crops for r-5 .. r+5 at 30 fps, each
     labelled with its 30 fps frame number. No frame after r+5 is decoded."""
     import cv2
@@ -337,6 +337,9 @@ def write_strip(path: Path, rec: dict, out: Path) -> None:
     cv2.putText(
         full, f"frame {r30} (30 fps), detected release", (12, 40), 0, 1.1, (255, 255, 255), 2
     )
+    if caption:
+        cv2.putText(full, caption, (12, 84), 0, 1.1, (0, 0, 0), 5)
+        cv2.putText(full, caption, (12, 84), 0, 1.1, (255, 255, 255), 2)
     cv2.imwrite(str(out), np.vstack([full, *rows]))
 
 
@@ -361,6 +364,15 @@ def check_list(clips: pd.DataFrame, smoke: bool) -> None:
         raise RuntimeError("the earlier 25 Cup final validation clips may not be used here")
 
 
+def caption(row) -> str:
+    """Strip caption naming the validation target (first FGA in the clip)."""
+    if not hasattr(row, "target_shooter"):
+        return ""
+    return (
+        f"TARGET: {row.target_shooter} ({row.target_team}), Q{row.target_period} {row.target_clock}"
+    )
+
+
 def process(row, wasb: Wasb, pose: Pose, scratch: Path, strips: Path) -> dict:
     t0 = time.perf_counter()
     path, waited = base.download(row.clip_id, scratch)
@@ -381,12 +393,20 @@ def process(row, wasb: Wasb, pose: Pose, scratch: Path, strips: Path) -> dict:
                 track = BallTrack(frames, wasb)
                 rec.update(find_release(frames, track, pose))
                 rec["wasb_last_fine_frame"] = track.max_fine
+                if rec.get("release_frame") is not None:
+                    # stage 3 sensitivity flag: did the search decode past release + 2 (30 fps)?
+                    r30 = rec["release_frame"] // frames.fine_step
+                    rec["search_past_r2"] = bool(
+                        track.max_fine > r30 + base.LOOKAHEAD
+                        or rec["last_frame_decoded"]
+                        > rec["release_frame"] + base.LOOKAHEAD * frames.fine_step
+                    )
             frames.close()
             if rec.get("release_frame") is not None:
                 step = max(1, round(rec["fps"] / base.FINE_FPS))
                 rec["release_frame_30fps"] = rec["release_frame"] // step
                 name = f"{row.seq:02d}_{row.shot_id.replace(':', '_')}.png"
-                write_strip(path, rec, strips / name)
+                write_strip(path, rec, strips / name, caption(row))
                 rec["strip"] = name
     finally:
         path.unlink(missing_ok=True)
@@ -400,6 +420,13 @@ def run(args) -> None:
     if args.seqs:
         clips = clips.loc[clips.seq.isin([int(s) for s in args.seqs.split(",")])]
     check_list(clips, args.smoke)
+    if args.targets:
+        targets = pd.read_csv(args.targets)
+        clips = clips.merge(targets, on=["seq", "shot_id"], how="left", validate="one_to_one")
+        if clips.target_shot_id.isna().any():
+            raise RuntimeError("every validation clip needs a target (first FGA in the clip)")
+    elif not args.smoke:
+        raise RuntimeError("--targets is required for the validation run")
     out, scratch = Path(args.out), Path(args.scratch)
     (out / "clips").mkdir(parents=True, exist_ok=True)
     (out / "strips").mkdir(parents=True, exist_ok=True)
@@ -437,6 +464,16 @@ def run(args) -> None:
     write_template(clips, out)
 
 
+TARGET_COLS = [
+    "target_shooter",
+    "target_team",
+    "target_period",
+    "target_clock",
+    "target_shot_id",
+    "target_action_type",
+]
+
+
 def write_template(clips: pd.DataFrame, out: Path) -> None:
     rows = []
     for row in clips.itertuples():
@@ -452,16 +489,14 @@ def write_template(clips: pd.DataFrame, out: Path) -> None:
                 "my_release_frame": "",
                 "shooter_correct": "",
                 "notes": "",
+                **{k: getattr(row, k, "") for k in TARGET_COLS},
                 "seq": row.seq,
-                "shot_id": row.shot_id,
+                "listed_shot_id": row.shot_id,
                 "status": rec["status"],
                 "detected_release_frame_30fps": rec.get("release_frame_30fps", ""),
                 "strip": rec.get("strip", ""),
                 "wasb_ball_rate": rec.get("wasb_ball_rate"),
-                "shooter": getattr(row, "shooter", ""),
-                "team": getattr(row, "team", ""),
-                "period": getattr(row, "period", ""),
-                "clock": getattr(row, "clock", ""),
+                "search_past_r2": rec.get("search_past_r2", ""),
             }
         )
     table = pd.DataFrame(rows)
@@ -518,6 +553,7 @@ def main() -> None:
     r.add_argument("--scratch", default="/content/scratch")
     r.add_argument("--device", default=None)
     r.add_argument("--seqs", default=None, help="comma-separated seqs (smoke test)")
+    r.add_argument("--targets", default=None, help="wasb_validation_targets.csv")
     r.add_argument("--smoke", action="store_true", help="earlier Cup final clips 0-8 only")
     s = sub.add_parser("score")
     s.add_argument("marks")

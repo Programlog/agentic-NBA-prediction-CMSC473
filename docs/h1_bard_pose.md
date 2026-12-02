@@ -164,7 +164,9 @@ the shot.
   pass 2 looked; no feature uses them. Each shot file stores `pass1_candidate_frame` and
   `release_frame`; stage 3 reports how often c > r + 4 source frames (pass 1 looked past
   release + 2 frames at 30 fps) and, as accepted by the owner, repeats the primary comparison
-  without those shots as a sensitivity analysis.
+  without those shots as a sensitivity analysis. If WASB is frozen (see "WASB validation"), a
+  second sensitivity rerun excludes shots whose release search decoded past release + 2 frames
+  (`search_past_r2`).
 - Statuses kept visible: `ok`, `no_candidate`, `no_release`, `release_no_shooter`,
   `placeholder`, `decode_failed`.
 
@@ -366,11 +368,29 @@ only.
   shot or clip and any of the earlier 25 (the 9 already processed are allowed only with
   `--smoke`).
 
-*Caveat (a feature of the owner's pool rule).* Pool A clips by definition can contain an earlier
-FGA (within 12.5 s) before the target shot; cohort clips cannot. The rule takes the first
-release in the clip, so on some validation clips it may correctly find the *earlier* shot, which
-counts against criteria 2-3 under the marking rule below. This makes the validation, if
-anything, stricter than the cohort.
+**Change of target (owner's decision, 2026-12-03, recorded before any validation output
+existed; the list itself is unchanged).** *Reason:* every listed clip was excluded because it
+contains an earlier FGA, and the release rule takes the **first** qualifying release in the
+clip, so marking the listed (later, excluded) shot would test a case the real cohort never has
+(cohort clips have no earlier FGA). *Change:* each clip's **validation target is the first FGA
+in the clip**: among the FGAs that made the coverage rule exclude the listed shot (same period,
+earlier in play-by-play order, at most 12.5 s of game clock before it, either team), the
+earliest in play-by-play order. Its shooter, team, period and clock come from the blind shot
+chart (no outcome columns). `python scripts/h1_bard_pose.py wasb_targets` writes
+`reports/h1_bard_pose/wasb_validation_targets.csv`; the run script requires it
+(`--targets`), prints the target on each strip ("TARGET: name (team), Q period clock") and adds
+`target_*` columns to the marking template; `shooter_correct` refers to this target. Result: 24
+clips have one earlier FGA, 1 (seq 10) has two (the earliest is used). **11 of the 25 targets
+are not jump shots** by the `ACTION_TYPE` rule (layups, a hook, a finger roll); they stay in,
+since the target is defined by position in the clip, not by shot type.
+
+**Accepted by the owner (2026-12-03, same message):** the marking rule below (applied to the
+redefined target), the fixed 12 px ball width, and the release search decoding up to release + 4
+frames (30 fps). Because of the last, **stage 3 adds a sensitivity rerun**: the primary
+comparison (BP - B, jump shots) is repeated excluding shots whose release search decoded any
+frame later than release + 2 (30 fps). Each shot file records this as `search_past_r2` (true
+when WASB's last decoded 30 fps frame is beyond r + 2 or the decoder went past r + 2 frames).
+This is in addition to the existing pass 1 / pass 2 gap sensitivity analysis.
 
 **Pass thresholds (unchanged).** Release found on **>= 20 of 25**; detected release within **3
 frames (30 fps)** of the hand mark on **>= 70%** of the clips with a release ("not in strip"
@@ -433,6 +453,7 @@ drive.mount('/content/drive')
 # 5. Run the 25 validation clips (resumable)
 !cd /content/repo && python scripts/h1_bard_wasb_validate_colab.py run \
     --clips reports/h1_bard_pose/wasb_validation_clips.csv \
+    --targets reports/h1_bard_pose/wasb_validation_targets.csv \
     --wasb-src /content/WASB-SBDT/src \
     --wasb-weights /content/wasb_basketball_best.pth.tar \
     --out /content/drive/MyDrive/bard_wasb_val \
@@ -444,7 +465,8 @@ drive.mount('/content/drive')
 import pandas as pd
 t = pd.read_csv('/content/drive/MyDrive/bard_wasb_val/marking_template.csv')
 print(len(t), 'clips;', (t.release_found == 'yes').sum(), 'with a release')
-print(t[['seq', 'clip_id', 'status', 'detected_release_frame_30fps', 'wasb_ball_rate']])
+print(t[['seq', 'clip_id', 'status', 'detected_release_frame_30fps', 'wasb_ball_rate',
+         'target_shooter', 'target_clock']])
 ```
 
 Outputs in Drive `bard_wasb_val/`: `clips/*.json` (one per clip: status, frames, ball-found
@@ -457,8 +479,10 @@ Open `marking_template.csv` and, for each row with `release_found = yes`, the PN
 `strip`. The strip's top panel is the full frame at the detected release (green box = chosen
 shooter, cyan box = the area shown below); the tiles below show that area for 30 fps frames r-5
 to r+5, each labelled with its 30 fps frame number (the detected frame says "(detected)").
-The target shot is the one by `shooter` (`team`) at `period` / `clock` (game clock on the
-scorebug).
+The target shot is the **first FGA in the clip**: the one by `target_shooter` (`target_team`)
+at `target_period` / `target_clock` (game clock on the scorebug), also printed on the strip as
+"TARGET: ...". `listed_shot_id` is the later shot that put the clip on the list; ignore it when
+marking.
 - `my_release_frame`: the label of the **first tile in which the ball has left the target
   shooter's hand(s)** (no longer touching either hand). If that moment is not in the strip,
   or the strip shows a different shot or a pass/dribble rather than the target shot's release,
