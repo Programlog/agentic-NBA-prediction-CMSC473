@@ -452,9 +452,17 @@ def leak_checks(pool: pd.DataFrame, excluded: dict) -> dict:
         "make_rate_not_found": float(pool.loc[~found, "y_true"].mean()),
         "release_minus_chart_s_by_outcome": timing.describe().to_dict(orient="index"),
         "flag_timing": bool(abs(medians.get(1, np.nan) - medians.get(0, np.nan)) > 0.2),
+        # A few chart rows have a blank shot distance (none in part 1): those pairs are left out
+        # of the correlation and counted.
         "hoop_dist_vs_shot_distance_spearman": float(
-            spearmanr(pool.loc[found, "hoop_dist_ft"], pool.loc[found, "shot_distance"]).statistic
+            spearmanr(
+                pool.loc[found, "hoop_dist_ft"],
+                pool.loc[found, "shot_distance"],
+                nan_policy="omit",
+            ).statistic
         ),
+        "shot_distance_blank_with_release": int(pool.loc[found, "shot_distance"].isna().sum()),
+        "shot_distance_blank_all": int(pool["shot_distance"].isna().sum()),
         "hoop_dist_minus_shot_distance_median_ft": float(
             (pool.loc[found, "hoop_dist_ft"] - pool.loc[found, "shot_distance"]).median()
         ),
