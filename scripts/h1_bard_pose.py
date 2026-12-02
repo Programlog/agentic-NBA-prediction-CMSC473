@@ -1,0 +1,310 @@
+"""BARD (2024-25) held-out pose study, exploratory and time-boxed. Plan: docs/h1_bard_pose.md.
+
+    python scripts/h1_bard_pose.py cohort    # stage 1: link, exclusions, split, ordered shot list
+
+Stage 1 reads no outcome:
+- BARD: only the clip URL's GameID / GameEventID and the HF path are parsed. The `actions` labels
+  (result, players, actions) and the URL's `title` text are never parsed or used.
+- Shot charts (59 games and the whole league) and play-by-play: outcome columns are split into
+  data/bard/sealed/ on arrival and never read by this command.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path("data/bard")
+HF = ROOT / "hf"
+NBA = ROOT / "nba"
+SEALED = ROOT / "sealed"
+WORK = Path("artifacts/bard_pose")
+OUT = Path("reports/h1_bard_pose")
+SEASON = "2024-25"
+CHART_OUTCOMES = ["SHOT_MADE_FLAG", "EVENT_TYPE"]
+PBP_BLIND = ["gameId", "actionId", "actionNumber", "period", "clock", "teamId", "personId"]
+PBP_BLIND += ["isFieldGoal"]
+JUMP_RULE = "Jump Shot|Fadeaway|Pullup|Step Back"  # the NSVA script's ACTION_TYPE rule
+FALLBACK_EVENTS = 3  # link to a clip on one of the next 3 play-by-play events (same period)
+COVER_SECONDS = 12.0  # another FGA within this game-clock distance counts as in the clip
+PER_GAME_CAP = 70
+TRAIN_FRACTION = 0.7  # earliest ~70% of games by date train (see split_games)
+CUP_FINAL = "0062400001"
+
+
+# ---------------------------------------------------------------- sources (blind)
+
+
+def bard_clips() -> pd.DataFrame:
+    """Clip ID (HF path), game ID, event ID. Labels and URL titles are never parsed."""
+    urls = pd.read_csv(HF / "dataset.csv", sep=";", usecols=["urls"])
+    paths = pd.read_csv(HF / "dataset_paths.csv", sep=";", usecols=["urls"])
+    table = pd.DataFrame(
+        {
+            "clip_id": paths.urls,
+            "game_id": urls.urls.str.extract(r"GameID=(\d{10})")[0],
+            "anchor_event": urls.urls.str.extract(r"GameEventID=(\d+)")[0].astype(int),
+        }
+    )
+    folder_game = table.clip_id.str.extract(r"-(\d{10})/")[0]
+    if len(urls) != len(paths) or not folder_game.eq(table.game_id).all():
+        raise RuntimeError("dataset.csv and dataset_paths.csv are not row-aligned")
+    if table.duplicated(["game_id", "anchor_event"]).any():
+        raise RuntimeError("two BARD clips share a (game, event) anchor")
+    return table
+
+
+def _retry(call, what: str):
+    for attempt in range(20):
+        try:
+            return call()
+        except Exception as error:  # network: wait and retry the same request
+            print("retry", what, attempt, type(error).__name__, flush=True)
+            time.sleep(min(60, 10 * (attempt + 1)))
+    raise RuntimeError(f"retries exhausted for {what}")
+
+
+def league_chart() -> pd.DataFrame:
+    """Every 2024-25 regular-season FGA (whole league), outcome columns sealed on arrival."""
+    from nba_api.stats.endpoints import shotchartdetail
+
+    blind = NBA / "league_shots_blind.parquet"
+    if not blind.exists():
+        NBA.mkdir(parents=True, exist_ok=True)
+        SEALED.mkdir(parents=True, exist_ok=True)
+        # The endpoint caps a response near 100k rows, so fetch one calendar month at a time.
+        parts = []
+        for start in pd.date_range("2024-10-01", "2025-04-01", freq="MS"):
+            end = start + pd.offsets.MonthEnd(0)
+            part = _retry(
+                lambda s=start, e=end: shotchartdetail.ShotChartDetail(
+                    team_id=0,
+                    player_id=0,
+                    season_nullable=SEASON,
+                    context_measure_simple="FGA",
+                    season_type_all_star="Regular Season",
+                    date_from_nullable=s.strftime("%m/%d/%Y"),
+                    date_to_nullable=e.strftime("%m/%d/%Y"),
+                    timeout=180,
+                ).shot_chart_detail.get_data_frame(),
+                f"league chart {start:%Y-%m}",
+            )
+            print("league chart", f"{start:%Y-%m}", len(part), flush=True)
+            if len(part) >= 90_000:
+                raise RuntimeError("a monthly chunk is near the row cap")
+            parts.append(part)
+            time.sleep(1)
+        raw = pd.concat(parts, ignore_index=True)
+        raw["GAME_ID"] = raw.GAME_ID.astype(str).str.zfill(10)
+        raw["shot_id"] = "nba:" + raw.GAME_ID + ":" + raw.GAME_EVENT_ID.astype(str)
+        raw[["shot_id", *CHART_OUTCOMES]].to_parquet(
+            SEALED / "league_outcomes.parquet", index=False
+        )
+        raw.drop(columns=CHART_OUTCOMES).to_parquet(blind, index=False)
+    shots = pd.read_parquet(blind)
+    if set(CHART_OUTCOMES) & set(shots):
+        raise RuntimeError("blind shot chart carries outcome columns")
+    if shots.shot_id.duplicated().any():
+        raise RuntimeError("duplicate shot IDs in the league chart")
+    return shots
+
+
+def game_plays(game_id: str) -> pd.DataFrame:
+    """One game's play-by-play (v3): order, period, clock, team, player. Everything else sealed."""
+    from nba_api.stats.endpoints import playbyplayv3
+
+    blind = NBA / f"{game_id}_plays_blind.parquet"
+    if not blind.exists():
+        raw = _retry(
+            lambda: playbyplayv3.PlayByPlayV3(game_id=game_id, timeout=60).get_data_frames()[0],
+            f"plays {game_id}",
+        )
+        raw.to_parquet(SEALED / f"{game_id}_plays_full.parquet", index=False)
+        raw[PBP_BLIND].to_parquet(blind, index=False)
+        time.sleep(0.6)
+    plays = pd.read_parquet(blind)
+    if set(plays) != set(PBP_BLIND):
+        raise RuntimeError("blind play-by-play carries extra columns")
+    return plays
+
+
+def clock_seconds(clock: pd.Series) -> pd.Series:
+    """'PT06M11.00S' -> 371.0 seconds remaining in the period."""
+    parts = clock.str.extract(r"PT(\d+)M([\d.]+)S")
+    return parts[0].astype(float) * 60 + parts[1].astype(float)
+
+
+# ---------------------------------------------------------------- linking and exclusions
+
+
+def link_game(shots: pd.DataFrame, plays: pd.DataFrame, clips: pd.DataFrame) -> pd.DataFrame:
+    """One rule for every FGA of one game: direct event match, else the first of the next 3
+    play-by-play events (same period) that anchors a BARD clip. Then coverage."""
+    plays = plays.sort_values("actionId")
+    order = plays.drop_duplicates("actionNumber")[["actionNumber", "period", "clock"]]
+    order = order.assign(t=clock_seconds(order.clock)).reset_index(drop=True)
+    position = dict(zip(order.actionNumber, order.index))
+    anchors = set(clips.anchor_event)
+    clip_of = dict(zip(clips.anchor_event, clips.clip_id))
+
+    rows = []
+    for s in shots.itertuples():
+        e = int(s.GAME_EVENT_ID)
+        rec = {"shot_id": s.shot_id, "anchor_event": None, "link": "none", "link_steps": None}
+        if e in anchors:
+            rec.update(anchor_event=e, link="direct", link_steps=0)
+        elif e not in position:
+            rec["link"] = "not_in_pbp"
+        else:
+            i = position[e]
+            for k in range(1, FALLBACK_EVENTS + 1):
+                if i + k >= len(order) or order.period[i + k] != s.PERIOD:
+                    break
+                nxt = int(order.actionNumber[i + k])
+                if nxt in anchors:
+                    rec.update(anchor_event=nxt, link="next_event", link_steps=k)
+                    break
+        rec["clip_id"] = clip_of.get(rec["anchor_event"])
+        rows.append(rec)
+    out = shots.merge(pd.DataFrame(rows), on="shot_id", validate="one_to_one")
+
+    # Coverage, from the shot chart's clock and the play-by-play order only.
+    t_shot = 60.0 * out.MINUTES_REMAINING + out.SECONDS_REMAINING
+    anchor_t = dict(zip(order.actionNumber, order.t))
+    covered, shared = [], out.clip_id.notna() & out.clip_id.duplicated(keep=False)
+    for idx, s in out.iterrows():
+        if s.clip_id is None or pd.isna(s.clip_id):
+            covered.append(None)
+            continue
+        same = out.loc[out.PERIOD.eq(s.PERIOD) & out.shot_id.ne(s.shot_id)]
+        ts = t_shot[same.index]
+        near = ((ts - t_shot[idx]).abs() <= COVER_SECONDS) | (
+            (ts - anchor_t.get(s.anchor_event, t_shot[idx])).abs() <= COVER_SECONDS
+        )
+        lo, hi = position.get(int(s.GAME_EVENT_ID)), position.get(int(s.anchor_event))
+        between = (
+            same.GAME_EVENT_ID.map(lambda v: position.get(int(v), -1)).between(lo, hi)
+            if lo is not None and hi is not None
+            else pd.Series(False, index=same.index)
+        )
+        covered.append(bool((near | between).any() or shared[idx]))
+    out["covers_other_fga"] = covered
+    out["jump"] = out.ACTION_TYPE.str.contains(JUMP_RULE)
+    return out
+
+
+def split_games(chart: pd.DataFrame) -> dict[str, str]:
+    """Earliest dates train, the rest test; a date is never split. The boundary is the date
+    whose cumulative game count is closest to 70% of the games (ties: fewer train games)."""
+    dates = chart.groupby("GAME_ID").GAME_DATE.first()
+    counts = dates.value_counts().sort_index().cumsum()
+    target = TRAIN_FRACTION * len(dates)
+    last = min(counts.index, key=lambda d: (abs(counts[d] - target), counts[d]))
+    return {g: ("train" if d <= last else "test") for g, d in dates.items()}
+
+
+def processing_order(eligible: pd.DataFrame) -> pd.DataFrame:
+    """Seed-42 shuffle of the sorted eligible shot IDs; each game keeps its first 70."""
+    ids = sorted(eligible.shot_id)
+    perm = np.random.default_rng(42).permutation(len(ids))
+    shuffled = eligible.set_index("shot_id").loc[[ids[i] for i in perm]].reset_index()
+    rank = shuffled.groupby("GAME_ID").cumcount()
+    kept = shuffled.loc[rank < PER_GAME_CAP].reset_index(drop=True)
+    return kept.assign(seq=np.arange(len(kept)))
+
+
+def cohort() -> None:
+    WORK.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    clips = bard_clips()
+    games = sorted(g for g in clips.game_id.unique() if g.startswith("00224"))
+    if CUP_FINAL in games or len(games) != 59:
+        raise RuntimeError(f"expected 59 regular-season games, got {len(games)}")
+    league = league_chart()
+    chart = league.loc[league.GAME_ID.isin(games)].copy()
+    missing = sorted(set(games) - set(chart.GAME_ID))
+    if missing:
+        raise RuntimeError(f"league chart lacks BARD games {missing}")
+    # Cross-check against the per-game charts cached by the feasibility gate.
+    for path in sorted(NBA.glob("00224*_shots_blind.parquet")):
+        game = path.name[:10]
+        per_game = set(pd.read_parquet(path).shot_id)
+        if per_game != set(chart.loc[chart.GAME_ID.eq(game), "shot_id"]):
+            raise RuntimeError(f"league and per-game charts disagree for {game}")
+
+    linked = []
+    for game in games:
+        plays = game_plays(game)
+        linked.append(
+            link_game(
+                chart.loc[chart.GAME_ID.eq(game)],
+                plays,
+                clips.loc[clips.game_id.eq(game)],
+            )
+        )
+        print(game, "linked", flush=True)
+    table = pd.concat(linked, ignore_index=True)
+    fga_rows = 0
+    for game in games:  # every chart FGA must be a field-goal row in the play-by-play
+        plays = game_plays(game)
+        fg = set(plays.loc[plays.isFieldGoal.eq(1), "actionNumber"].astype(int))
+        ev = set(table.loc[table.GAME_ID.eq(game), "GAME_EVENT_ID"].astype(int))
+        fga_rows += len(ev & fg)
+    split = split_games(chart)
+    table["split"] = table.GAME_ID.map(split)
+    table["game_date"] = pd.to_datetime(table.GAME_DATE, format="%Y%m%d").dt.strftime("%Y-%m-%d")
+
+    linked_mask = table.clip_id.notna()
+    eligible_all = table.loc[linked_mask & table.covers_other_fga.eq(False)]
+    eligible_jump = eligible_all.loc[eligible_all.jump]
+    order_jump = processing_order(eligible_jump)
+    # Secondary (all shots): non-jump eligible shots, same shuffle and cap rule, appended after
+    # the whole jump list; processed only if the time budget is not used up by jump shots.
+    rest = processing_order(eligible_all.loc[~eligible_all.jump])
+    rest = rest.assign(seq=rest.seq + len(order_jump))
+    order = pd.concat([order_jump, rest], ignore_index=True)
+    keep = ["seq", "shot_id", "GAME_ID", "game_date", "split", "jump", "clip_id", "link"]
+    order = order[keep].rename(columns={"GAME_ID": "game_id"})
+    order.to_csv(OUT / "order.csv", index=False)
+
+    link_cols = ["shot_id", "GAME_ID", "split", "jump", "link", "link_steps", "anchor_event"]
+    table[[*link_cols, "clip_id", "covers_other_fga"]].to_csv(OUT / "link_table.csv", index=False)
+    by_split_games = pd.Series(split).value_counts().to_dict()
+    train_dates = table.loc[table.split.eq("train"), "game_date"]
+    test_dates = table.loc[table.split.eq("test"), "game_date"]
+    summary = {
+        "bard_clips": len(clips),
+        "regular_season_games": len(games),
+        "games_by_split": by_split_games,
+        "train_dates": [train_dates.min(), train_dates.max()],
+        "test_dates": [test_dates.min(), test_dates.max()],
+        "league_fga": len(league),
+        "league_games": int(league.GAME_ID.nunique()),
+        "bard_game_fga": len(table),
+        "fga_found_as_pbp_field_goal": fga_rows,
+        "link_counts": table.link.value_counts().to_dict(),
+        "link_rate": float(linked_mask.mean()),
+        "link_steps_fallback": table.link_steps.value_counts().sort_index().to_dict(),
+        "clips_linked_to_two_or_more_shots": int(
+            table.loc[linked_mask].clip_id.duplicated(keep=False).sum()
+        ),
+        "linked_covering_other_fga": int(table.covers_other_fga.eq(True).sum()),
+        "eligible_all": len(eligible_all),
+        "eligible_jump": len(eligible_jump),
+        "jump_share_of_linked": float(table.loc[linked_mask].jump.mean()),
+        "order_jump": len(order_jump),
+        "order_jump_by_split": order_jump.split.value_counts().to_dict(),
+        "order_nonjump": len(rest),
+        "eligible_jump_per_game": eligible_jump.groupby("GAME_ID").size().describe().to_dict(),
+    }
+    (OUT / "cohort_summary.json").write_text(json.dumps(summary, indent=1, default=str))
+    print(json.dumps(summary, indent=1, default=str))
+
+
+if __name__ == "__main__":
+    {"cohort": cohort}[sys.argv[1]]()
