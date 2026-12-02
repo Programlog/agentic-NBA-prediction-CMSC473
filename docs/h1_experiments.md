@@ -471,6 +471,13 @@ scoring. Script: `scripts/h1_round4.py`; output `reports/basketevent_h1_round4/`
   leakage and this artifact are removed, the boxes show no detectable development gain (about
   -0.0004, interval includes zero). A box-only at-release detector was not achieved.
 
+## 32. NSVA pose pilot, 2018-19 (separate study; stopped at the feasibility gate)
+
+- **Why:** test YOLO pose on held-out games, which BasketEvent's video cannot reach (section 18).
+- **What happened:** NSVA links 98.7% of shot-chart FGAs one-to-one to a clip, but all 10 sampled
+  clips downloaded as NBA.com's identical "VIDEO NOT AVAILABLE" placeholder (needed 8 of 10 real
+  clips). Stopped before any plan, model or outcome. Details: `h1_nsva_pose.md`.
+
 ## What is left
 
 - Optional: recover the multi-shot clips with the leak audit, to tighten the interval.
