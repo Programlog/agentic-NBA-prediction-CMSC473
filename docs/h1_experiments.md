@@ -478,6 +478,21 @@ scoring. Script: `scripts/h1_round4.py`; output `reports/basketevent_h1_round4/`
   clips downloaded as NBA.com's identical "VIDEO NOT AVAILABLE" placeholder (needed 8 of 10 real
   clips). Stopped before any plan, model or outcome. Details: `h1_nsva_pose.md`.
 
+## 33. BARD feasibility check, 2024-25 (separate study; feasibility only)
+
+- **Why:** find a held-out video source with real footage after NSVA's placeholder failure.
+- **Source:** the BARD authors' own Hugging Face dataset (`GabrieleGiudici/BARD`, ungated,
+  CC BY 4.0, 24,692 NBA.com event clips, 182 GB). The repo's alternative NBA.com scraper needs
+  browser cookies and was not used.
+- **Gates:** A real video 10/10 (720p, 60 fps, no placeholder); B link 10/10 one-to-one to the
+  2024-25 shot chart on GameID + GameEventID (6 direct, 4 rebound-anchored clips via the previous
+  FGA; shot type and jersey agree on all 10); C 9,513 shot clips from 60 games, all with a result
+  field (values not read). CPU timing: about 72 s per shot (2.5 s per frame for pose + ball).
+- **Decision:** go, with conditions: confirm the HF source; validate the link at scale; keep the
+  label structure (rebound entries) and the on-screen score out of cohort selection and features;
+  GPU or a pre-registered subsample. No plan, model or outcome yet. Details:
+  `h1_bard_feasibility.md`.
+
 ## What is left
 
 - Optional: recover the multi-shot clips with the leak audit, to tighten the interval.
