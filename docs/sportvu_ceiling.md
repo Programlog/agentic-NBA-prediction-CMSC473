@@ -174,3 +174,6 @@ What tracking itself shows:
 only about 0.003, because most of what predicts a make is already in shot location, type and
 shooter. Broadcast boxes recover about half of that, so H1's small effect sizes reflect the
 problem, not only the measurement.
+
+**Part 2** ([docs/sportvu_ceiling_2.md](sportvu_ceiling_2.md)): the frozen pipeline on 553 fresh games confirms the gain
+(-0.0025, 1.1%; pooled -0.0026), and adds the extras' own effect, a feature ablation and a learning curve.

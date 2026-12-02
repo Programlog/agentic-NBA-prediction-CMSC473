@@ -140,3 +140,210 @@ cohort, with the fresh and part-1 games also shown separately.
   ablation bars, learning curve). Commits are pushed after each analysis.
 - **No test split:** none exists for this cohort. There is no tuning, and no features beyond
   part 1's 11.
+
+
+## Results
+
+`scripts/sportvu_ceiling_2.py`; outputs in `reports/sportvu_ceiling_2/` (`summary.json`,
+`confirmation.csv`, `extras.csv`, `ablation.csv`, `learning_curve.csv`, `defender_gradient.csv`,
+`effect_intervals.png`, `ablation.png`, `learning_curve.png`).
+
+### Games processed
+
+| | Games |
+|---|---|
+| Fresh games selected (N) | 556 |
+| Excluded: empty archive, no tracking JSON | 3 (`01.14.2016.CHI.at.PHI`, `01.14.2016.DET.at.MEM`, `01.23.2016.UTA.at.WAS`) |
+| Usable fresh games | **553** (2015-10-27 to 2016-01-23) |
+| Of which: tracking JSON with no usable frames (all shots `no_tracking`) | 1 (`01.23.2016.CHI.at.CLE`) |
+
+No game failed for network or rate-limit reasons. 632 distinct game IDs across part 1 (79) and
+part 2 (553), with none repeated. One archive has a malformed name in the source repository
+(`2016.NBA.Raw.SportVU.Game.Logs12.05.2015.BOS.at.SAS.7z`). It is a real, distinct game
+(0021500296) and was processed normally.
+
+**Fresh cohort:** 56,093 unblocked jump shots, make rate 37.7%. Forward-only CV scores blocks 1-4:
+45,270 shots in 447 games.
+
+### Leak checks (fresh cohort)
+
+| Check | Result |
+|---|---|
+| Status | ok 47,187; release not found 8,742; no tracking 164 |
+| Release found, misses vs makes | 84.0% vs 84.3%; difference +0.25 points [-0.37, +0.87] (**no flag**) |
+| Make rate, release found vs not | 37.8% vs 37.4% |
+| Release minus chart time, median (IQR) | misses 2.62 s (2.16-3.17), makes 2.54 s (2.06-3.14); difference 0.08 s < 0.2 s (**no flag**) |
+| Hoop distance at release vs chart distance | Spearman 0.929, median difference +0.46 ft (part 1: 0.93, +0.36 ft) |
+| Release more than 6.5 s before chart time (timeline gaps; kept) | 26 shots |
+
+89 fresh jump shots (69 with a release) have a blank chart `shot_distance`. Part 1 had none, and
+the correlation leaves those pairs out. It is a reporting fix inside the leak check only; the
+models see the column as before.
+
+### A. Confirmation (primary)
+
+| Comparison (Brier, negative = tracking better) | Part 2, fresh games | 95% interval | Seeds better | Relative to B | Part 1 (79 games) | Pooled (fixed effect) |
+|---|---|---|---|---|---|---|
+| **BS - B (primary)** | **-0.00251** | **-0.00295 to -0.00207** | 6 / 6 | 1.1% | -0.00332 [-0.00480, -0.00206] | -0.00258 [-0.00300, -0.00216] |
+| BS7 - B | -0.00235 | -0.00275 to -0.00191 | 6 / 6 | 1.0% | -0.00256 [-0.00381, -0.00140] | -0.00238 [-0.00278, -0.00198] |
+| BS10 - B | -0.00249 | -0.00293 to -0.00205 | 6 / 6 | 1.1% | -0.00315 [-0.00465, -0.00186] | -0.00255 [-0.00297, -0.00213] |
+
+Brier: B 0.22828, BS 0.22578.
+
+**Verdict: confirmed.** The whole interval is below 0. On seven times as many games, the gain is
+somewhat smaller than part 1's point estimate (1.1% vs 1.5% relative) but lies inside part 1's
+interval. Part 1's -0.0033 was on the high side of what tracking gives. The best estimate is the
+pooled -0.0026 (about 1.1%).
+
+![effect intervals](../reports/sportvu_ceiling_2/effect_intervals.png)
+
+### B. The 4 extra features' own effect (BS - BS7)
+
+The extras are `sv_def_ft`, `sv_def_closing_fps`, `sv_shooter_speed_fps` and `sv_release_z_ft`.
+
+| Games | BS - BS7 | 95% interval | Seeds better |
+|---|---|---|---|
+| Fresh (553 games) | -0.00015 | -0.00029 to -0.00001 | 6 / 6 |
+| Part 1 (79 games, cached predictions, no refit) | -0.00076 | -0.00131 to -0.00019 | 6 / 6 |
+
+The extras add a little on top of the T3 analogue: about 0.00015 on the fresh games, or 6% of
+BS's gain. Part 1's larger figure (0.00076) does not hold up. The seven T3-analogue features carry
+about 94% of what tracking gives here.
+
+### C. Feature ablation (exploratory)
+
+The table shows variant - BS on fresh games; positive means the removed features helped. "BS
+better" counts the seeds where full BS beat the variant.
+
+| Removed | Variant - BS | 95% interval | BS better (seeds) |
+|---|---|---|---|
+| **Defender group** (5) | **+0.00044** | +0.00025 to +0.00061 | 6 / 6 |
+| **Possession group** (3) | **+0.00035** | +0.00019 to +0.00052 | 6 / 6 |
+| **Shooter-movement group** (2) | **+0.00024** | +0.00006 to +0.00040 | 6 / 6 |
+| Release height (1) | +0.00002 | -0.00005 to +0.00009 | 3 / 6 |
+| `sv_shooter_speed_fps` | +0.00005 | -0.00007 to +0.00017 | 5 / 6 |
+| `sv_shooter_move_1s_ft` | +0.00005 | -0.00003 to +0.00012 | 5 / 6 |
+| `sv_touch_s3` | +0.00004 | -0.00006 to +0.00013 | 4 / 6 |
+| `sv_def_mean_1s_ft` | +0.00002 | -0.00004 to +0.00007 | 4 / 6 |
+| `sv_release_z_ft` | +0.00002 | -0.00005 to +0.00009 | 3 / 6 |
+| `sv_def_closing_fps` | +0.00001 | -0.00003 to +0.00004 | 4 / 6 |
+| `sv_second_def_ft` | -0.00000 | -0.00006 to +0.00005 | 3 / 6 |
+| `sv_catch_and_shoot3` | -0.00001 | -0.00004 to +0.00002 | 3 / 6 |
+| `sv_dribbles3` | -0.00002 | -0.00006 to +0.00003 | 3 / 6 |
+| `sv_def_ft` | -0.00002 | -0.00006 to +0.00002 | 2 / 6 |
+| `sv_def_min_1s_ft` | -0.00006 | -0.00011 to -0.00001 | 1 / 6 |
+
+**Reading.**
+- No single feature matters much on its own. Every drop-one change is under 0.00006, a quarter or less of the
+  smallest group effect, because the features within a group are redundant (e.g. four
+  defender distances).
+- The groups each carry real, separate signal: defender, then possession, then shooter movement.
+  Release height adds nothing measurable.
+- The three groups' effects add to about 0.0010, less than BS's 0.0025, so credit is also shared
+  across groups (e.g. possession and movement both describe catch-and-shoot vs off-the-dribble).
+- Removing `sv_def_min_1s_ft` slightly improves BS. With 15 exploratory comparisons this is
+  expected noise and no feature is dropped.
+
+![ablation](../reports/sportvu_ceiling_2/ablation.png)
+
+### D. Does the gain grow with data? (learning curve)
+
+**Setup:** full cohort, 632 games. The scored block is 2016-01-05 to 2016-01-23 (12,292 shots,
+121 games). Training uses the most recent games before 2016-01-05.
+
+| Training size | Games | Shots | First training date | BS - B | 95% interval | Relative |
+|---|---|---|---|---|---|---|
+| 25% | 128 | 12,857 | 2015-12-18 | -0.00299 | -0.00391 to -0.00211 | 1.3% |
+| 50% | 256 | 25,964 | 2015-12-01 | -0.00264 | -0.00343 to -0.00179 | 1.2% |
+| 75% | 384 | 39,104 | 2015-11-13 | -0.00274 | -0.00352 to -0.00193 | 1.2% |
+| 100% | 511 | 52,121 | 2015-10-27 | -0.00276 | -0.00354 to -0.00196 | 1.2% |
+
+**Gain at 100% minus gain at 25%:** +0.00023 [-0.00018, +0.00064]. The interval includes 0 and
+the point estimate goes the other way (the gain is slightly *smaller* with more data).
+
+**Reading (fixed rule): a stable ceiling for this feature set.** Both models improve with more
+data; B's Brier goes from 0.2285 to 0.2271. The tracking gain stays about 0.0027-0.0030 from 128
+to 511 training games. Even the smallest size has more training games than part 1's whole
+cohort, so this cannot show what happens below about 100 games.
+
+![learning curve](../reports/sportvu_ceiling_2/learning_curve.png)
+
+### E. Defender-distance gradient
+
+Unblocked jump shots with a release; make rate by nearest-defender distance:
+
+| Nearest defender | All games: shots | All games: make rate | Fresh | Part 1 |
+|---|---|---|---|---|
+| 0-2 ft | 3,860 | 33.4% | 33.3% | 33.9% |
+| 2-4 ft | 19,926 | 35.6% | 35.7% | 35.3% |
+| 4-6 ft | 19,107 | 38.7% | 38.9% | 37.3% |
+| 6-10 ft | 8,713 | 40.9% | 41.0% | 39.8% |
+| 10+ ft | 2,498 | 42.4% | 41.9% | 46.1% |
+
+The gradient is steady and goes the expected way in both parts. On the fresh games it is about 9
+points from tight to wide open. Part 1's steeper top bin (46%) was a small-sample high (332 shots).
+
+### Comparison with part 1 and BasketEvent (relative gains only)
+
+The seasons, make rates and shot mix differ, so the BasketEvent rows are approximate.
+
+| | Brier gain over plain XGBoost (relative) |
+|---|---|
+| SportVU, all 11 tracking features: part 1 (79 games) | 1.5% |
+| SportVU, all 11: part 2 (553 fresh games) | 1.1% |
+| SportVU, all 11: pooled | 1.1% |
+| SportVU, T3 analogue (BS7): part 2 | 1.0% |
+| BasketEvent boxes, tracking-style T3 (test) | 0.9% |
+| BasketEvent boxes, frozen H1 nine features (test) | 0.3% |
+
+With the better-estimated ceiling (about 1.1%), the BasketEvent tracking-style box features reach
+about **80%** of what real tracking gives, up from "about half" in part 1. The frozen H1
+single-frame features reach about a quarter. Part 1's reading, that the box gains are near what
+this kind of context offers, is strengthened.
+
+### Limitations
+
+- **Season and date range:** one season, three months (2015-10-27 to 2016-01-23). The source has
+  no later games, and the NBA's shot mix has changed since.
+- **Player history:** built within each cohort (fresh: 553 games), so it is stronger than part 1's
+  but still partial-season.
+- **Release timing:** the release can be a frame or two after the ball leaves the hand (part 1's
+  addendum). Release height adds nothing measurable, so this hardly matters.
+- **Data:** unofficial public data. 15.6% of fresh shots have no detected release and keep blank
+  tracking features. Detection does not depend on the outcome.
+- **No held-out test split:** forward-only CV only. There was no tuning and no feature search, and
+  the ablation is descriptive.
+- **Learning curve:** the training sizes differ in date range as well as size. The most recent 25%
+  is closest in time to the scored block, which may help it a little. Only one scored block.
+
+### Deviations from the plan
+
+1. **`01.23.2016.CHI.at.CLE`.** The plan listed this 2.3 KB archive as excluded. It contains a
+   tracking JSON with no usable frames, so under part 1's frozen rule (only archives with no JSON
+   are excluded) it was kept, with all 181 shots `no_tracking` and blank features. Usable games
+   are 553, not 552.
+2. **Leak check.** The Spearman leak check needed `nan_policy="omit"` for 69 blank chart
+   distances, which part 1 never met. This is reporting only; the blanks are counted.
+3. **Build interruption.** Claude Code stopped the build once for low system memory at game
+   357/556. It was resumed; already-processed games were skipped and no game was affected.
+
+No analysis needed a change to the frozen pipeline.
+
+### Cost and runtime
+
+- **Build:** 553 games at a median 12 s each (download 1.4 s, extract and load 6.8 s, NBA API
+  1.8 s, features 1.8 s), 1.9 h of processing. Wall time was 17:00-19:11 ET on Dec 1, including an
+  18-minute stop.
+- **Data:** 3.3 GB of archives and 56 GB of JSON passed through and were deleted game by game. The
+  kept tracking tables are 14 MB.
+- **Analyses:** A, B, E: about 2 min; C: about 6 min; D: about 1 min (XGBoost on CPU, six seeds).
+- **Cost:** no paid services.
+
+### Bottom line
+
+Real player and ball tracking improves jump-shot Brier by about **0.0026 (1.1%)** over the
+tabular baseline. That is confirmed on 553 fresh games, and the gain does not grow from 128 to 511
+training games. The gain comes from three overlapping kinds of context: defender spacing,
+possession type (touch, dribbles, catch-and-shoot), and shooter movement. No single feature
+matters on its own. The 4 extras beyond the T3 analogue add little. BasketEvent's tracking-style
+box features recover about 80% of this ceiling.
