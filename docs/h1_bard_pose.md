@@ -267,7 +267,7 @@ of the 73 eligible jump shots. The list is `reports/h1_bard_pose/validation_clip
 For each clip with a detected release, the script (`--strips`, refused for any non-Cup-final
 list) saves a strip: the full frame at the detected release r with the chosen shooter boxed, and
 crops around the shooter for frames r-9 to r+9 at 30 fps, labelled by offset. The owner marks by
-hand, for each strip, the true release offset (or "outside" if it is not within ±9) and whether
+hand, for each strip, the true release offset (or "outside" if it is not within +/-9) and whether
 the boxed shooter is correct.
 
 **Pass thresholds (all three needed):**
@@ -300,6 +300,176 @@ does fire, pass 2's untiled `yolo11m` ball detector at 1280 px is too weak at th
 wrist rule (ball within one ~12 px ball width of a wrist) to see the hold and the separation. By
 the protocol, the study stops here: no tuning was done on cohort clips, no plan is frozen, no
 Colab run, and no outcome was read.
+
+## WASB validation (owner's protocol of 2026-12-03; fixed before running)
+
+The owner approved one more attempt, with a basketball-specific ball detector replacing YOLO's
+COCO "sports ball" class, validated on **fresh clips outside the cohort**. Nothing else in the
+release rule changes. No outcome, BARD label or BARD title text is read.
+
+**Source.** WASB-SBDT (Tarashima et al., BMVC 2023), `https://github.com/nttcom/WASB-SBDT`,
+pinned at commit `923462cacdeb3353b84ddebdedb3f4b7a8553b0f`. **License: MIT** (code and the
+released weights are in the same MIT-licensed repo), so research use is allowed. Weights: the
+repo's `MODEL_ZOO.md` entry "WASB (Ours) / Basketball", Google Drive file
+`1nfECuSyJvPUmz3njZCdFERSQQbERt8FU`, saved as `wasb_basketball_best.pth.tar`, 6,102,633 bytes,
+**SHA-256 `8d1ba9870d0a6ab37b06ab82bed593c6c09133e713810bac475d0c000bb7e948`** (the script
+refuses any other file; loaded with `torch.load(weights_only=True)`, a plain state dict). They
+were trained on the WASB authors' ball annotations of the NBA broadcast dataset of Yan et al.
+(ECCV 2020; mostly 1920x1080; frame rate not reported). No other third-party weights are added;
+the pose model stays `yolo11m-pose`. Local copies: `data/bard/wasb/` (clone) and
+`data/bard/wasb_weights/` (gitignored).
+
+**Settings (fixed now, from the paper and repo defaults and the smoke test; no change after
+validation output is seen).** Code: `scripts/h1_bard_wasb_validate_colab.py`.
+
+| Setting | Value | Source |
+|---|---|---|
+| Model | HRNet, `configs/model/wasb.yaml`, 3 frames in, 3 heatmaps out | repo |
+| Input | whole frame warped to 512x288 (repo affine: centre, scale = max(w, h)), RGB, ImageNet normalisation | repo / paper 5.2 |
+| Tiling | **none** (see below) | paper + smoke test |
+| Frames per input | 3 consecutive frames of the **30 fps grid** (every 2nd frame of BARD's 60 fps) | paper 5.5 (validated at 25-30 fps); = pass 2's grid |
+| Step | 3 (non-overlapping triplets, from the clip start, in order) | repo default ("Step=3") |
+| Detection | sigmoid heatmap > 0.5, connected components, position = heatmap-weighted centre, score = heatmap sum | repo defaults (`score_threshold 0.5`, `concomp`, `use_hm_weight`) |
+| Tracking | repo online tracker: candidates within 300 px of the previous frame's ball (when it had one), highest score | `configs/tracker/online.yaml` |
+| Ball width for the rule | 12 px at 720 px frame height (scaled by height) | stage 1 measurement above; confirmed on the smoke clip |
+
+*Why no tiling.* Training frames are mostly 1920x1080 resized to 512 wide (factor 3.75); BARD is
+1280x720 (confirmed: both smoke clips are 1280x720, 60 fps) resized by 2.5. A ball of about 12 px
+at 720p (about 18 px at 1080p in the same wide broadcast view) is therefore about 4.8 px at the
+network input in both cases: BARD's ball is already at the trained scale. Tiling would enlarge
+it away from that scale.
+
+*What changes in the frozen pipeline (both passes).* The ball now comes from WASB instead of
+`yolo11s` tiles (pass 1) and `yolo11m` at 1280 px (pass 2); the YOLO confidence thresholds (0.20,
+0.10) are replaced by WASB's own detection rule above. WASB returns a point, so the ball is a
+fixed-width box (12 px at 720p) centred on it, and every "ball width" in the rule uses that
+width. Pass 1 still reads one frame per 0.1 s (the first frame of each triplet) and fires on the
+same rising-ball rule; pass 2 still runs from candidate - 1.0 s to candidate + 0.5 s at 30 fps
+with `yolo11m-pose` at 1280 px, the same wrist rule, the 3-frame hold, ball above the shoulders,
+the first confirmed release and 2 frames of lookahead. Because a triplet's heatmaps use all 3 of
+its frames, the ball at frame g can use frames up to g + 2, so the release search now decodes at
+most up to **release + 4 frames (30 fps)** instead of release + 2. Features still use frame r
+only.
+
+**Validation clips (rule fixed and list committed before any run, commit `acffcc0`).**
+`python scripts/h1_bard_pose.py wasb_validation` writes
+`reports/h1_bard_pose/wasb_validation_clips.csv`.
+- Pool A: regular-season shot-chart jump shots (NSVA `ACTION_TYPE` rule) whose linked clip was
+  excluded by the earlier-FGA coverage rule (2,245).
+- Pool B: linked Cup final jump shots (play-by-play `subType`) not among the 25 earlier
+  validation picks (86).
+- A clip is removed from both pools when it is linked to any of the 6,422 eligible cohort shots,
+  to any of the 25 earlier Cup final validation shots, or to two or more FGAs (ambiguous target).
+  Pool after this: 1,834 (1,759 A, 75 B).
+- `numpy.random.default_rng(7).choice` of 25 over the sorted shot IDs; at least 8 games
+  required. Result: **25 clips, all from pool A, 23 games.** The run script refuses any cohort
+  shot or clip and any of the earlier 25 (the 9 already processed are allowed only with
+  `--smoke`).
+
+*Caveat (a feature of the owner's pool rule).* Pool A clips by definition can contain an earlier
+FGA (within 12.5 s) before the target shot; cohort clips cannot. The rule takes the first
+release in the clip, so on some validation clips it may correctly find the *earlier* shot, which
+counts against criteria 2-3 under the marking rule below. This makes the validation, if
+anything, stricter than the cohort.
+
+**Pass thresholds (unchanged).** Release found on **>= 20 of 25**; detected release within **3
+frames (30 fps)** of the hand mark on **>= 70%** of the clips with a release ("not in strip"
+counts as more than 3 frames off); **correct shooter on >= 85%** of the clips with a release.
+All three needed. Computed by `python scripts/h1_bard_wasb_validate_colab.py score <CSV>`. If any
+fails: stop and report; no other settings are tried.
+
+**Smoke test (2026-12-03, i5-8250U CPU, earlier Cup final clips seq 0 and 1 only; not
+validation, not marked).** Runs end to end (download, WASB, pose, release search, strip,
+per-clip JSON, marking template, resume).
+
+| Clip | Status | WASB ball found (frames processed) | Pass 1 coarse frames with a ball | Candidates | CPU time |
+|---|---|---|---|---|---|
+| seq 0 (`mil-vs-okc-0062400001/79`) | release found (30 fps frame 279) | 25.5% of 282 | 19 of 84 | 3 | 230 s |
+| seq 1 (`mil-vs-okc-0062400001/85`) | `no_release` | 60.3% of 234 | 32 of 48 | 6 (the cap) | 391 s |
+
+The ball-found rate is over the frames WASB processed (from the clip start to where the search
+stopped), not the whole clip. On seq 0 the last frame WASB decoded was release + 2. The strip
+shows the ball at about 12 px wide on the 1280x720 frame, matching the rule's fixed width. Strip
+layout was changed once for legibility (crop = 2x the shooter's box height, 480 px tiles); no
+detector or rule setting was changed after the smoke test.
+
+### How to run on Colab (stage V2)
+
+Runtime > Change runtime type > **T4 GPU**. Run in order; if Colab disconnects, run all cells
+again (finished clips are skipped).
+
+```python
+# 1. GPU check
+!nvidia-smi --query-gpu=name,memory.total --format=csv
+```
+
+```python
+# 2. Google Drive (per-clip JSON, strips and the marking template go here; no video)
+from google.colab import drive
+drive.mount('/content/drive')
+```
+
+```python
+# 3. Project code and the validation list (branch experiment/h1-bard-pose)
+!rm -rf /content/repo
+!git clone --depth 1 --branch experiment/h1-bard-pose \
+    https://github.com/Programlog/agentic-NBA-prediction-CMSC473.git /content/repo
+# Private repo? Use https://<token>@github.com/... with a read-only token from Colab secrets.
+```
+
+```python
+# 4. WASB at the pinned commit, its basketball weights (hash checked by the script), installs
+!rm -rf /content/WASB-SBDT
+!git clone https://github.com/nttcom/WASB-SBDT.git /content/WASB-SBDT
+!git -C /content/WASB-SBDT checkout -q 923462cacdeb3353b84ddebdedb3f4b7a8553b0f
+!git -C /content/WASB-SBDT rev-parse HEAD
+!pip install -q ultralytics==8.4.184 "huggingface_hub>=0.30" gdown
+!gdown 1nfECuSyJvPUmz3njZCdFERSQQbERt8FU -O /content/wasb_basketball_best.pth.tar
+!sha256sum /content/wasb_basketball_best.pth.tar
+# expected 8d1ba9870d0a6ab37b06ab82bed593c6c09133e713810bac475d0c000bb7e948
+```
+
+```python
+# 5. Run the 25 validation clips (resumable)
+!cd /content/repo && python scripts/h1_bard_wasb_validate_colab.py run \
+    --clips reports/h1_bard_pose/wasb_validation_clips.csv \
+    --wasb-src /content/WASB-SBDT/src \
+    --wasb-weights /content/wasb_basketball_best.pth.tar \
+    --out /content/drive/MyDrive/bard_wasb_val \
+    --scratch /content/scratch
+```
+
+```python
+# 6. Summary (safe any time)
+import pandas as pd
+t = pd.read_csv('/content/drive/MyDrive/bard_wasb_val/marking_template.csv')
+print(len(t), 'clips;', (t.release_found == 'yes').sum(), 'with a release')
+print(t[['seq', 'clip_id', 'status', 'detected_release_frame_30fps', 'wasb_ball_rate']])
+```
+
+Outputs in Drive `bard_wasb_val/`: `clips/*.json` (one per clip: status, frames, ball-found
+rate, release frame, timing), `strips/*.png` (one per clip with a release), `sessions.jsonl`
+(device, load time, WASB commit and weight hash) and `marking_template.csv`.
+
+### How to mark (stage V2)
+
+Open `marking_template.csv` and, for each row with `release_found = yes`, the PNG named in
+`strip`. The strip's top panel is the full frame at the detected release (green box = chosen
+shooter, cyan box = the area shown below); the tiles below show that area for 30 fps frames r-5
+to r+5, each labelled with its 30 fps frame number (the detected frame says "(detected)").
+The target shot is the one by `shooter` (`team`) at `period` / `clock` (game clock on the
+scorebug).
+- `my_release_frame`: the label of the **first tile in which the ball has left the target
+  shooter's hand(s)** (no longer touching either hand). If that moment is not in the strip,
+  or the strip shows a different shot or a pass/dribble rather than the target shot's release,
+  write `not in strip`.
+- `shooter_correct`: `yes` if the green box is on the player who takes the target shot,
+  else `no`.
+- `notes`: anything useful (e.g. "earlier shot detected", "pass", "camera cut").
+- Rows with `release_found = no`: leave the marking columns blank.
+
+Do not edit the other columns. Save it as `reports/h1_bard_pose/wasb_validation_marks.csv` and
+say "marks are in".
 
 ## Stage 1 checks
 
