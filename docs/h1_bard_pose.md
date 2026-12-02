@@ -280,7 +280,26 @@ If validation fails: stop and report; no tuning on cohort clips. If it passes: f
 rerun the 3-clip test, measure the GPU-equivalent time per shot, state the expected cohort and
 test size under 5.5 h, then hand over the Colab instructions.
 
-Validation result: pending.
+**Validation result (2026-12-03, CPU): FAIL on criterion 1. Stopped; nothing frozen.**
+The run processed clips 0-8 of the 25 and was then stopped by the host because the computer ran
+low on memory (not a script error); it was not restarted. **Release found on 0 of 9 clips** (6
+`no_release`, 3 `no_candidate`; no network errors, no placeholder). Even if all 16 remaining
+clips found a release, the total could reach at most 16 of 25, below the required 20, so
+criterion 1 fails regardless, and criteria 2-3 cannot be assessed (no strips were produced).
+
+| | Clips 0-8 |
+|---|---|
+| Pass 1 frames with a tiled ball detection (conf >= 0.20) | 11-28% per clip (185 of 958 overall) |
+| Pass 1 candidates | 0 on 3 clips, 1 on 5, 2 on 1 |
+| Pass 2 windows (23-94 frames at 30 fps each) | none confirmed a release |
+| CPU time per clip (i5-8250U) | 235-516 s |
+
+Reading: tiling raises pass 1 ball detection but it is still sparse (a ball in fewer than 1 in
+3 coarse frames), so a "rising ball in two consecutive coarse frames" rarely occurs. When pass 1
+does fire, pass 2's untiled `yolo11m` ball detector at 1280 px is too weak at this scale for the
+wrist rule (ball within one ~12 px ball width of a wrist) to see the hold and the separation. By
+the protocol, the study stops here: no tuning was done on cohort clips, no plan is frozen, no
+Colab run, and no outcome was read.
 
 ## Stage 1 checks
 
