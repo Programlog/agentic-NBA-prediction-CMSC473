@@ -134,5 +134,46 @@ def test_link_game_direct_next_event_and_coverage():
     assert out.loc["s12", "link"] == "next_event" and out.loc["s12", "link_steps"] == 2
     assert out.loc["s20", "link"] == "none"  # 21 has no clip; 22 is in the next period
     assert out.loc["s21", "link"] == "none"
-    assert out.loc["s10", "covers_other_fga"] is False  # s12 is 60 s later
+    assert not out.loc["s10", "covers_earlier_fga"]  # s12 is 60 s later
     assert out.loc["s12", "jump"] == False  # noqa: E712
+
+
+def test_coverage_counts_only_earlier_fga_within_window():
+    plays = pd.DataFrame(
+        {
+            "actionId": [1, 2, 3, 4],
+            "actionNumber": [10, 11, 12, 13],
+            "period": [1, 1, 1, 1],
+            "clock": ["PT10M00.00S", "PT09M55.00S", "PT09M54.00S", "PT09M30.00S"],
+        }
+    )
+    shots = pd.DataFrame(
+        {
+            "shot_id": ["a", "b", "c"],
+            "GAME_EVENT_ID": [10, 11, 13],
+            "PERIOD": [1, 1, 1],
+            "MINUTES_REMAINING": [10, 9, 9],
+            "SECONDS_REMAINING": [0, 55, 30],
+            "ACTION_TYPE": ["Jump Shot"] * 3,
+        }
+    )
+    clips = pd.DataFrame({"anchor_event": [10, 11, 13], "clip_id": ["ca", "cb", "cc"]})
+    out = bp.link_game(shots, plays, clips).set_index("shot_id")
+    assert not out.loc["a", "covers_earlier_fga"]  # b comes after a: does not exclude a
+    assert out.loc["b", "covers_earlier_fga"]  # a is 5 s earlier
+    assert not out.loc["c", "covers_earlier_fga"]  # b is 25 s earlier, outside 12.5 s
+
+
+def test_coarse_scan_fires_on_a_rising_ball_only():
+    def ball(x, y, w=12):
+        return [x - w / 2, y - w / 2, x + w / 2, y + w / 2, 0.5]
+
+    scan = colab.CoarseScan()
+    assert not scan.feed(ball(100, 300))
+    assert not scan.feed(ball(104, 305))  # falling / flat: no
+    assert not scan.feed(None)
+    assert not scan.feed(ball(100, 280))  # previous frame had no ball
+    assert scan.feed(ball(102, 262))  # rose 18 px >= one width (12)
+    jump = colab.CoarseScan()
+    jump.feed(ball(100, 300))
+    assert not jump.feed(ball(400, 200))  # a different object far away

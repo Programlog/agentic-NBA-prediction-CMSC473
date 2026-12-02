@@ -95,31 +95,31 @@ play-by-play event after the shot in the same period that has a clip, if it is w
 The link rate by outcome is a stage 3 leak check (below).
 
 **Exclusions (shot chart and play-by-play only; never labels).**
-1. *The clip covers another FGA.* A linked shot is excluded when any other FGA by either team in
-   the same period lies within **12 s of game clock** of the shot or of the clip's anchor event,
-   or between the shot and the anchor in event order, or when two shots link to the same clip.
-   12 s is the longest BARD clip (12.5 s), so any FGA that could be in the clip is caught. This
-   excludes **6,725** linked shots (1,871 of them share a clip with another shot). Eligible:
-   **3,597**.
+1. *An earlier FGA can be in the clip* (owner's decision, 2026-12-03, replacing a first draft
+   that also excluded later FGAs). A linked shot is excluded when another FGA by either team in
+   the same period comes **before** it in play-by-play order and at most **12.5 s of game clock**
+   earlier (12.5 s is the longest BARD clip). FGAs after the target shot do not exclude it.
+   Features use only frames up to the release, and the release rule takes the first qualifying
+   candidate from the clip start, so only an earlier shot can be mistaken for the target. This
+   excludes **3,900** linked shots. Eligible: **6,422**.
 2. *Jump shots* (primary): `ACTION_TYPE` contains `Jump Shot|Fadeaway|Pullup|Step Back` (the NSVA
-   script's rule). **2,419** eligible jump shots, 25-57 per game (median 40). All shots
-   (secondary): 3,597.
+   script's rule). **4,353** eligible jump shots, 49-92 per game (median 74). All shots
+   (secondary): 6,422.
 
-Blocked shots are **not** excluded (D0 did exclude them), because a block is an outcome (every
-blocked shot is a miss).
+Blocked shots are **not** excluded, because a block is an outcome (every blocked shot is a miss).
+**This differs from frozen H1**, whose D0 configuration excludes blocked shots.
 
-**Known selection from rule 1.** A miss is often followed within 12 s by a putback or a fast
-break shot; a make is rarely followed that fast. So rule 1 drops misses more than makes, and the
-cohort is "isolated" shots with a higher make rate than the league. Both models see the same shots
-and nothing after the release enters any feature, so the comparison stays fair; but results
-describe isolated shots only. The exclusion rate by outcome is reported at stage 3.
+**Remaining risk from rule 1.** A later FGA can still be in the clip (for example a putback
+after a miss, which exists only for misses). If the target's release is missed and the putback's
+is found, the outcome would leak through the choice of frame. Leak checks 2-4 below (release found,
+release time and position in the clip, by outcome) are designed to catch this.
 
 **Subset and processing order.** Eligible jump shots, sorted by shot ID, permuted with
-`numpy.random.default_rng(42)`; each game keeps its first 70 in that order (the cap never binds:
-the largest game has 57). Then the eligible non-jump shots (1,178), shuffled and capped the same
-way, are appended for the secondary all-shot analysis. `reports/h1_bard_pose/order.csv`
-(3,597 rows: `seq`, shot ID, game, date, split, jump flag, HF clip path, link route) is the
-processing order.
+`numpy.random.default_rng(42)`; each game keeps its first 70 in that order (the cap binds in most
+games: 4,015 of 4,353 kept). Then the eligible non-jump shots (2,069 after the same shuffle and
+cap) are appended for the secondary all-shot analysis. `reports/h1_bard_pose/order.csv` (6,084
+rows: `seq`, shot ID, game, date, split, jump flag, HF clip path, link route) is the processing
+order.
 
 **Stopping rule (pre-registered).** Extraction stops at **5.5 hours of total processing time**,
 summed across Colab sessions. Processing time = the per-shot time stored in each shot file
@@ -134,8 +134,8 @@ cohort with missing pose features (never dropped).
 **Split.** By game date, a date never split. The target was the earliest 70% of the 59 games
 (41.3). BARD's games cluster on a few dates (2025-03-02 alone has 9), so the date boundary
 closest to 70% is used: **44 train games** (2024-12-15 to 2025-03-02) and **15 test games**
-(2025-03-03 to 2025-03-12). The next boundary down would have been 35/24. In the order list:
-1,826 train and 593 test jump shots.
+(2025-03-03 to 2025-03-12). The next boundary down would have been 35/24. Accepted by the owner.
+In the order list: 2,989 train and 1,026 test jump shots (25.6% test).
 
 ## Pose pipeline per clip (stage 2; times in seconds, clips are 60 fps)
 
@@ -143,9 +143,13 @@ Code: `scripts/h1_bard_pose_colab.py`. The clip is downloaded from the pinned HF
 checked against the NBA.com placeholder fingerprint, decoded **forward only** and deleted after
 the shot.
 
-- **Pass 1** (locator): `yolo11s`, 640 px, every 4th frame (15 fps), person and ball boxes. A
-  candidate is a frame where a person's box held the ball centre within the previous 3 coarse
-  frames and the ball centre is now in or above the top fifth of that box.
+- **Pass 1** (locator; owner's option A): `yolo11s`, **ball class only**, every 6th frame
+  (10 fps), on **2x2 tiles** of the frame (each half-frame plus 64 px overlap, upscaled 2x with
+  bilinear interpolation, about 1408x792). The ball is the most confident detection over the 4
+  tiles at confidence >= 0.20. A candidate is a coarse frame where the ball, also seen in the
+  previous coarse frame, is at least one ball width higher than there and has moved at most four
+  ball widths (so it is the same object). The first draft (person + ball boxes, 640 px, 15 fps)
+  found no candidate in any of 3 clips; see "Stage 1 checks".
 - **Pass 2** (release): `yolo11m-pose` and `yolo11m` (ball class) at 1280 px, every 2nd frame
   (30 fps), from candidate - 1.0 s, stopping at the first confirmed release and at most at
   candidate + 0.5 s. Then pass 1 resumes after the window. At most 6 candidates per clip.
@@ -158,8 +162,9 @@ the shot.
 - **One caveat, recorded per shot.** Pass 1 may have looked at coarse frames past release + 2
   (when its candidate frame c comes after the fine release r). Those frames only chose where
   pass 2 looked; no feature uses them. Each shot file stores `pass1_candidate_frame` and
-  `release_frame`; stage 3 reports how often c > r + 4 source frames and repeats the primary
-  comparison without those shots.
+  `release_frame`; stage 3 reports how often c > r + 4 source frames (pass 1 looked past
+  release + 2 frames at 30 fps) and, as accepted by the owner, repeats the primary comparison
+  without those shots as a sensitivity analysis.
 - Statuses kept visible: `ok`, `no_candidate`, `no_release`, `release_no_shooter`,
   `placeholder`, `decode_failed`.
 
@@ -203,8 +208,9 @@ with missing indicators, as in `models.make_pipeline`.
   train-game shots (standardised, median-imputed with indicators).
 - Comparison: BP_small - B_full on the test-game cohort shots.
 - Added control, reported next to it: **B_cal** = logistic regression on [logit(B_full)] alone,
-  same training shots. Because the cohort is isolated shots (rule 1) with its own base rate,
-  recalibrating B_full can lower Brier without any pose. BP_small - B_cal isolates the pose part;
+  same training shots (kept at the owner's request). The cohort is a selected subset (linked,
+  no earlier FGA within 12.5 s, BARD games) with its own base rate, so recalibrating B_full can
+  lower Brier without any pose. BP_small - B_cal isolates the pose part;
   if BP_small beats B_full but not B_cal, the gain is recalibration, not pose.
 
 **Metric and reading (fixed now).** Brier difference (candidate - baseline) on the test shots,
@@ -215,14 +221,22 @@ effect.** The primary comparison is BP - B on jump shots; the rest are secondary
 setting or rule is changed after the outcomes are unsealed; any later idea is labelled
 exploratory.
 
-**Expected size and power.** If the whole jump list is processed, the test set has 593 jump
-shots in 15 games (about 25% of whatever prefix is processed). The pose round's comparison (911
-shots, 22 games) had a standard error of about 0.0008 Brier; scaled to about 600 shots the
-standard error is about 0.001. So the smallest effect detectable with 80% power is about
-**0.0028 Brier**, and the power to detect 0.001 (the size of the box features' whole effect in
-H1) is about **17%**. A null result is therefore the expected outcome even if pose helps a little,
-and must not be read as evidence that pose does not help. (The brief expected about 1,000 test
-shots; the 12 s coverage rule and the 44/15 date split give fewer.)
+**Expected size and power.** The cohort is the in-budget prefix of `order.csv`, so its test
+share is about 25.6% of the jump shots processed. If the whole jump list is processed, the test
+set is 1,026 jump shots in 15 games. The expected size under the 5.5 h budget depends on the GPU
+time per shot, measured after validation (section "Stage 1 checks"); it is given there before
+the run. Power, scaling the pose round's standard error (0.00078 Brier on 911 shots, 22 games) by
+the square root of the shot count:
+
+| Test jump shots | SE (Brier) | Smallest effect with 80% power | Power for a 0.001 effect |
+|---|---|---|---|
+| 500 | 0.00105 | 0.0030 | 16% |
+| 750 | 0.00086 | 0.0024 | 21% |
+| 1,026 | 0.00074 | 0.0021 | 27% |
+
+0.001 is the size of the box features' whole effect in H1. A null result is the expected outcome
+even if pose helps a little, and must not be read as evidence that pose does not help. The
+15-game bootstrap may be wider than this shot-count scaling suggests.
 
 ## Leak checks (stage 3, after unsealing)
 
@@ -238,29 +252,55 @@ practically large (rates differ by more than 5 percentage points; median times b
 | 3. Release time from clip start, and to clip end, by outcome | cohort shots with a release | release between the pooled 10th and 90th percentiles of each |
 | 4. Make rate by release position in the clip (fifths of clip length) | cohort shots with a release | as check 3 |
 
-Reported for context, not pass/fail: the coverage exclusion rate by outcome (expected to differ,
-see "Known selection"), the pass 1 / pass 2 frame gap above, and the cohort make rate vs the
-league.
+Reported for context, not pass/fail: the earlier-FGA exclusion rate by outcome, the pass 1 /
+pass 2 frame gap above, and the cohort make rate vs the league.
+
+## Release validation (fixed before running; owner's protocol of 2026-12-03)
+
+Nothing in the pipeline is tuned on cohort clips. Before freezing, the pipeline runs unchanged on
+**25 clips from the NBA Cup final** (`0062400001`), the only BARD game outside the cohort, chosen
+by the cohort's own rules: link rule, no earlier FGA within 12.5 s, jump rule (from the
+play-by-play `subType`, since the regular-season shot chart does not cover the Cup final; all
+other play-by-play columns sealed), then `numpy.random.default_rng(42)` over the sorted shot IDs
+of the 73 eligible jump shots. The list is `reports/h1_bard_pose/validation_clips.csv`.
+
+For each clip with a detected release, the script (`--strips`, refused for any non-Cup-final
+list) saves a strip: the full frame at the detected release r with the chosen shooter boxed, and
+crops around the shooter for frames r-9 to r+9 at 30 fps, labelled by offset. The owner marks by
+hand, for each strip, the true release offset (or "outside" if it is not within ±9) and whether
+the boxed shooter is correct.
+
+**Pass thresholds (all three needed):**
+1. Release found on **>= 80%** of the 25 clips (at least 20).
+2. Detected release within **3 frames (30 fps)** of the hand-marked release on **>= 70%** of the
+   clips where one was found.
+3. Correct shooter on **>= 85%** of the clips where a release was found.
+
+If validation fails: stop and report; no tuning on cohort clips. If it passes: freeze this plan,
+rerun the 3-clip test, measure the GPU-equivalent time per shot, state the expected cohort and
+test size under 5.5 h, then hand over the Colab instructions.
+
+Validation result: pending.
 
 ## Stage 1 checks
 
 - Unit tests: `tests/test_h1_bard_pose.py` (pose features identical to the pose round's; release
   rule fires on the first frame the ball leaves the hand and never needs more than 2 frames of
-  lookahead; a waist-height pass does not fire; defender features; seeded order and cap; link
-  and coverage rules).
-- Local CPU run of the Colab script on the first 3 shots of `order.csv`: see below.
+  lookahead; a waist-height pass does not fire; pass 1 fires on a rising ball only; defender
+  features; seeded order and cap; link rule; earlier-FGA-only coverage).
 
-**Local test (2026-12-03, i5-8250U CPU): the pipeline runs end to end but finds no release.**
+**First local test (2026-12-03, i5-8250U CPU, first draft of pass 1): no release found.**
 The first 3 shots of `order.csv` (seq 0-2, all train jump shots, all `next_event` links) each
 downloaded from the pinned revision (no network errors, no placeholder), decoded as 60 fps
 (8.6-11.6 s), wrote a shot file (about 380 bytes) and deleted the video. All three ended
 `no_candidate`: pass 1 never saw the ball inside a person's box. Time per shot on CPU was 23-44 s
 for pass 1 alone over the whole clip. The resume, budget and file logic worked.
 
-**Why (diagnosed on clips that are not in the cohort, and on detection counts only).** In BARD's
+**Why.** In BARD's
 wide broadcast view, players are about 100 px tall and the ball about 12 px at 1280x720. The
-COCO "sports ball" class is unreliable at that size. On `cle-vs-bkn-0022401224/149` (counts
-only, every 16th frame), `yolo11s` at 640 px reports a ball above 0.25 confidence in 0 of 42
+COCO "sports ball" class is unreliable at that size. On `cle-vs-bkn-0022401224/149` (a cohort
+clip, so only per-frame maximum ball confidences were printed, every 16th frame; no frame was
+viewed), `yolo11s` at 640 px reports a ball above 0.25 confidence in 0 of 42
 frames, `yolo11s` at 1280 px in 13, and `yolo11m` at 1280 px in 5. On the non-cohort clip
 `cle-vs-bkn-0022401224/219`, a contact sheet of detections shows mostly false positives (red
 sneakers, logo marks); `yolo11m` found the real ball only in flight near the rim. So both the
@@ -268,9 +308,7 @@ pass 1 locator and the NSVA wrist rule (wrist within one ball width, about 12 px
 The same sheet shows why post-release frames must stay out: the scorebug changes after the
 basket and the clip ends on a close-up.
 
-**Status: not ready for Colab.** The ball-detection step must be replaced or validated before
-stage 2. That is a change to this plan, which is allowed because no outcome has been read. The
-options are in the stage 1 report.
+The first draft of pass 1 was replaced by option A (tiled ball-only pass 1).
 
 ## Results
 

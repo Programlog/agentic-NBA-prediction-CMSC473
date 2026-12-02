@@ -31,7 +31,7 @@ PBP_BLIND = ["gameId", "actionId", "actionNumber", "period", "clock", "teamId", 
 PBP_BLIND += ["isFieldGoal"]
 JUMP_RULE = "Jump Shot|Fadeaway|Pullup|Step Back"  # the NSVA script's ACTION_TYPE rule
 FALLBACK_EVENTS = 3  # link to a clip on one of the next 3 play-by-play events (same period)
-COVER_SECONDS = 12.0  # another FGA within this game-clock distance counts as in the clip
+COVER_SECONDS = 12.5  # longest BARD clip: an earlier FGA within 12.5 s can be in the clip
 PER_GAME_CAP = 70
 TRAIN_FRACTION = 0.7  # earliest ~70% of games by date train (see split_games)
 CUP_FINAL = "0062400001"
@@ -173,27 +173,21 @@ def link_game(shots: pd.DataFrame, plays: pd.DataFrame, clips: pd.DataFrame) -> 
         rows.append(rec)
     out = shots.merge(pd.DataFrame(rows), on="shot_id", validate="one_to_one")
 
-    # Coverage, from the shot chart's clock and the play-by-play order only.
+    # Coverage (decision of 2026-12-03): only an FGA *before* the target shot can be picked up by
+    # the first-candidate release rule, so a linked clip is excluded when another FGA (either
+    # team) in the same period comes earlier in play-by-play order and at most COVER_SECONDS of
+    # game clock before the shot. FGAs after the shot do not exclude it.
     t_shot = 60.0 * out.MINUTES_REMAINING + out.SECONDS_REMAINING
-    anchor_t = dict(zip(order.actionNumber, order.t))
-    covered, shared = [], out.clip_id.notna() & out.clip_id.duplicated(keep=False)
+    pos = out.GAME_EVENT_ID.map(lambda v: position.get(int(v), -1))
+    covered = []
     for idx, s in out.iterrows():
         if s.clip_id is None or pd.isna(s.clip_id):
             covered.append(None)
             continue
-        same = out.loc[out.PERIOD.eq(s.PERIOD) & out.shot_id.ne(s.shot_id)]
-        ts = t_shot[same.index]
-        near = ((ts - t_shot[idx]).abs() <= COVER_SECONDS) | (
-            (ts - anchor_t.get(s.anchor_event, t_shot[idx])).abs() <= COVER_SECONDS
-        )
-        lo, hi = position.get(int(s.GAME_EVENT_ID)), position.get(int(s.anchor_event))
-        between = (
-            same.GAME_EVENT_ID.map(lambda v: position.get(int(v), -1)).between(lo, hi)
-            if lo is not None and hi is not None
-            else pd.Series(False, index=same.index)
-        )
-        covered.append(bool((near | between).any() or shared[idx]))
-    out["covers_other_fga"] = covered
+        before = out.PERIOD.eq(s.PERIOD) & (pos < pos[idx]) & out.shot_id.ne(s.shot_id)
+        gap = t_shot[before] - t_shot[idx]  # clock counts down: earlier shots have more left
+        covered.append(bool(((gap >= 0) & (gap <= COVER_SECONDS)).any()))
+    out["covers_earlier_fga"] = covered
     out["jump"] = out.ACTION_TYPE.str.contains(JUMP_RULE)
     return out
 
@@ -260,7 +254,7 @@ def cohort() -> None:
     table["game_date"] = pd.to_datetime(table.GAME_DATE, format="%Y%m%d").dt.strftime("%Y-%m-%d")
 
     linked_mask = table.clip_id.notna()
-    eligible_all = table.loc[linked_mask & table.covers_other_fga.eq(False)]
+    eligible_all = table.loc[linked_mask & table.covers_earlier_fga.eq(False)]
     eligible_jump = eligible_all.loc[eligible_all.jump]
     order_jump = processing_order(eligible_jump)
     # Secondary (all shots): non-jump eligible shots, same shuffle and cap rule, appended after
@@ -273,7 +267,7 @@ def cohort() -> None:
     order.to_csv(OUT / "order.csv", index=False)
 
     link_cols = ["shot_id", "GAME_ID", "split", "jump", "link", "link_steps", "anchor_event"]
-    table[[*link_cols, "clip_id", "covers_other_fga"]].to_csv(OUT / "link_table.csv", index=False)
+    table[[*link_cols, "clip_id", "covers_earlier_fga"]].to_csv(OUT / "link_table.csv", index=False)
     by_split_games = pd.Series(split).value_counts().to_dict()
     train_dates = table.loc[table.split.eq("train"), "game_date"]
     test_dates = table.loc[table.split.eq("test"), "game_date"]
@@ -293,7 +287,7 @@ def cohort() -> None:
         "clips_linked_to_two_or_more_shots": int(
             table.loc[linked_mask].clip_id.duplicated(keep=False).sum()
         ),
-        "linked_covering_other_fga": int(table.covers_other_fga.eq(True).sum()),
+        "linked_with_earlier_fga_in_window": int(table.covers_earlier_fga.eq(True).sum()),
         "eligible_all": len(eligible_all),
         "eligible_jump": len(eligible_jump),
         "jump_share_of_linked": float(table.loc[linked_mask].jump.mean()),
@@ -306,5 +300,44 @@ def cohort() -> None:
     print(json.dumps(summary, indent=1, default=str))
 
 
+def validation_set() -> None:
+    """25 release-validation clips from the NBA Cup final (not in the cohort), chosen with the
+    cohort's own rules: link, earlier-FGA coverage, jump rule (play-by-play subType, since the
+    regular-season shot chart has no Cup final), then seed 42 over the sorted shot IDs."""
+    plays = pd.read_parquet(NBA / f"{CUP_FINAL}_plays_blind_subtype.parquet")
+    fga = plays.loc[plays.isFieldGoal.eq(1)].drop_duplicates("actionNumber")
+    t = clock_seconds(fga.clock)
+    shots = pd.DataFrame(
+        {
+            "shot_id": "nba:" + CUP_FINAL + ":" + fga.actionNumber.astype(str),
+            "GAME_EVENT_ID": fga.actionNumber.astype(int),
+            "PERIOD": fga.period,
+            "MINUTES_REMAINING": (t // 60).astype(int),
+            "SECONDS_REMAINING": (t % 60).astype(int),
+            "ACTION_TYPE": fga.subType.astype(str),
+        }
+    )
+    clips = bard_clips()
+    linked = link_game(shots, plays[PBP_BLIND], clips.loc[clips.game_id.eq(CUP_FINAL)])
+    ok = linked.loc[linked.clip_id.notna() & ~linked.covers_earlier_fga.astype(bool)]
+    jump = ok.loc[ok.jump]
+    ids = sorted(jump.shot_id)
+    chosen = sorted(np.random.default_rng(42).choice(ids, 25, replace=False).tolist())
+    out = jump.set_index("shot_id").loc[chosen].reset_index()
+    out = out.assign(seq=np.arange(len(out)), game_id=CUP_FINAL)
+    out[["seq", "shot_id", "game_id", "clip_id", "link"]].to_csv(
+        OUT / "validation_clips.csv", index=False
+    )
+    print(
+        {
+            "cup_final_fga": len(shots),
+            "linked": int(linked.clip_id.notna().sum()),
+            "eligible": len(ok),
+            "eligible_jump": len(jump),
+            "chosen": len(out),
+        }
+    )
+
+
 if __name__ == "__main__":
-    {"cohort": cohort}[sys.argv[1]]()
+    {"cohort": cohort, "validation": validation_set}[sys.argv[1]]()

@@ -14,9 +14,10 @@ compute the features, write one small JSON per shot to <out>/shots/, delete the 
   retries is excluded. Before each shot the total is recomputed from Drive; at >= budget the run
   stops. A shot that ends past the budget is stored with in_budget = false and is not in the
   cohort. Work lost to a disconnect mid-shot is not counted (that shot restarts).
-- Frames: decoded forward only as far as needed. Pass 1 (yolo11s, 640 px, 15 fps) locates a
-  candidate; pass 2 (yolo11m-pose + yolo11m ball, 1280 px, 30 fps) scans from candidate - 1.0 s
-  and stops at the first confirmed release r, which needs at most 2 frames (30 fps) after r.
+- Frames: decoded forward only as far as needed. Pass 1 (yolo11s, ball only, 2x2 tiles
+  upscaled 2x, 10 fps) locates a candidate; pass 2 (yolo11m-pose + yolo11m ball, 1280 px,
+  30 fps) scans from candidate - 1.0 s and stops at the first confirmed release r, which needs
+  at most 2 frames (30 fps) after r.
   Features use frame r only. No later frame is ever decoded once the release is confirmed.
 - Network errors: wait and retry the same clip; never recorded as a data failure.
 """
@@ -41,7 +42,10 @@ HF_REVISION = "d98a075d42c46518cf5b3c7255cb4c6d207adeef"
 PLACEHOLDER_MD5, PLACEHOLDER_BYTES = "ba77f14c62", 869_898
 BUDGET_HOURS = 5.5
 
-FAST_WEIGHTS, FAST_IMGSZ, FAST_FPS = "yolo11s.pt", 640, 15
+FAST_WEIGHTS, FAST_FPS = "yolo11s.pt", 10
+TILE_SCALE, TILE_OVERLAP = 2, 64  # pass 1: 2x2 tiles (64 px overlap), each upscaled 2x
+PASS1_BALL_CONF = 0.20
+RISE_WIDTHS, JUMP_WIDTHS = 1.0, 4.0  # pass 1: ball rises >= 1 width, moves <= 4 widths
 POSE_WEIGHTS, BALL_WEIGHTS, IMGSZ, FINE_FPS = "yolo11m-pose.pt", "yolo11m.pt", 1280, 30
 PERSON, BALL = 0, 32
 BALL_CONF, PERSON_CONF = 0.10, 0.25
@@ -305,29 +309,21 @@ class ReleaseScan:
 
 
 class CoarseScan:
-    """Pass 1 locator on person/ball boxes: a person's box held the ball centre within the
-    previous 3 coarse frames, and now the ball centre is in or above the top fifth of that box."""
+    """Pass 1 locator on the tiled ball detections only (10 fps, no person boxes): a candidate
+    is a coarse frame where the ball, also seen in the previous coarse frame, is at least one
+    ball width higher than there and has moved at most four ball widths (the same object)."""
 
     def __init__(self):
-        self.hold: tuple[int, list] | None = None
-        self.n = 0
+        self.prev = None
 
-    def feed(self, people: list[list], ball) -> bool:
-        f, self.n = self.n, self.n + 1
-        if ball is None:
+    def feed(self, ball) -> bool:
+        prev, self.prev = self.prev, ball
+        if ball is None or prev is None:
             return False
-        (cx, cy), _ = _centre_width(ball)
-        inside = [b for b in people if b[0] <= cx <= b[2] and b[1] <= cy <= b[3]]
-        if self.hold is not None and f - self.hold[0] <= HOLD_FRAMES:
-            i = _match([{"box": b} for b in people], self.hold[1])
-            if i is not None:
-                x1, y1, x2, y2 = people[i]
-                if x1 - (x2 - x1) <= cx <= x2 + (x2 - x1) and cy < y1 + 0.2 * (y2 - y1):
-                    return True
-        if inside:
-            best = min(inside, key=lambda b: abs((b[0] + b[2]) / 2 - cx) + abs(b[1] - cy))
-            self.hold = (f, best)
-        return False
+        (x0, y0), w0 = _centre_width(prev)
+        (x1, y1), _ = _centre_width(ball)
+        moved = float(np.hypot(x1 - x0, y1 - y0))
+        return y0 - y1 >= RISE_WIDTHS * w0 and moved <= JUMP_WIDTHS * w0
 
 
 # ---------------------------------------------------------------- models and frames
@@ -343,22 +339,36 @@ class Models:
         self.ball = YOLO(BALL_WEIGHTS)
 
     def coarse(self, frame):
-        r = self.fast.predict(
-            frame,
-            imgsz=FAST_IMGSZ,
-            conf=BALL_CONF,
-            classes=[PERSON, BALL],
+        """Most confident ball over 2x2 overlapping tiles, each upscaled TILE_SCALE times."""
+        import cv2
+
+        h, w = frame.shape[:2]
+        tw, th = w // 2 + TILE_OVERLAP, h // 2 + TILE_OVERLAP
+        origins = [(x, y) for y in (0, h - th) for x in (0, w - tw)]
+        tiles = [
+            cv2.resize(
+                frame[y : y + th, x : x + tw],
+                (tw * TILE_SCALE, th * TILE_SCALE),
+                interpolation=cv2.INTER_LINEAR,
+            )
+            for x, y in origins
+        ]
+        size = int(np.ceil(tw * TILE_SCALE / 32) * 32)
+        results = self.fast.predict(
+            tiles,
+            imgsz=size,
+            conf=PASS1_BALL_CONF,
+            classes=[BALL],
             verbose=False,
             device=self.device,
-        )[0]
-        boxes = r.boxes.xyxy.cpu().numpy()
-        cls, conf = r.boxes.cls.cpu().numpy(), r.boxes.conf.cpu().numpy()
-        people = [
-            b.tolist() for b, c, p in zip(boxes, cls, conf) if c == PERSON and p >= PERSON_CONF
-        ]
-        balls = [(p, b) for b, c, p in zip(boxes, cls, conf) if c == BALL]
-        ball = max(balls, key=lambda t: t[0])[1].tolist() if balls else None
-        return people, ball
+        )
+        best = None
+        for (x, y), r in zip(origins, results):
+            for b, c in zip(r.boxes.xyxy.cpu().numpy(), r.boxes.conf.cpu().numpy()):
+                if best is None or c > best[4]:
+                    b = b / TILE_SCALE
+                    best = [b[0] + x, b[1] + y, b[2] + x, b[3] + y, float(c)]
+        return [float(v) for v in best] if best else None
 
     def fine(self, frame) -> dict:
         p = self.pose.predict(
@@ -419,13 +429,15 @@ def find_release(frames: Frames, models: Models) -> dict:
     """Pass 1 candidates in order; for each, pass 2 from candidate - 1.0 s, at most to
     candidate + 0.5 s, stopping at the first confirmed release."""
     coarse, tried, f = CoarseScan(), [], 0
-    fine_frames = 0
+    fine_frames = coarse_frames = coarse_balls = 0
     while len(tried) < MAX_CANDIDATES:
         frame = frames.get(f)
         if frame is None:
             break
-        people, ball = models.coarse(frame)
-        if not coarse.feed(people, ball):
+        ball = models.coarse(frame)
+        coarse_frames += 1
+        coarse_balls += ball is not None
+        if not coarse.feed(ball):
             f += frames.coarse_step
             continue
         c = f
@@ -459,6 +471,8 @@ def find_release(frames: Frames, models: Models) -> dict:
                     "release_s": r / frames.fps,
                     "pass1_candidate_frame": c,
                     "candidates_tried": len(tried),
+                    "coarse_frames": coarse_frames,
+                    "coarse_ball_frames": coarse_balls,
                     "fine_frames": fine_frames,
                     "last_frame_decoded": frames.next - 1,
                     "shooter": shooter,
@@ -474,9 +488,61 @@ def find_release(frames: Frames, models: Models) -> dict:
     return {
         "status": "no_candidate" if not tried else "no_release",
         "candidates_tried": len(tried),
+        "coarse_frames": coarse_frames,
+        "coarse_ball_frames": coarse_balls,
         "fine_frames": fine_frames,
         "last_frame_decoded": frames.next - 1,
     }
+
+
+STRIP_HALF = 9  # validation strips: frames r-9 .. r+9 at 30 fps
+VALIDATION_GAME = "0062400001"  # NBA Cup final: the only BARD game outside the cohort
+
+
+def write_strip(path: Path, rec: dict, out: Path) -> None:
+    """Validation only (Cup final clips): crops around the shooter for frames r-9..r+9 at 30 fps,
+    labelled with the offset from the detected release, plus the full frame at r."""
+    import cv2
+
+    cap = cv2.VideoCapture(str(path))
+    step = max(1, round(rec["fps"] / FINE_FPS))
+    r = rec["release_frame"]
+    want = {r + k * step: k for k in range(-STRIP_HALF, STRIP_HALF + 1)}
+    frames, i = {}, 0
+    while i <= max(want):
+        ok, frame = cap.read()
+        if not ok:
+            break
+        if i in want:
+            frames[want[i]] = frame
+        i += 1
+    cap.release()
+    x1, y1, x2, y2 = rec["shooter"]["box"]
+    h = (y2 - y1) * 3.0
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2 - 0.4 * (y2 - y1)
+    full = frames[0].copy()
+    H, W = full.shape[:2]
+    a, b = int(max(0, cx - h / 2)), int(max(0, cy - h / 2))
+    c, d = int(min(W, cx + h / 2)), int(min(H, cy + h / 2))
+    tiles = []
+    for k in range(-STRIP_HALF, STRIP_HALF + 1):
+        if k not in frames:
+            tiles.append(np.zeros((320, 320, 3), np.uint8))
+            continue
+        img = frames[k].copy()
+        cv2.rectangle(img, (int(x1), int(y1)), (int(x2), int(y2)), (0, 255, 0), 1)
+        if k == 0 and rec.get("ball"):
+            bx1, by1, bx2, by2 = map(int, rec["ball"][:4])
+            cv2.rectangle(img, (bx1, by1), (bx2, by2), (0, 0, 255), 1)
+        crop = cv2.resize(img[b:d, a:c], (320, 320))
+        cv2.putText(crop, f"{k:+d}", (8, 34), 0, 1.1, (255, 255, 255), 3)
+        cv2.putText(crop, f"{k:+d}", (8, 34), 0, 1.1, (0, 0, 0), 1)
+        tiles.append(crop)
+    tiles.append(np.zeros((320, 320, 3), np.uint8))
+    rows = [np.hstack(tiles[j : j + 5]) for j in range(0, 20, 5)]
+    cv2.rectangle(full, (int(x1), int(y1)), (int(x2), int(y2)), (0, 255, 0), 3)
+    full = cv2.resize(full, (1600, int(1600 * H / W)))
+    cv2.imwrite(str(out), np.vstack([full, *rows]))
 
 
 def download(clip_id: str, scratch: Path) -> tuple[Path, float]:
@@ -498,7 +564,7 @@ def download(clip_id: str, scratch: Path) -> tuple[Path, float]:
     raise RuntimeError(f"network retries exhausted for {clip_id}; rerun to resume")
 
 
-def process(row, models: Models, scratch: Path) -> dict:
+def process(row, models: Models, scratch: Path, strips: Path | None = None) -> dict:
     t0 = time.perf_counter()
     path, waited = download(row.clip_id, scratch)
     data = path.read_bytes()
@@ -517,6 +583,9 @@ def process(row, models: Models, scratch: Path) -> dict:
             else:
                 rec.update(find_release(frames, models))
             frames.close()
+            if strips is not None and rec.get("status") == "ok":
+                name = f"{row.seq:02d}_{row.shot_id.replace(':', '_')}.jpg"
+                write_strip(path, rec, strips / name)
     finally:
         path.unlink(missing_ok=True)
     rec["t_network_wait_s"] = waited
@@ -550,6 +619,7 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=None, help="stop after N new shots (testing)")
     ap.add_argument("--budget-hours", type=float, default=BUDGET_HOURS)
     ap.add_argument("--device", default=None)
+    ap.add_argument("--strips", default=None, help="validation only: write frame strips here")
     args = ap.parse_args()
 
     out, scratch = Path(args.out), Path(args.scratch)
@@ -558,6 +628,14 @@ def main() -> None:
     order = pd.read_csv(args.order).sort_values("seq")
     if set(order.columns) & {"SHOT_MADE_FLAG", "EVENT_TYPE", "y_true", "result"}:
         raise RuntimeError("the shot list carries an outcome column")
+    strips = None
+    if args.strips:
+        if not order.game_id.astype(str).str.zfill(10).eq(VALIDATION_GAME).all():
+            raise RuntimeError(
+                "strips (which show post-release frames) are for Cup final clips only"
+            )
+        strips = Path(args.strips)
+        strips.mkdir(parents=True, exist_ok=True)
     budget = args.budget_hours * 3600
     if spent(out) >= budget:
         print(f"budget used up ({spent(out) / 3600:.2f} h); nothing to do")
@@ -590,7 +668,7 @@ def main() -> None:
         if args.limit is not None and done >= args.limit:
             break
         rec = {"seq": int(row.seq), "shot_id": row.shot_id, "clip_id": row.clip_id}
-        rec.update(process(row, models, scratch))
+        rec.update(process(row, models, scratch, strips))
         rec["in_budget"] = bool(total + rec["t_s"] <= budget)
         rec["features"] = features(rec) if rec.get("status") == "ok" else None
         write_atomic(target, json.dumps(rec, default=float).replace("NaN", "null"))
