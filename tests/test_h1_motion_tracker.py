@@ -1,4 +1,5 @@
 """Unit tests that do not load CoTracker or require any GPU/video files."""
+
 import numpy as np
 import pytest
 
@@ -18,8 +19,9 @@ def test_parse_box_rejects_bad(value):
 
 
 def test_release_query_grid_is_inside_boxes():
-    pts, labels = seed_queries({"shooter": np.array([10, 20, 30, 40]),
-                                "defender": np.array([50, 60, 70, 80])}, 100, 100)
+    pts, labels = seed_queries(
+        {"shooter": np.array([10, 20, 30, 40]), "defender": np.array([50, 60, 70, 80])}, 100, 100
+    )
     assert pts.shape == (18, 2)
     assert labels.count("shooter") == 9
     assert labels.count("defender") == 9
@@ -33,7 +35,7 @@ def test_tracks_reject_mismatched_dimensions():
 
 
 def test_motion_reports_visible_endpoint_displacement_and_missing_defender():
-    tracks = np.array([[[0., 0.], [5., 5.]], [[3., 4.], [6., 6.]]])
+    tracks = np.array([[[0.0, 0.0], [5.0, 5.0]], [[3.0, 4.0], [6.0, 6.0]]])
     visibility = np.array([[True, True], [True, False]])
     result = summarize_tracks(tracks, visibility, ["shooter", "shooter"], 30, 40)
     assert result["cotracker_shooter_points"] == 2

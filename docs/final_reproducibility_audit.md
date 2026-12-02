@@ -6,6 +6,25 @@
 
 **Scope:** Local environment, dependency configuration, H1/H2 result artifacts, automated tests, and repository-wide code quality checks.
 
+## Code-quality and portability check (December 1, 2026)
+
+Verification ran on `chore/repository-quality`, based on local `main` at `cd24992`.
+Use the [README validation commands](../README.md#validate-the-repository).
+
+| Check | Observed result |
+| --- | --- |
+| macOS arm64, Python 3.11 | 525 passed |
+| macOS arm64, Python 3.12 | 525 passed in an environment installed with `uv sync --locked --all-extras` |
+| Python source | Ruff lint, module docstring rules, and formatting passed |
+| Repository integrity | All 23 required artifacts present and zero invalid supported local references |
+| Saved H1 and H2 metrics | Recomputed successfully for eight H1 and six H2 model evaluations |
+| Other checks | Locked dependency resolution, Bash syntax, and `git diff --check` passed |
+
+The suite now includes Experiment 13 by default and runs a synthetic CSV through the installed
+baseline CLI from outside the checkout. Both macOS runs included the annotation HTTP test and
+reported 1,484 dependency warnings. The workflow defines Linux and macOS jobs for both Python
+versions. Linux and Windows execution and full reproduction from raw inputs remain unverified.
+
 ## Current readiness check (November 30, 2026)
 
 **Checkout:** main `5a8dd7b4e75ee8d83240135f58e30be76ec34b66`, with local readiness edits.

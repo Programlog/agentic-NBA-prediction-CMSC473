@@ -1,6 +1,10 @@
 """Pre-release CoTracker3 motion pilot for annotated NBA shot clips.
 
-Run: python -m nba_shots.h1_motion_tracker --manifest data/basketevent/batch_01_manifest.csv --output artifacts/cotracker3_pilot --limit 2
+Run from the repository root:
+    python -m nba_shots.h1_motion_tracker --help
+
+Use data/basketevent/batch_01_manifest.csv as the manifest and
+    --output artifacts/cotracker3_pilot --limit 2 for the original pilot settings.
 
 The release frame is the final input frame. No post-release video is decoded or
 passed to the tracker. CoTracker point tracks are *not* automatically pose joints.
@@ -33,7 +37,9 @@ def parse_box(value: object) -> np.ndarray | None:
     return box
 
 
-def seed_queries(boxes: dict[str, np.ndarray], height: int, width: int) -> tuple[np.ndarray, list[str]]:
+def seed_queries(
+    boxes: dict[str, np.ndarray], height: int, width: int
+) -> tuple[np.ndarray, list[str]]:
     """Create 3x3 interior point seeds per annotated person at the release frame."""
     if width < 2 or height < 2:
         raise ValueError("Frame must be at least 2x2")
@@ -51,7 +57,9 @@ def seed_queries(boxes: dict[str, np.ndarray], height: int, width: int) -> tuple
     return np.asarray(positions, dtype=np.float32), labels
 
 
-def summarize_tracks(tracks: np.ndarray, visible: np.ndarray, labels: list[str], width: int, height: int) -> dict:
+def summarize_tracks(
+    tracks: np.ndarray, visible: np.ndarray, labels: list[str], width: int, height: int
+) -> dict:
     """Compute descriptive point-motion proxies using visible tracks only."""
     tracks = np.asarray(tracks, dtype=float)
     visible = np.asarray(visible).astype(bool)
@@ -67,9 +75,7 @@ def summarize_tracks(tracks: np.ndarray, visible: np.ndarray, labels: list[str],
         ids = [i for i, label in enumerate(labels) if label == name]
         prefix = f"cotracker_{name}"
         result[f"{prefix}_points"] = len(ids)
-        result[f"{prefix}_visibility_fraction"] = (
-            float(np.mean(visible[:, ids])) if ids else np.nan
-        )
+        result[f"{prefix}_visibility_fraction"] = float(np.mean(visible[:, ids])) if ids else np.nan
         result[f"{prefix}_endpoint_visible_points"] = 0
         result[f"{prefix}_median_displacement_norm"] = np.nan
         result[f"{prefix}_median_step_norm"] = np.nan
@@ -119,8 +125,15 @@ def read_prerelease_window(path: Path, release_frame: int, lookback: int, max_si
     return np.stack(frames), (original_w, original_h), start
 
 
-def run(manifest: Path, output: Path, *, limit: int = 2, lookback: int = 12,
-        max_side: int = 384, device: str = "cpu") -> dict:
+def run(
+    manifest: Path,
+    output: Path,
+    *,
+    limit: int = 2,
+    lookback: int = 12,
+    max_side: int = 384,
+    device: str = "cpu",
+) -> dict:
     """Run offline CoTracker3 once per annotated shot; preserve failed shots."""
     if limit < 1 or lookback < 1 or device not in {"cpu", "cuda"}:
         raise ValueError("limit/lookback must be positive and device must be cpu/cuda")
@@ -142,8 +155,13 @@ def run(manifest: Path, output: Path, *, limit: int = 2, lookback: int = 12,
     model.eval()
     rows = []
     for shot in frame.head(limit).to_dict("records"):
-        rec = {"shot_id": shot["shot_id"], "status": "error", "error": None,
-               "window_start_frame": None, "latest_frame_used": None}
+        rec = {
+            "shot_id": shot["shot_id"],
+            "status": "error",
+            "error": None,
+            "window_start_frame": None,
+            "latest_frame_used": None,
+        }
         try:
             release = float(shot["release_frame"])
             if not np.isfinite(release) or not release.is_integer():
@@ -187,9 +205,16 @@ def run(manifest: Path, output: Path, *, limit: int = 2, lookback: int = 12,
             if vis.shape == (len(video), len(points), 1):
                 vis = vis[..., 0]
             rec.update(summarize_tracks(xy, vis, labels, w, h))
-            rec.update({"status": "ok", "window_start_frame": start,
-                        "latest_frame_used": release, "n_frames": len(video),
-                        "width": w, "height": h})
+            rec.update(
+                {
+                    "status": "ok",
+                    "window_start_frame": start,
+                    "latest_frame_used": release,
+                    "n_frames": len(video),
+                    "width": w,
+                    "height": h,
+                }
+            )
         except Exception as exc:
             rec["error"] = str(exc)
         rows.append(rec)
@@ -197,11 +222,17 @@ def run(manifest: Path, output: Path, *, limit: int = 2, lookback: int = 12,
     table = pd.DataFrame(rows)
     table.to_csv(output / "cotracker_features.csv", index=False)
     summary = {
-        "shots_attempted": len(table), "shots_succeeded": int(table.status.eq("ok").sum()),
+        "shots_attempted": len(table),
+        "shots_succeeded": int(table.status.eq("ok").sum()),
         "shots_failed": int(table.status.eq("error").sum()),
-        "pre_release_only": True, "lookback_frames": lookback,
-        "max_side": max_side, "device": device,
-        "note": "2D image-point motion proxies only. Camera movement may dominate; no outcome or post-release frames used.",
+        "pre_release_only": True,
+        "lookback_frames": lookback,
+        "max_side": max_side,
+        "device": device,
+        "note": (
+            "2D image-point motion proxies only. Camera movement may dominate; "
+            "no outcome or post-release frames used."
+        ),
     }
     (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return summary

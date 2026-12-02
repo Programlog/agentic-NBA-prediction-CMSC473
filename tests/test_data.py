@@ -1,3 +1,5 @@
+"""Validate shot log normalization, chronological splits, and causal player history."""
+
 import numpy as np
 import pandas as pd
 import pytest

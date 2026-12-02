@@ -1,3 +1,5 @@
+"""Exercise human release-review selection, record handling, and reporting."""
+
 import csv
 
 import pytest

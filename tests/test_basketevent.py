@@ -1,3 +1,5 @@
+"""Validate BasketEvent ingestion, matching, tracking features, and failure handling."""
+
 import gzip
 import json
 

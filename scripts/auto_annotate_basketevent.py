@@ -1,9 +1,13 @@
 """Generate auditable UNVERIFIED annotation proposals from BasketEvent trajectories.
 
+Run from the repository root to list options:
+    uv run python scripts/auto_annotate_basketevent.py --help
+
 No outcome or event timestamps are used to guess release frames. Candidate frame
 is inferred solely from shooter/ball tracks. A human must confirm release,
 shooter/defender and shooting side before training/evaluating H1 models.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -136,7 +140,10 @@ def propose(row: dict, source_manifest: Path, report: pd.DataFrame, root: Path):
     if not isinstance(shooter, dict):
         raise ValueError("Shooter missing from JSON")
     event = shooter.get("event")
-    if not isinstance(event, dict) or str(event.get("actionType", "")).strip().lower() not in SHOT_ACTIONS:
+    if (
+        not isinstance(event, dict)
+        or str(event.get("actionType", "")).strip().lower() not in SHOT_ACTIONS
+    ):
         raise ValueError("Shooter's event is not a shot")
     clip = Path(str(row["clip_path"]))
     if not clip.is_absolute():
@@ -157,28 +164,54 @@ def propose(row: dict, source_manifest: Path, report: pd.DataFrame, root: Path):
         raise ValueError("Invalid video dimensions/frame count")
     shooter_tracks = shooter.get("trajectory")
     if not isinstance(shooter_tracks, list) or len(shooter_tracks) != n:
-        raise ValueError(f"Shooter/video frame count mismatch: {len(shooter_tracks) if isinstance(shooter_tracks,list) else -1} != {n}")
+        raise ValueError(
+            f"Shooter/video frame count mismatch: "
+            f"{len(shooter_tracks) if isinstance(shooter_tracks, list) else -1} != {n}"
+        )
     ball = data.get("ball")
-    if not isinstance(ball, dict) or not isinstance(ball.get("trajectory"), list) or len(ball["trajectory"]) != n:
+    if (
+        not isinstance(ball, dict)
+        or not isinstance(ball.get("trajectory"), list)
+        or len(ball["trajectory"]) != n
+    ):
         raise ValueError("Ball track missing or frame count mismatch")
     shooter_boxes = trajectory_boxes(shooter, width, height, n)
     ball_boxes = trajectory_boxes(ball, width, height, n)
     result = ball_candidates(shooter_boxes, ball_boxes, n)
     candidates = result["candidates"]
     if not candidates:
-        return {"status": "review_required_no_release_candidate", "source_role": role,
-                "candidate_frames": [], "candidate_scores": [], "reason": "no_geometry_transition"}
+        return {
+            "status": "review_required_no_release_candidate",
+            "source_role": role,
+            "candidate_frames": [],
+            "candidate_scores": [],
+            "reason": "no_geometry_transition",
+        }
     frame = candidates[0]
     sb = shooter_boxes[frame]
     if sb is None:
         raise ValueError("Shooter box missing at proposed frame")
-    defender_role, defender_box, defender_reason = defender_proposal(data, role, frame, width, height, n)
-    reason = "multiple_plausible_release_frames" if len(candidates) > 1 else "single_geometry_candidate_unverified"
-    return {"status": "auto_proposed_review_required", "source_role": role,
-            "candidate_frames": candidates, "candidate_scores": result["scores"],
-            "release_frame": frame, "shooter_box": sb, "defender_role": defender_role,
-            "defender_box": defender_box, "defender_reason": defender_reason,
-            "shooting_side": None, "reason": reason}
+    defender_role, defender_box, defender_reason = defender_proposal(
+        data, role, frame, width, height, n
+    )
+    reason = (
+        "multiple_plausible_release_frames"
+        if len(candidates) > 1
+        else "single_geometry_candidate_unverified"
+    )
+    return {
+        "status": "auto_proposed_review_required",
+        "source_role": role,
+        "candidate_frames": candidates,
+        "candidate_scores": result["scores"],
+        "release_frame": frame,
+        "shooter_box": sb,
+        "defender_role": defender_role,
+        "defender_box": defender_box,
+        "defender_reason": defender_reason,
+        "shooting_side": None,
+        "reason": reason,
+    }
 
 
 def run(manifest: Path, output: Path, root: Path):
@@ -186,13 +219,22 @@ def run(manifest: Path, output: Path, root: Path):
     if output.exists():
         raise FileExistsError(f"Output directory already exists: {output}")
     frame = pd.read_csv(manifest, dtype={"shot_id": str, "game_id": str, "game_event_id": str})
-    required = {"shot_id", "clip_path", "source_json", "release_frame", "shooter_box", "defender_box", "shooting_side"}
+    required = {
+        "shot_id",
+        "clip_path",
+        "source_json",
+        "release_frame",
+        "shooter_box",
+        "defender_box",
+        "shooting_side",
+    }
     if missing := required - set(frame):
         raise ValueError(f"Manifest missing {sorted(missing)}")
     if frame.shot_id.isna().any() or frame.shot_id.duplicated().any():
         raise ValueError("Shot IDs must be unique and nonempty")
-    report = pd.read_csv(manifest.parent / "event_matching_report.csv",
-                         dtype={"shot_id": str, "json_path": str})
+    report = pd.read_csv(
+        manifest.parent / "event_matching_report.csv", dtype={"shot_id": str, "json_path": str}
+    )
     output.mkdir(parents=True)
     records = []
     n_manual = n_proposed = 0
@@ -221,19 +263,30 @@ def run(manifest: Path, output: Path, root: Path):
             audit["error"] = str(exc)
             frame.at[i, "annotation_status"] = "auto_annotation_error"
         records.append(audit)
-        print(f"[{i+1}/{len(frame)}] {item['shot_id']}: {audit['status']}", flush=True)
+        print(f"[{i + 1}/{len(frame)}] {item['shot_id']}: {audit['status']}", flush=True)
     frame.to_csv(output / "auto_annotated_manifest.csv", index=False)
     pd.DataFrame(records).to_csv(output / "annotation_audit.csv", index=False)
     summary = {
-        "source_manifest": str(manifest), "shots": len(frame),
+        "source_manifest": str(manifest),
+        "shots": len(frame),
         "existing_annotations_preserved": n_manual,
         "auto_proposals_unverified": n_proposed,
-        "no_release_candidate": sum(r["status"] == "review_required_no_release_candidate" for r in records),
+        "no_release_candidate": sum(
+            r["status"] == "review_required_no_release_candidate" for r in records
+        ),
         "errors": sum(r["status"] == "error" for r in records),
-        "critical_warning": "Automatic release frames, shooter/defender boxes are UNVERIFIED proposals. Shooting side intentionally missing. Do not train H1 from unreviewed proposals.",
-        "pre_release_only_model_features": "Annotation may inspect full clip; predictive features must be computed at/before manually verified release, never after.",
+        "critical_warning": (
+            "Automatic release frames, shooter/defender boxes are UNVERIFIED proposals. "
+            "Shooting side intentionally missing. Do not train H1 from unreviewed proposals."
+        ),
+        "pre_release_only_model_features": (
+            "Annotation may inspect full clip; "
+            "predictive features must be computed at/before manually verified release, never after."
+        ),
     }
-    (output / "annotation_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (output / "annotation_summary.json").write_text(
+        json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+    )
     print(json.dumps(summary, indent=2))
     return summary
 

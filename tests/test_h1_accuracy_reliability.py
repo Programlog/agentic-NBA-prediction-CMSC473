@@ -1,3 +1,5 @@
+"""Exercise H1 accuracy intervals, reliability bins, and supporting diagnostics."""
+
 import numpy as np
 import pandas as pd
 

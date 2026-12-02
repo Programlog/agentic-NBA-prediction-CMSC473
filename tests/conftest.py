@@ -1,3 +1,5 @@
+"""Provide synthetic raw shot logs shared by the offline test suite."""
+
 import pandas as pd
 import pytest
 

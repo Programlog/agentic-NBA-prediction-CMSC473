@@ -1,3 +1,5 @@
+"""Exercise BasketEvent trajectory sampling, status reporting, and input provenance."""
+
 import csv
 import hashlib
 import json

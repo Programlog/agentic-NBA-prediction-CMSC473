@@ -1,3 +1,5 @@
+"""Exercise LLM payloads, vote aggregation, provider failures, and run caching."""
+
 import importlib.util
 import json
 import re

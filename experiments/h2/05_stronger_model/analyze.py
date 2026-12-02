@@ -1,5 +1,8 @@
 """Score experiment 05 (GPT-6 Luna vs. qwen) as fixed in protocol.md.
 
+Run from the repository root to list options:
+    uv run python experiments/h2/05_stronger_model/analyze.py --help
+
 Validation: raw Brier per model x condition, plus leave-one-game-out Platt.
 Test: raw Brier, and Brier after a Platt map fitted on ALL of that model x
 condition's validation predictions (no test labels are used for fitting).

@@ -5,6 +5,7 @@ Run: python -m nba_shots.h1_camera_motion --manifest ... --output ... --limit 2
 Uses optical flow on background corners to estimate frame-to-frame image
 translation. This is NOT a calibrated physical velocity or camera homography.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -18,8 +19,9 @@ import pandas as pd
 from .h1_motion_tracker import parse_box, read_prerelease_window, seed_queries, summarize_tracks
 
 
-def background_mask(shape: tuple[int, int], boxes: dict[str, np.ndarray],
-                    padding: int = 20) -> np.ndarray:
+def background_mask(
+    shape: tuple[int, int], boxes: dict[str, np.ndarray], padding: int = 20
+) -> np.ndarray:
     """Mask out release-frame players and a narrow boundary/scoreboard band."""
     height, width = shape
     mask = np.full((height, width), 255, dtype=np.uint8)
@@ -36,10 +38,14 @@ def background_mask(shape: tuple[int, int], boxes: dict[str, np.ndarray],
     return mask
 
 
-def estimate_camera_translation(video: np.ndarray, boxes: dict[str, np.ndarray],
-                                *, max_corners: int = 180,
-                                min_points: int = 8,
-                                max_mad_px: float = 4.0) -> tuple[np.ndarray, dict]:
+def estimate_camera_translation(
+    video: np.ndarray,
+    boxes: dict[str, np.ndarray],
+    *,
+    max_corners: int = 180,
+    min_points: int = 8,
+    max_mad_px: float = 4.0,
+) -> tuple[np.ndarray, dict]:
     """Track background corners backward and return cumulative release-relative shifts.
 
     Translation[t] is the image displacement of static scene points from the
@@ -53,25 +59,35 @@ def estimate_camera_translation(video: np.ndarray, boxes: dict[str, np.ndarray],
     gray = [cv2.cvtColor(frame, cv2.COLOR_RGB2GRAY) for frame in video]
     height, width = gray[0].shape
     corners = cv2.goodFeaturesToTrack(
-        gray[-1], maxCorners=max_corners, qualityLevel=0.01,
-        minDistance=6, mask=background_mask((height, width), boxes),
+        gray[-1],
+        maxCorners=max_corners,
+        qualityLevel=0.01,
+        minDistance=6,
+        mask=background_mask((height, width), boxes),
         blockSize=5,
     )
     counts = []
     mad_values = []
-    shifts = np.zeros((len(video)-1, 2), dtype=float)
+    shifts = np.zeros((len(video) - 1, 2), dtype=float)
     if corners is None or len(corners) < min_points:
         return np.full((len(video), 2), np.nan), {
-            "camera_valid": False, "camera_reason": "insufficient_background_corners",
+            "camera_valid": False,
+            "camera_reason": "insufficient_background_corners",
             "camera_seed_points": 0 if corners is None else int(len(corners)),
-            "camera_min_flow_points": 0, "camera_max_flow_mad_px": None,
+            "camera_min_flow_points": 0,
+            "camera_max_flow_mad_px": None,
         }
     # Track each adjacent pair backward, retaining only surviving corners.
     current = corners.astype(np.float32)
-    for t in range(len(gray)-1, 0, -1):
+    for t in range(len(gray) - 1, 0, -1):
         previous, status, _ = cv2.calcOpticalFlowPyrLK(
-            gray[t], gray[t-1], current, None, winSize=(21, 21),
-            maxLevel=3, criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 30, 0.01),
+            gray[t],
+            gray[t - 1],
+            current,
+            None,
+            winSize=(21, 21),
+            maxLevel=3,
+            criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 30, 0.01),
         )
         if previous is None or status is None:
             break
@@ -91,10 +107,12 @@ def estimate_camera_translation(video: np.ndarray, boxes: dict[str, np.ndarray],
         mad_values.append(mad)
         if mad > max_mad_px:
             break
-        shifts[t-1] = median
+        shifts[t - 1] = median
         current = before.reshape(-1, 1, 2).astype(np.float32)
-    valid = len(counts) == len(shifts) and min(counts) >= min_points and (
-        not mad_values or max(mad_values) <= max_mad_px
+    valid = (
+        len(counts) == len(shifts)
+        and min(counts) >= min_points
+        and (not mad_values or max(mad_values) <= max_mad_px)
     )
     meta = {
         "camera_valid": bool(valid),
@@ -109,9 +127,15 @@ def estimate_camera_translation(video: np.ndarray, boxes: dict[str, np.ndarray],
     return correction, meta
 
 
-def corrected_metrics(xy: np.ndarray, visible: np.ndarray, labels: list[str],
-                      width: int, height: int, correction: np.ndarray,
-                      correction_valid: bool) -> dict:
+def corrected_metrics(
+    xy: np.ndarray,
+    visible: np.ndarray,
+    labels: list[str],
+    width: int,
+    height: int,
+    correction: np.ndarray,
+    correction_valid: bool,
+) -> dict:
     """Preserve raw motion and separately calculate translation-corrected motion."""
     raw = summarize_tracks(xy, visible, labels, width, height)
     if correction_valid:
@@ -127,15 +151,26 @@ def corrected_metrics(xy: np.ndarray, visible: np.ndarray, labels: list[str],
         endpoints = raw[f"cotracker_{name}_endpoint_visible_points"]
         # Exploratory audit flags, not established accuracy thresholds.
         result[f"{name}_tracking_flag"] = (
-            "no_annotation" if raw[f"cotracker_{name}_points"] == 0 else
-            "low_visibility" if not np.isfinite(fraction) or fraction < 0.60 else
-            "few_endpoint_points" if endpoints < 5 else "review_required"
+            "no_annotation"
+            if raw[f"cotracker_{name}_points"] == 0
+            else "low_visibility"
+            if not np.isfinite(fraction) or fraction < 0.60
+            else "few_endpoint_points"
+            if endpoints < 5
+            else "review_required"
         )
     return result
 
 
-def run(manifest: Path, output: Path, *, limit: int = 10, lookback: int = 12,
-        max_side: int = 384, device: str = "cpu") -> dict:
+def run(
+    manifest: Path,
+    output: Path,
+    *,
+    limit: int = 10,
+    lookback: int = 12,
+    max_side: int = 384,
+    device: str = "cpu",
+) -> dict:
     if limit < 1 or lookback < 1 or max_side < 64 or device not in ("cpu", "cuda"):
         raise ValueError("Invalid run settings")
     manifest, output = Path(manifest), Path(output)
@@ -143,9 +178,15 @@ def run(manifest: Path, output: Path, *, limit: int = 10, lookback: int = 12,
         raise ValueError("Choose a new, empty output directory")
     df = pd.read_csv(manifest, dtype={"shot_id": str})
     required = {"shot_id", "clip_path", "release_frame", "shooter_box", "defender_box"}
-    if df.empty or not required <= set(df) or df.shot_id.isna().any() or df.shot_id.duplicated().any():
+    if (
+        df.empty
+        or not required <= set(df)
+        or df.shot_id.isna().any()
+        or df.shot_id.duplicated().any()
+    ):
         raise ValueError("Manifest missing columns, has no shots, or has invalid shot IDs")
     import torch
+
     if device == "cuda" and not torch.cuda.is_available():
         raise ValueError("CUDA is unavailable")
     model = torch.hub.load("facebookresearch/co-tracker", "cotracker3_offline").to(device)
@@ -154,8 +195,13 @@ def run(manifest: Path, output: Path, *, limit: int = 10, lookback: int = 12,
     selected = df.head(limit).to_dict("records")
     for i, row in enumerate(selected, 1):
         print(f"[{i}/{len(selected)}] Processing {row['shot_id']}...", flush=True)
-        rec = {"shot_id": row["shot_id"], "status": "error", "error": "",
-               "camera_valid": False, "pre_release_only": True}
+        rec = {
+            "shot_id": row["shot_id"],
+            "status": "error",
+            "error": "",
+            "camera_valid": False,
+            "pre_release_only": True,
+        }
         try:
             release_value = float(row["release_frame"])
             if not np.isfinite(release_value) or not release_value.is_integer():
@@ -177,18 +223,17 @@ def run(manifest: Path, output: Path, *, limit: int = 10, lookback: int = 12,
             )
             h, w = video.shape[1:3]
             scaled = {
-                name: box * np.array([w/original_w, h/original_h,
-                                      w/original_w, h/original_h])
+                name: box
+                * np.array([w / original_w, h / original_h, w / original_w, h / original_h])
                 for name, box in boxes.items()
             }
             pts, labels = seed_queries(scaled, h, w)
-            queries = np.column_stack([
-                np.full(len(pts), len(video)-1), pts
-            ]).astype(np.float32)
+            queries = np.column_stack([np.full(len(pts), len(video) - 1), pts]).astype(np.float32)
             tensor = torch.from_numpy(video.copy()).permute(0, 3, 1, 2)[None].float().to(device)
             with torch.inference_mode():
                 tracks, visibility = model(
-                    tensor, queries=torch.from_numpy(queries)[None].to(device),
+                    tensor,
+                    queries=torch.from_numpy(queries)[None].to(device),
                     backward_tracking=True,
                 )
             xy = tracks[0].detach().cpu().numpy()
@@ -202,21 +247,29 @@ def run(manifest: Path, output: Path, *, limit: int = 10, lookback: int = 12,
             rec.update(camera)
             rec.update(corrected_metrics(xy, vis, labels, w, h, correction, camera["camera_valid"]))
             if camera["camera_valid"]:
-                rec["camera_total_displacement_norm"] = (
-                    float(np.linalg.norm(correction[-1]) / np.hypot(w, h))
+                rec["camera_total_displacement_norm"] = float(
+                    np.linalg.norm(correction[-1]) / np.hypot(w, h)
                 )
             else:
                 rec["camera_total_displacement_norm"] = np.nan
-            rec.update({
-                "status": "ok", "window_start_frame": start,
-                "latest_frame_used": release, "n_frames": len(video),
-                "width": w, "height": h,
-            })
+            rec.update(
+                {
+                    "status": "ok",
+                    "window_start_frame": start,
+                    "latest_frame_used": release,
+                    "n_frames": len(video),
+                    "width": w,
+                    "height": h,
+                }
+            )
         except Exception as exc:
             rec["error"] = str(exc)
         records.append(rec)
-        print(f"[{i}/{len(selected)}] {rec['status']} - camera correction "
-              f"{'valid' if rec.get('camera_valid') else 'unavailable'}", flush=True)
+        print(
+            f"[{i}/{len(selected)}] {rec['status']} - camera correction "
+            f"{'valid' if rec.get('camera_valid') else 'unavailable'}",
+            flush=True,
+        )
     output.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(records).to_csv(output / "camera_motion_audit.csv", index=False)
     summary = {
@@ -232,8 +285,8 @@ def run(manifest: Path, output: Path, *, limit: int = 10, lookback: int = 12,
         "max_side": max_side,
         "device": device,
         "warning": "Translation-only exploratory estimate; camera zoom/perspective, "
-                   "moving background players and occlusions can bias correction. "
-                   "Do not interpret screen motion as physical speed.",
+        "moving background players and occlusions can bias correction. "
+        "Do not interpret screen motion as physical speed.",
     }
     (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return summary

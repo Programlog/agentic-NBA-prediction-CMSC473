@@ -1,5 +1,8 @@
 """Select BasketEvent JSON shot events, match NBA shots, optionally fetch MP4s.
 
+Run from the repository root to list options:
+    uv run python scripts/build_basketevent_multigame.py --help
+
 No shot outcome or later video frames are supplied to CV features. BasketEvent
 video/trajectory contents must be inspected before establishing release frames.
 All output files are new; this script refuses to overwrite an existing run.

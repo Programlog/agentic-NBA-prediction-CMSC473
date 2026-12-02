@@ -1,4 +1,8 @@
-"""Validate H1 manual boxes and compute image-space center distances."""
+"""Validate H1 manual boxes and compute image-space center distances.
+
+Run from the repository root to list options:
+    uv run python scripts/audit_h1_manual_boxes.py --help
+"""
 
 from __future__ import annotations
 

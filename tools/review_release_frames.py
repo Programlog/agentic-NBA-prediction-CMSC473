@@ -1,4 +1,8 @@
-"""Frame-by-frame viewer for manually reviewing basketball shot releases."""
+"""Frame-by-frame viewer for manually reviewing basketball shot releases.
+
+Run from the repository root to list options:
+    uv run python tools/review_release_frames.py --help
+"""
 
 import argparse
 from pathlib import Path

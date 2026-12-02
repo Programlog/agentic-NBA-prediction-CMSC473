@@ -1,3 +1,7 @@
+"""Match the original BasketEvent candidates with canonical NBA shot records.
+
+Run from the repository root after preparing shot_candidates.csv and the recent
+shot Parquet file. The script writes a clip manifest and a matching report."""
 
 import re
 from pathlib import Path
@@ -34,20 +38,14 @@ def match_shot(candidate, nba):
     game_id = str(candidate["game_id"]).zfill(10)
     period = int(candidate["period"])
     clock = parse_clock(candidate["clock"])
-    made = int(
-        str(candidate["action_type"]).strip().lower() == "made shot"
-    )
+    made = int(str(candidate["action_type"]).strip().lower() == "made shot")
 
     subset = nba[
-        (nba["game_id"] == game_id)
-        & (nba["period"] == period)
-        & (nba["y_true"] == made)
+        (nba["game_id"] == game_id) & (nba["period"] == period) & (nba["y_true"] == made)
     ].copy()
 
     # First require exact game-clock matching.
-    subset = subset[
-        (subset["game_clock_seconds"] - clock).abs() < 0.01
-    ]
+    subset = subset[(subset["game_clock_seconds"] - clock).abs() < 0.01]
 
     # An exact timestamp must resolve to one candidate.
     # Never silently choose between multiple NBA events.
@@ -62,10 +60,7 @@ def match_shot(candidate, nba):
     # the shot record. A small distance difference is allowed.
     if distance is not None:
         if abs(float(shot["shot_distance"]) - distance) > 2:
-            return None, (
-                f"Distance mismatch: description={distance}, "
-                f"NBA={shot['shot_distance']}"
-            )
+            return None, (f"Distance mismatch: description={distance}, NBA={shot['shot_distance']}")
 
     # Independently verify three-point descriptions.
     if "3PT" in description.upper() and int(shot["shot_value"]) != 3:
@@ -76,9 +71,7 @@ def match_shot(candidate, nba):
 
 def main():
     if OUTPUT.exists():
-        raise SystemExit(
-            f"{OUTPUT} already exists. Preserve the old manifest."
-        )
+        raise SystemExit(f"{OUTPUT} already exists. Preserve the old manifest.")
 
     candidates = pd.read_csv(
         CANDIDATES,
@@ -124,20 +117,20 @@ def main():
                 else:
                     used_shot_ids.add(shot_id)
                     report["shot_id"] = shot_id
-                    report["nba_player_id"] = str(
-                        shot["player_id"]
-                    )
+                    report["nba_player_id"] = str(shot["player_id"])
 
-                    manifest_rows.append({
-                        "shot_id": shot_id,
-                        "game_id": str(shot["game_id"]),
-                        "game_event_id": str(shot["game_event_id"]),
-                        "clip_path": str(candidate["video_path"]),
-                        "release_frame": "",
-                        "shooter_box": "",
-                        "defender_box": "",
-                        "shooting_side": "",
-                    })
+                    manifest_rows.append(
+                        {
+                            "shot_id": shot_id,
+                            "game_id": str(shot["game_id"]),
+                            "game_event_id": str(shot["game_event_id"]),
+                            "clip_path": str(candidate["video_path"]),
+                            "release_frame": "",
+                            "shooter_box": "",
+                            "defender_box": "",
+                            "shooting_side": "",
+                        }
+                    )
 
         report_rows.append(report)
         print(

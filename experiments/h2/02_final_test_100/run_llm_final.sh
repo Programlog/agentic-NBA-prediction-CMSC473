@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Final held-out LLM orchestration experiment (research question 2).
 #
-# Protocol: docs/experiments/llm_final_protocol.md. Do not edit the frozen
+# Protocol: experiments/h2/02_final_test_100/protocol.md. Do not edit the frozen
 # settings below; a changed setting is a different experiment.
 #
 # Usage (from the repository root, Ollama running locally):
-#   scripts/run_llm_final.sh
+#   bash experiments/h2/02_final_test_100/run_llm_final.sh
 #
 # Safe to re-run: completed predictions are reused from the run cache, so a
 # timeout or interruption only repeats the unfinished calls.

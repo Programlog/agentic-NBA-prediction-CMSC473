@@ -1,5 +1,8 @@
 """Build shooter-history features and retrain the tabular baselines on them.
 
+Run from the repository root to list options:
+    uv run python experiments/h2/06_shooter_history/prepare.py --help
+
 History is "online": every value uses only shots from strictly earlier dates
 (the same rule as ``nba_shots.data.add_player_history``), so validation and test
 shots can use earlier validation/test games but never their own date.

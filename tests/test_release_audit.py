@@ -1,3 +1,5 @@
+"""Exercise release audit sampling, blind review, and provenance verification."""
+
 import json
 from pathlib import Path
 

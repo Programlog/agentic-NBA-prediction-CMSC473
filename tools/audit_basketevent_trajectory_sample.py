@@ -1,4 +1,8 @@
-"""Reproducible, revision-pinned BasketEvent trajectory audit."""
+"""Reproducible, revision-pinned BasketEvent trajectory audit.
+
+Run from the repository root to list options:
+    uv run python tools/audit_basketevent_trajectory_sample.py --help
+"""
 
 import argparse
 import csv

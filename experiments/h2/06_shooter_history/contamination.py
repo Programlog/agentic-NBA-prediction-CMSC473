@@ -1,5 +1,8 @@
 """Contamination probe for arm B: how well does the model already know each shooter?
 
+Run from the repository root to list options:
+    uv run python experiments/h2/06_shooter_history/contamination.py --help
+
 For every player in the validation and test selections, ask the model (no shot
 context) for that player's 2014-15 regular-season field-goal percentage, and
 compare with the FG% in this dataset. Very accurate recall would mean arm B may

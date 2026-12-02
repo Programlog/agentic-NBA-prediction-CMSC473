@@ -1,3 +1,5 @@
+# Package metadata, optional dependencies, and development check settings.
+# Use the commands under Setup and reproduction in README.md.
 [build-system]
 requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
@@ -35,14 +37,16 @@ dev = ["pytest>=8.3,<10", "ruff>=0.9,<1"]
 nba-shots = "nba_shots.cli:main"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "experiments"]
+python_files = ["test_*.py"]
 
 [tool.ruff]
 target-version = "py311"
 line-length = 100
+extend-exclude = ["*.ipynb"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]
+select = ["E", "F", "I", "D100", "D104"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/nba_shots"]

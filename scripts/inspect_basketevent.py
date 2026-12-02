@@ -1,3 +1,6 @@
+"""Print metadata for the first downloaded BasketEvent clip and its annotation.
+
+Run from the repository root after placing clips under data/basketevent."""
 
 import json
 from pathlib import Path

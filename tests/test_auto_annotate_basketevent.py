@@ -1,3 +1,5 @@
+"""Exercise BasketEvent release proposals and defender selection from box tracks."""
+
 import importlib.util
 from pathlib import Path
 

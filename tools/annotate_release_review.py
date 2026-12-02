@@ -1,4 +1,8 @@
-"""Blind release-frame annotations with explicit review status."""
+"""Blind release-frame annotations with explicit review status.
+
+Run from the repository root to list options:
+    uv run python tools/annotate_release_review.py --help
+"""
 
 import argparse
 import csv

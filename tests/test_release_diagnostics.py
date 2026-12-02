@@ -1,3 +1,5 @@
+"""Exercise release detector diagnostics on small synthetic motion sequences."""
+
 import json
 
 import numpy as np

@@ -1,10 +1,14 @@
 """Human-verified BasketEvent-assisted release annotation for H1.
 
+Run from the repository root to list options:
+    uv run python scripts/annotate_basketevent_assisted.py --help
+
 The script proposes boxes from BasketEvent trajectories, but NEVER infers
 release frame or defender automatically. It writes a NEW manifest; source
 manifest is never modified. Only the manually selected release frame and its
 boxes are saved. Event outcomes are not used.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -22,6 +26,7 @@ def xywh_to_xyxy(box, frame_width: int, frame_height: int):
         return None
     try:
         import math
+
         x, y, w, h = map(float, box)
         if not all(math.isfinite(z) for z in (x, y, w, h)) or w <= 0 or h <= 0:
             return None
@@ -62,9 +67,18 @@ def resolve_clip(manifest_path: Path, path: str) -> Path:
     return (clip if clip.is_absolute() else manifest_path.parent / clip).resolve()
 
 
-def draw(frame, data: dict, shooter_role: str, defender_role: str | None,
-         current: int, release: int | None, side: str | None, shot_id: str):
+def draw(
+    frame,
+    data: dict,
+    shooter_role: str,
+    defender_role: str | None,
+    current: int,
+    release: int | None,
+    side: str | None,
+    shot_id: str,
+):
     import cv2
+
     canvas = frame.copy()
     h, w = canvas.shape[:2]
     # The drawn boxes are proposals, not verified annotations until saved.
@@ -76,15 +90,29 @@ def draw(frame, data: dict, shooter_role: str, defender_role: str | None,
             continue
         selected_shooter = role == shooter_role
         selected_defender = role == defender_role
-        color = (70, 220, 80) if selected_shooter else ((40, 160, 255) if selected_defender else (140, 140, 140))
+        color = (
+            (70, 220, 80)
+            if selected_shooter
+            else ((40, 160, 255) if selected_defender else (140, 140, 140))
+        )
         thickness = 3 if (selected_shooter or selected_defender) else 1
         cv2.rectangle(canvas, (box[0], box[1]), (box[2], box[3]), color, thickness)
         name = str(payload.get("player_name") or role)
-        cv2.putText(canvas, name, (box[0], max(16, box[1] - 5)),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.48, color, 1, cv2.LINE_AA)
+        cv2.putText(
+            canvas,
+            name,
+            (box[0], max(16, box[1] - 5)),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.48,
+            color,
+            1,
+            cv2.LINE_AA,
+        )
     lines = [
-        f"Shot: {shot_id} | frame {current} | release: {release if release is not None else 'NOT SET'}",
-        f"Shooter GREEN | defender ORANGE: {defender_role or 'not chosen'} | hand: {side or 'not set'}",
+        f"Shot: {shot_id} | frame {current} | "
+        f"release: {release if release is not None else 'NOT SET'}",
+        f"Shooter GREEN | defender ORANGE: {defender_role or 'not chosen'} | "
+        f"hand: {side or 'not set'}",
         "A/D: prev/next 1 | J/L: prev/next 10 | R: mark release",
         "Click player: defender | X: clear defender | 1/2: left/right hand",
         "S: save (must mark release + hand) | K: skip | Q: quit",
@@ -93,13 +121,20 @@ def draw(frame, data: dict, shooter_role: str, defender_role: str | None,
     cv2.rectangle(overlay, (0, 0), (w, min(h, 124)), (0, 0, 0), -1)
     cv2.addWeighted(overlay, 0.65, canvas, 0.35, 0, canvas)
     for i, line in enumerate(lines):
-        cv2.putText(canvas, line, (12, 20 + i * 22), cv2.FONT_HERSHEY_SIMPLEX,
-                    0.46, (255, 255, 255), 1, cv2.LINE_AA)
+        cv2.putText(
+            canvas,
+            line,
+            (12, 20 + i * 22),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.46,
+            (255, 255, 255),
+            1,
+            cv2.LINE_AA,
+        )
     return canvas
 
 
-def annotate_one(row: dict, manifest_path: Path, report: pd.DataFrame,
-                 root: Path):
+def annotate_one(row: dict, manifest_path: Path, report: pd.DataFrame, root: Path):
     import cv2
 
     shot_id = str(row["shot_id"])
@@ -120,7 +155,9 @@ def annotate_one(row: dict, manifest_path: Path, report: pd.DataFrame,
         trajectory_length = len(data[role].get("trajectory", []))
         # Do not silently misalign trajectories if video differs from annotation.
         if length < 2 or length != trajectory_length:
-            raise ValueError(f"Frame alignment mismatch {shot_id}: mp4={length}, json={trajectory_length}")
+            raise ValueError(
+                f"Frame alignment mismatch {shot_id}: mp4={length}, json={trajectory_length}"
+            )
         current = length // 2
         release = None
         defender = None
@@ -220,7 +257,15 @@ def run(manifest: Path, output: Path, root: Path, limit: int | None, start_index
     if output.exists():
         raise FileExistsError(f"Refusing to overwrite existing output: {output}")
     frame = pd.read_csv(manifest, dtype={"shot_id": str, "game_id": str, "game_event_id": str})
-    needed = {"shot_id", "clip_path", "source_json", "release_frame", "shooter_box", "defender_box", "shooting_side"}
+    needed = {
+        "shot_id",
+        "clip_path",
+        "source_json",
+        "release_frame",
+        "shooter_box",
+        "defender_box",
+        "shooting_side",
+    }
     if missing := needed - set(frame):
         raise ValueError(f"Missing manifest columns: {sorted(missing)}")
     if frame.shot_id.isna().any() or frame.shot_id.duplicated().any():

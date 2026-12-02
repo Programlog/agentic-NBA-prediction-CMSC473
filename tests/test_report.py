@@ -1,3 +1,5 @@
+"""Validate report generation from saved shot prediction artifacts."""
+
 import json
 
 import pandas as pd

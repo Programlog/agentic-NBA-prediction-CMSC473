@@ -1,3 +1,7 @@
+"""Measure permutation importance for saved XGBoost shot models.
+
+Run python -m nba_shots.feature_importance --help for inputs and options."""
+
 from __future__ import annotations
 
 import argparse
@@ -20,8 +24,11 @@ MODELS = ["xgboost", *(f"xgboost_{kind}" for kind in EXTRA_FEATURES)]
 
 
 def permutation_brier_importance(
-    pipeline, features: pd.DataFrame, labels: pd.Series,
-    repeats: int = 10, seed: int = 42,
+    pipeline,
+    features: pd.DataFrame,
+    labels: pd.Series,
+    repeats: int = 10,
+    seed: int = 42,
 ) -> pd.DataFrame:
     """Permute raw input columns, retaining the fitted preprocessing pipeline.
 
@@ -47,22 +54,30 @@ def permutation_brier_importance(
             shuffled[column] = original[rng.permutation(len(original))]
             predicted = pipeline.predict_proba(shuffled)[:, 1]
             scores.append(brier_score_loss(y, predicted) - baseline)
-        rows.append({
-            "feature": column,
-            "importance_mean": float(np.mean(scores)),
-            "importance_std": float(np.std(scores, ddof=0)),
-            "baseline_brier": float(baseline),
-            "repeats": repeats,
-            "n_validation_shots": len(features),
-        })
-    return pd.DataFrame(rows).sort_values(
-        "importance_mean", ascending=False, kind="stable"
-    ).reset_index(drop=True)
+        rows.append(
+            {
+                "feature": column,
+                "importance_mean": float(np.mean(scores)),
+                "importance_std": float(np.std(scores, ddof=0)),
+                "baseline_brier": float(baseline),
+                "repeats": repeats,
+                "n_validation_shots": len(features),
+            }
+        )
+    return (
+        pd.DataFrame(rows)
+        .sort_values("importance_mean", ascending=False, kind="stable")
+        .reset_index(drop=True)
+    )
 
 
 def analyze_saved_model(
-    run_dir: str | Path, shots_path: str | Path, output_dir: str | Path,
-    model: str = "xgboost", repeats: int = 10, seed: int = 42,
+    run_dir: str | Path,
+    shots_path: str | Path,
+    output_dir: str | Path,
+    model: str = "xgboost",
+    repeats: int = 10,
+    seed: int = 42,
 ) -> pd.DataFrame:
     """Read saved baseline run artifacts and analyze *validation* shots only."""
     if model not in MODELS:
@@ -87,14 +102,19 @@ def analyze_saved_model(
         if sha256(cv_path) != metadata.get("cv_sha256"):
             raise ValueError("CV data is different from the original model training data")
         cv = pd.read_parquet(cv_path)
-        if ("shot_id" not in cv or cv.shot_id.duplicated().any()
-                or set(cv.shot_id) != set(shots.shot_id)):
+        if (
+            "shot_id" not in cv
+            or cv.shot_id.duplicated().any()
+            or set(cv.shot_id) != set(shots.shot_id)
+        ):
             raise ValueError("CV rows have to match the entire registered shot cohort")
         if missing := set(extra) - set(cv.columns):
             raise ValueError(f"Missing CV features: {sorted(missing)}")
         shots = shots.merge(
-            cv[["shot_id", *extra]], on="shot_id",
-            how="left", validate="one_to_one",
+            cv[["shot_id", *extra]],
+            on="shot_id",
+            how="left",
+            validate="one_to_one",
         )
 
     artifact = joblib.load(run_dir / f"{model}.joblib")
@@ -109,22 +129,28 @@ def analyze_saved_model(
     if validation.empty:
         raise ValueError("No validation shots found")
     result = permutation_brier_importance(
-        artifact["pipeline"], validation[feature_names], validation["y_true"],
-        repeats=repeats, seed=seed,
+        artifact["pipeline"],
+        validation[feature_names],
+        validation["y_true"],
+        repeats=repeats,
+        seed=seed,
     )
 
     output_dir.mkdir(parents=True, exist_ok=True)
     result.to_csv(output_dir / "feature_importance.csv", index=False)
-    write_json(output_dir / "feature_importance.json", {
-        "model": model,
-        "split": "validation",
-        "method": "raw-column permutation; positive delta means worse Brier score",
-        "repeats": repeats,
-        "seed": seed,
-        "n_shots": int(len(validation)),
-        "shots_sha256": sha256(shots_path),
-        "baseline_brier": float(result.baseline_brier.iloc[0]),
-    })
+    write_json(
+        output_dir / "feature_importance.json",
+        {
+            "model": model,
+            "split": "validation",
+            "method": "raw-column permutation; positive delta means worse Brier score",
+            "repeats": repeats,
+            "seed": seed,
+            "n_shots": int(len(validation)),
+            "shots_sha256": sha256(shots_path),
+            "baseline_brier": float(result.baseline_brier.iloc[0]),
+        },
+    )
     ordered = result.iloc[::-1]
     fig, ax = plt.subplots(figsize=(9, max(4, 0.4 * len(ordered) + 1)))
     ax.barh(ordered.feature, ordered.importance_mean, xerr=ordered.importance_std)

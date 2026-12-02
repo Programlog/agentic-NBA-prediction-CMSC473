@@ -1,5 +1,8 @@
 """Score run_experiments.py outputs and post-hoc calibration variants.
 
+Run from the repository root to list options:
+    uv run python experiments/h2/04_brier_followup/analyze.py --help
+
 Validation: raw conditions, specialist logit-mean pooling, and Platt
 recalibration evaluated with leave-one-game-out cross-validation (so no shot
 is calibrated by a map fitted on itself or its own game).

@@ -1,5 +1,8 @@
 """Generate a blind-safe, auditable checkpoint from human release review CSVs.
 
+Run from the repository root to list options:
+    uv run python tools/report_release_human_review.py --help
+
 This script deliberately does not import or access detector predictions.
 """
 

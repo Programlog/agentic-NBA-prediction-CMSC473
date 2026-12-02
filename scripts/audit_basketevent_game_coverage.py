@@ -1,4 +1,8 @@
-"""Audit event metadata coverage in one BasketEvent game without downloading videos."""
+"""Audit event metadata coverage in one BasketEvent game without downloading videos.
+
+Run from the repository root to list options:
+    uv run python scripts/audit_basketevent_game_coverage.py --help
+"""
 
 from __future__ import annotations
 

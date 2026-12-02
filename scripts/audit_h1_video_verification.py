@@ -1,4 +1,8 @@
-"""Fail-closed consistency audit for H1 video download and review records."""
+"""Fail-closed consistency audit for H1 video download and review records.
+
+Run from the repository root to list options:
+    uv run python scripts/audit_h1_video_verification.py --help
+"""
 
 from __future__ import annotations
 

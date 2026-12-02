@@ -1,4 +1,8 @@
-"""Independent BasketEvent shooter and shot-event identity review."""
+"""Independent BasketEvent shooter and shot-event identity review.
+
+Run from the repository root to list options:
+    uv run python tools/review_release_event_identity.py --help
+"""
 
 import argparse
 import csv

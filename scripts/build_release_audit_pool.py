@@ -1,5 +1,10 @@
 """Verify the video-shot pool using pinned labels and cached official shot records.
 
+Run from the repository root:
+    uv run python scripts/build_release_audit_pool.py
+
+Requires the cached release audit source and data/raw/nba_2025_26/source_shots.csv.
+
 No automatic frame is evaluated here. NBA shot-chart clocks have integer-second
 precision; PBP clocks are truncated to that precision, with ambiguous matches
 resolved by the official event player name. Labels/outcomes never select rows.

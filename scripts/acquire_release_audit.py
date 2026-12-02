@@ -1,4 +1,11 @@
-"""Cache video-associated BasketEvent labels and official PBP without revealing predictions."""
+"""Cache video-associated BasketEvent labels and official PBP without revealing predictions.
+
+Run from the repository root:
+    uv run python scripts/acquire_release_audit.py
+
+Run with network access to Hugging Face and the NBA. Files are cached under
+data/release_audit_source.
+"""
 
 import concurrent.futures
 import json

@@ -1,4 +1,8 @@
-"""Audit raw release-candidate conditions near provisional human intervals."""
+"""Audit raw release-candidate conditions near provisional human intervals.
+
+Run from the repository root to list options:
+    uv run python tools/audit_release_raw_candidate_failures.py --help
+"""
 
 import argparse
 import csv

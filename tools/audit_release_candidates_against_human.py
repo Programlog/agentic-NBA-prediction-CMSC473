@@ -1,4 +1,8 @@
-"""Compare provisional human releases with frozen detector candidates."""
+"""Compare provisional human releases with frozen detector candidates.
+
+Run from the repository root to list options:
+    uv run python tools/audit_release_candidates_against_human.py --help
+"""
 
 import argparse
 import csv

@@ -1,4 +1,8 @@
-"""Download selected BasketEvent review videos from Hugging Face."""
+"""Download selected BasketEvent review videos from Hugging Face.
+
+Run from the repository root to list options:
+    uv run python tools/download_release_review_sample.py --help
+"""
 
 import argparse
 import csv

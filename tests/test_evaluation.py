@@ -1,3 +1,5 @@
+"""Validate probability metrics, bootstrap comparisons, and paired evaluations."""
+
 import numpy as np
 import pandas as pd
 import pytest

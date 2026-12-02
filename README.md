@@ -84,50 +84,68 @@ one probability for all shots. The reserved games stayed unopened.
 
 ## Setup and reproduction
 
-Use Python 3.11 and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-On macOS, XGBoost also needs `brew install libomp`.
+Use Python 3.11 or 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+Run the commands from the repository root in a full Git clone. The replication tests
+read a frozen commit from Git history. On macOS, install OpenMP with `brew install libomp`.
+On Ubuntu 24.04, install `libgomp1` for XGBoost and `libgl1` and `libglib2.0-0t64` for the
+vision extras. On Windows, use the Ubuntu instructions in WSL for the Bash-based workflows.
+The checkout defaults to Python 3.11. To choose Python 3.12, run `export UV_PYTHON=3.12`
+in the same Bash or Zsh session before running uv.
+
+### Run the tabular baseline
 
 ```bash
-uv sync --frozen
-uv run --frozen nba-shots baseline --output artifacts/baseline
+uv sync --locked
+uv run --no-sync nba-shots --help
+uv run --no-sync nba-shots baseline --output artifacts/baseline
 ```
 
-This downloads the Kaggle shot logs, trains the baselines, and scores validation data.
-Use a fresh output folder for each run. Add `--input /path/to/shot_logs.csv` to use a local CSV.
+This downloads the Kaggle shot logs, fits three baselines, and scores validation data.
+Use a fresh output folder for each run. Add `--input path/to/shot_logs.csv` to use a local CSV
+without making a download request. Run `nba-shots baseline --help` through uv for the options.
+
+| Output | What to look for |
+| --- | --- |
+| `prepared/shots.parquet` | Normalized shot records with game-disjoint chronological splits |
+| `prepared/audit.json` and `prepared/splits.json` | Input checks and split assignments |
+| `models/validation_metrics.csv` | Validation metrics for the constant, logistic regression, and XGBoost baselines |
+| `models/validation_predictions.csv` | Actual outcomes and per-model shot probabilities on validation |
+| `models/run.json` | Run metadata and input provenance |
+
+### Reproduce a vision or agent experiment
 
 For vision and LLM dependencies:
 
 ```bash
-uv sync --frozen --all-extras
-uv run --frozen nba-shots --help
+uv sync --locked --all-extras
 ```
 
+You can also select one feature with `--extra vision` or `--extra agents`.
 Follow the study-specific instructions to reproduce [H1](docs/h1_results.md#reproduce) or
 [H2](experiments/h2/02_final_test_100/README.md#reproduction). H1 needs Hugging Face access;
 frozen H2 uses code pinned at `64ee854`. Later agent code changes the experiment.
 The [experiment guide](docs/experiments.md) covers the general workflow.
 A full reproduction from raw data has not been independently verified.
 
-### Checks
+### Validate the repository
 
 ```bash
-uv run --frozen --all-extras python -m pytest -q
-uv run --frozen ruff check src tests
-uv run --frozen ruff format --check src tests
+uv sync --locked --all-extras
+uv run --no-sync python -m pytest -q
+uv run --no-sync ruff check
+uv run --no-sync ruff format --check
+uv run --no-sync python tools/check_repository_integrity.py
+uv run --no-sync python -m nba_shots.frozen_metrics_verification
 ```
+
+Pytest discovers the main suite and the experiment-local tests. It uses synthetic fixtures,
+mocked providers, and checked-in artifacts. The annotation integration test needs permission
+to bind a loopback socket. The GitHub Actions workflow runs the suite on Linux and macOS with
+both Python versions. [Validation workflow](.github/workflows/repository-integrity.yml)
 
 See [troubleshooting](docs/troubleshooting.md) if Python cannot find `nba_shots`.
-
-### Repository integrity checks
-
-```bash
-python tools/check_repository_integrity.py
-python -m pytest tests/test_repository_integrity.py -q
-```
-
-The checker verifies required saved results and supported local Markdown links. It also runs
-through [GitHub Actions](.github/workflows/repository-integrity.yml). These checks use no NBA
-data or LLM service; they do not rerun the experiments or check external websites.
+The integrity checker validates required saved results and supported local Markdown links.
+The frozen-metrics verifier recomputes the primary H1 and H2 scores from saved predictions.
 
 ## Repository structure
 
@@ -141,8 +159,15 @@ data or LLM service; they do not rerun the experiments or check external website
 | [experiments/h2/](experiments/h2/) | H2 experiments, scripts, and results |
 | [notebooks/](notebooks/) | Demo notebook |
 | [tests/](tests/) | Automated checks |
+| [tools/](tools/) | Repository and annotation review utilities |
 
 Raw data and many generated files are ignored by Git. Some early pilot reports depend on local files.
+
+For extensions, keep the CLI focused on parsing arguments and routing work. Put reusable
+preparation, feature extraction, model, and scoring code in the matching `nba_shots` module.
+Keep study-specific inputs and orchestration in the experiment directory. Use a module
+docstring to describe each Python file's role, with invocation and prerequisites for scripts.
+Add comments where the data contract, timing boundary, or leakage safeguard needs context.
 
 ## Additional documentation
 

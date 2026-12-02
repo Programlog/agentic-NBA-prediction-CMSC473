@@ -1,3 +1,5 @@
+"""Exercise video manifest validation, release features, and download caching."""
+
 import hashlib
 import json
 from types import SimpleNamespace

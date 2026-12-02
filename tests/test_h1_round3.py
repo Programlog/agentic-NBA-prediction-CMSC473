@@ -1,3 +1,5 @@
+"""Exercise H1 round-three tuning, feature quality checks, and split boundaries."""
+
 import numpy as np
 import pandas as pd
 import pytest

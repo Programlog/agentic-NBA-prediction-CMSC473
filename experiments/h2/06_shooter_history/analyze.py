@@ -1,5 +1,8 @@
 """Score experiment 06 (shooter history) against 05's no-history runs and the baselines.
 
+Run from the repository root to list options:
+    uv run python experiments/h2/06_shooter_history/analyze.py --help
+
 Columns on the same 100 shots per split:
   hist/{multi,single}, named/{multi,single}   this experiment (GPT-6 Luna, effort none)
   nohist/{multi,single}                       05 Luna none, anchored (same prompts minus history)

@@ -1,7 +1,9 @@
 """Fast synthetic tests; never download CoTracker weights."""
+
 import cv2
 import numpy as np
 import pytest
+
 from nba_shots.h1_motion_tracker import seed_queries
 from nba_shots.h1_track_visualizer import prepare_queries, render_frame, save_video
 

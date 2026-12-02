@@ -1,3 +1,5 @@
+"""Exercise H1 pose measurements and checks for the paired follow-up analysis."""
+
 import numpy as np
 import pandas as pd
 import pytest

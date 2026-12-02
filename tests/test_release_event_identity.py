@@ -1,3 +1,5 @@
+"""Verify release-review records retain their NBA shot and event identifiers."""
+
 import csv
 import json
 

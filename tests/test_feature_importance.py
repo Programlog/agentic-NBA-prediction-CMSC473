@@ -1,3 +1,5 @@
+"""Exercise permutation importance and validation of saved model inputs."""
+
 import json
 
 import joblib
@@ -44,24 +46,33 @@ def test_saved_model_uses_validation_only_and_checks_checksum(tmp_path):
     model = LogisticRegression().fit(x, y)
     run = tmp_path / "run"
     run.mkdir()
-    joblib.dump({"pipeline": model, "features": ["shot_distance"], "name": "xgboost"},
-                run / "xgboost.joblib")
-    shots = pd.DataFrame({
-        "shot_id": [f"s{i}" for i in range(n)],
-        "game_id": [f"g{i // 3}" for i in range(n)],
-        "game_date": [f"2026-01-{i // 3 + 1:02d}" for i in range(n)],
-        "cohort": "synthetic",
-        "y_true": y,
-        "shot_distance": x.shot_distance,
-        "split": ["train"] * 12 + ["validation"] * 12 + ["test"] * 12,
-    })
+    joblib.dump(
+        {"pipeline": model, "features": ["shot_distance"], "name": "xgboost"},
+        run / "xgboost.joblib",
+    )
+    shots = pd.DataFrame(
+        {
+            "shot_id": [f"s{i}" for i in range(n)],
+            "game_id": [f"g{i // 3}" for i in range(n)],
+            "game_date": [f"2026-01-{i // 3 + 1:02d}" for i in range(n)],
+            "cohort": "synthetic",
+            "y_true": y,
+            "shot_distance": x.shot_distance,
+            "split": ["train"] * 12 + ["validation"] * 12 + ["test"] * 12,
+        }
+    )
     path = tmp_path / "shots.parquet"
     shots.to_parquet(path)
-    (run / "run.json").write_text(json.dumps({
-        "shots_sha256": sha256(path), "models": {"xgboost": {}}, "cv_path": None,
-    }))
+    (run / "run.json").write_text(
+        json.dumps(
+            {
+                "shots_sha256": sha256(path),
+                "models": {"xgboost": {}},
+                "cv_path": None,
+            }
+        )
+    )
 
-   
     out = tmp_path / "importance"
     result = analyze_saved_model(run, path, out, repeats=3)
     assert result.n_validation_shots.iloc[0] == 12

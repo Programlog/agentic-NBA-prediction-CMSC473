@@ -173,8 +173,12 @@ def score() -> None:
         "within_3_frames": float((error.abs() <= 3).mean()),
         "median_abs_error_frames": float(error.abs().median()),
         "mean_error_frames": float(error.mean()),  # positive: detector is late
-        "shooter_correct": float(review.shooter_correct.dropna().astype(str).str.lower().isin(yes).mean()),
-        "defender_correct": float(review.defender_correct.dropna().astype(str).str.lower().isin(yes).mean()),
+        "shooter_correct": float(
+            review.shooter_correct.dropna().astype(str).str.lower().isin(yes).mean()
+        ),
+        "defender_correct": float(
+            review.defender_correct.dropna().astype(str).str.lower().isin(yes).mean()
+        ),
     }
     (OUT / "score.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

@@ -1,3 +1,5 @@
+"""Exercise comparison of automatic release estimates with human frame intervals."""
+
 import json
 
 import pytest

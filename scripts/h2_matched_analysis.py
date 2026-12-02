@@ -1,4 +1,3 @@
-
 """Strictly matched H2 evaluation and shot-level failure analysis.
 
 Usage:
@@ -54,19 +53,12 @@ def load_predictions(path: Path) -> pd.DataFrame:
     ok = df.status.eq("ok")
 
     if (ok & (~np.isfinite(df.p_make) | ~df.p_make.between(0, 1))).any():
-        raise ValueError(
-            f"{path}: successful predictions need probabilities in [0,1]"
-        )
+        raise ValueError(f"{path}: successful predictions need probabilities in [0,1]")
 
     if ((~ok) & df.p_make.notna()).any():
-        raise ValueError(
-            f"{path}: failed predictions must not contain probabilities"
-        )
+        raise ValueError(f"{path}: failed predictions must not contain probabilities")
 
-    if (
-        df[IDENTITY + ["model"]].isna().any().any()
-        or not df.y_true.isin([0, 1]).all()
-    ):
+    if df[IDENTITY + ["model"]].isna().any().any() or not df.y_true.isin([0, 1]).all():
         raise ValueError(f"{path}: invalid identities or labels")
 
     return df
@@ -89,9 +81,7 @@ def matched_predictions(
         raise ValueError("Evaluate one cohort and split at a time")
 
     if selection.split.iloc[0] != "validation":
-        raise ValueError(
-            "Use validation only until the final test protocol is frozen"
-        )
+        raise ValueError("Use validation only until the final test protocol is frozen")
 
     if (xgb.model == "xgboost").sum() == 0:
         raise ValueError("XGBoost predictions not found")
@@ -102,9 +92,7 @@ def matched_predictions(
     llm_ids = set(map(tuple, llm[KEYS].drop_duplicates().to_numpy()))
 
     if llm_ids != selected_ids:
-        raise ValueError(
-            "LLM shot IDs do not exactly match registered selection"
-        )
+        raise ValueError("LLM shot IDs do not exactly match registered selection")
 
     for model, rows in llm.groupby("model"):
         if set(map(tuple, rows[KEYS].to_numpy())) != selected_ids:
@@ -118,9 +106,7 @@ def matched_predictions(
     )
 
     if set(map(tuple, xgb[KEYS].to_numpy())) != selected_ids:
-        raise ValueError(
-            "XGBoost predictions do not cover the registered selection"
-        )
+        raise ValueError("XGBoost predictions do not cover the registered selection")
 
     merged = pd.concat([xgb, llm], ignore_index=True)
 
@@ -150,11 +136,7 @@ def metrics(rows: pd.DataFrame) -> dict:
             brier=float(brier_score_loss(y, p)),
             log_loss=float(log_loss(y, p, labels=[0, 1])),
             accuracy=float(accuracy_score(y, p >= 0.5)),
-            roc_auc=(
-                float(roc_auc_score(y, p))
-                if len(np.unique(y)) == 2
-                else None
-            ),
+            roc_auc=(float(roc_auc_score(y, p)) if len(np.unique(y)) == 2 else None),
         )
     else:
         out.update(
@@ -196,9 +178,7 @@ def pairwise(
         validate="one_to_one",
     )
 
-    good = merged.loc[
-        merged.s_xgb.eq("ok") & merged.s_llm.eq("ok")
-    ].copy()
+    good = merged.loc[merged.s_xgb.eq("ok") & merged.s_llm.eq("ok")].copy()
 
     result = {
         "n_attempted": len(merged),
@@ -213,23 +193,14 @@ def pairwise(
 
     good["xgb_sq_error"] = (good.p_xgb - good.y_true) ** 2
     good["llm_sq_error"] = (good.p_llm - good.y_true) ** 2
-    good["delta_sq_error"] = (
-        good.llm_sq_error - good.xgb_sq_error
-    )
+    good["delta_sq_error"] = good.llm_sq_error - good.xgb_sq_error
 
-    result["brier_delta_llm_minus_xgb"] = float(
-        good.delta_sq_error.mean()
-    )
+    result["brier_delta_llm_minus_xgb"] = float(good.delta_sq_error.mean())
 
     games = good.game_id.unique()
 
     if len(games) >= 2:
-        chunks = {
-            g: good.loc[
-                good.game_id.eq(g), "delta_sq_error"
-            ].to_numpy()
-            for g in games
-        }
+        chunks = {g: good.loc[good.game_id.eq(g), "delta_sq_error"].to_numpy() for g in games}
 
         samples = []
 
@@ -240,16 +211,11 @@ def pairwise(
                 replace=True,
             )
 
-            values = np.concatenate(
-                [chunks[g] for g in sampled]
-            )
+            values = np.concatenate([chunks[g] for g in sampled])
 
             samples.append(values.mean())
 
-        result["ci95_game_bootstrap"] = [
-            float(v)
-            for v in np.quantile(samples, [0.025, 0.975])
-        ]
+        result["ci95_game_bootstrap"] = [float(v) for v in np.quantile(samples, [0.025, 0.975])]
 
     return result, good
 
@@ -263,9 +229,7 @@ def evaluate(
     seed=42,
 ):
     if output.exists() and any(output.iterdir()):
-        raise ValueError(
-            "Output directory exists and is not empty; use a new name"
-        )
+        raise ValueError("Output directory exists and is not empty; use a new name")
 
     if repeats < 1:
         raise ValueError("Bootstrap repetitions must be positive")
@@ -283,16 +247,16 @@ def evaluate(
     summary = []
 
     for name, rows in all_rows.groupby("model", sort=True):
-        summary.append({
-            "model": name,
-            **metrics(rows),
-        })
+        summary.append(
+            {
+                "model": name,
+                **metrics(rows),
+            }
+        )
 
     rng = np.random.default_rng(seed)
 
-    baseline = all_rows.loc[
-        all_rows.model.eq("xgboost")
-    ]
+    baseline = all_rows.loc[all_rows.model.eq("xgboost")]
 
     comparisons = []
     failures = []
@@ -308,21 +272,19 @@ def evaluate(
             repeats,
         )
 
-        comparisons.append({
-            "model": name,
-            **result,
-        })
+        comparisons.append(
+            {
+                "model": name,
+                **result,
+            }
+        )
 
         if not paired.empty:
             paired["model"] = name
 
-            paired["absolute_disagreement"] = (
-                paired.p_llm - paired.p_xgb
-            ).abs()
+            paired["absolute_disagreement"] = (paired.p_llm - paired.p_xgb).abs()
 
-            paired["llm_worse"] = (
-                paired.delta_sq_error > 0
-            )
+            paired["llm_worse"] = paired.delta_sq_error > 0
 
             failures.append(paired)
 
@@ -381,11 +343,9 @@ def evaluate(
         "Bootstrap resamples entire games.",
         "Intervals including zero are inconclusive.",
         "",
-        "Feature parity must be audited separately before "
-        "claiming architectural superiority.",
+        "Feature parity must be audited separately before claiming architectural superiority.",
         "",
-        "Prediction failures are reported through coverage "
-        "and omitted from paired scores.",
+        "Prediction failures are reported through coverage and omitted from paired scores.",
     ]
 
     (output / "report.md").write_text(
@@ -397,9 +357,7 @@ def evaluate(
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description=__doc__
-    )
+    parser = argparse.ArgumentParser(description=__doc__)
 
     for flag in ("xgb", "llm", "selection", "output"):
         parser.add_argument(

@@ -1,4 +1,8 @@
-"""Select a reproducible exploratory BasketEvent release-review sample."""
+"""Select a reproducible exploratory BasketEvent release-review sample.
+
+Run from the repository root to list options:
+    uv run python tools/select_release_review_sample.py --help
+"""
 
 import argparse
 import csv

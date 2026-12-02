@@ -1,3 +1,4 @@
+"""Exercise matched H2 comparisons, prediction alignment, and architecture effects."""
 
 import importlib.util
 from pathlib import Path
@@ -5,11 +6,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-MODULE = (
-    Path(__file__).resolve().parents[1]
-    / "scripts"
-    / "h2_matched_analysis.py"
-)
+MODULE = Path(__file__).resolve().parents[1] / "scripts" / "h2_matched_analysis.py"
 
 spec = importlib.util.spec_from_file_location(
     "h2_matched_analysis",
@@ -24,26 +21,25 @@ def frames():
     base = []
 
     for i in range(6):
-        base.append({
-            "cohort": "kaggle_2014_15",
-            "split": "validation",
-            "shot_id": str(i),
-            "game_id": str(i // 2),
-            "y_true": i % 2,
-            "model": "xgboost",
-            "p_make": 0.2 if i % 2 == 0 else 0.8,
-            "status": "ok",
-        })
+        base.append(
+            {
+                "cohort": "kaggle_2014_15",
+                "split": "validation",
+                "shot_id": str(i),
+                "game_id": str(i // 2),
+                "y_true": i % 2,
+                "model": "xgboost",
+                "p_make": 0.2 if i % 2 == 0 else 0.8,
+                "status": "ok",
+            }
+        )
 
     xgb = pd.DataFrame(base)
 
     llm = xgb.copy()
     llm["model"] = "llm_multi"
 
-    llm["p_make"] = [
-        0.3 if i % 2 == 0 else 0.7
-        for i in range(6)
-    ]
+    llm["p_make"] = [0.3 if i % 2 == 0 else 0.7 for i in range(6)]
 
     return xgb, llm, xgb[h2.KEYS].copy()
 
@@ -71,13 +67,9 @@ def test_matched_and_bootstrap(tmp_path):
     assert comparisons[0]["n_common_success"] == 6
     assert comparisons[0]["n_games"] == 3
 
-    assert (
-        comparisons[0]["brier_delta_llm_minus_xgb"] > 0
-    )
+    assert comparisons[0]["brier_delta_llm_minus_xgb"] > 0
 
-    assert (
-        tmp_path / "out" / "largest_disagreements.csv"
-    ).exists()
+    assert (tmp_path / "out" / "largest_disagreements.csv").exists()
 
 
 def test_rejects_missing_llm_shot():
@@ -133,11 +125,7 @@ def test_reports_failed_prediction_coverage(tmp_path):
         repeats=25,
     )
 
-    llm_metrics = next(
-        x
-        for x in summary
-        if x["model"] == "llm_multi"
-    )
+    llm_metrics = next(x for x in summary if x["model"] == "llm_multi")
 
     assert llm_metrics["coverage"] == 5 / 6
     assert comparisons[0]["n_common_success"] == 5

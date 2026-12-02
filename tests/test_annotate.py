@@ -1,3 +1,5 @@
+"""Exercise clip annotation inputs, path resolution, and saved manifest updates."""
+
 import base64
 import json
 import sys

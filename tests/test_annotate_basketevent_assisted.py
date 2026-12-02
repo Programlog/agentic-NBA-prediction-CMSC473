@@ -1,5 +1,8 @@
+"""Exercise assisted BasketEvent annotation geometry and source-role resolution."""
+
 import importlib.util
 from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -24,10 +27,24 @@ def test_role_at_frame():
 
 
 def test_role_matching_selected_only():
-    report = pd.DataFrame([
-        {"shot_id": "nba:0022500004:58", "json_path": "test/a.json", "source_role": "player_8", "selection_status": "selected", "match_status": "matched"},
-        {"shot_id": "nba:0022500004:58", "json_path": "test/a.json", "source_role": "player_2", "selection_status": "not_selected_quota", "match_status": "matched"},
-    ])
+    report = pd.DataFrame(
+        [
+            {
+                "shot_id": "nba:0022500004:58",
+                "json_path": "test/a.json",
+                "source_role": "player_8",
+                "selection_status": "selected",
+                "match_status": "matched",
+            },
+            {
+                "shot_id": "nba:0022500004:58",
+                "json_path": "test/a.json",
+                "source_role": "player_2",
+                "selection_status": "not_selected_quota",
+                "match_status": "matched",
+            },
+        ]
+    )
     assert m.source_role_for_shot(report, "nba:0022500004:58", "test/a.json") == "player_8"
     with pytest.raises(ValueError):
         m.source_role_for_shot(report, "missing", "test/a.json")

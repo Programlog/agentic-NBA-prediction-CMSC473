@@ -1,5 +1,8 @@
 """Blind-safe readiness audit and exploratory release-frame comparison.
 
+Run from the repository root to list options:
+    uv run python tools/compare_release_intervals.py --help
+
 The readiness audit never reads detector predictions.
 Comparison is blocked until all manual and identity reviews are complete.
 """

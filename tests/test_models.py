@@ -1,3 +1,5 @@
+"""Exercise baseline training, feature isolation, and model artifact creation."""
+
 import json
 
 import joblib

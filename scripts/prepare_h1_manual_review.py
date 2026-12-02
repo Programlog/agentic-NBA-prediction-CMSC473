@@ -1,5 +1,8 @@
 """Create and validate a fail-closed H1 video-event manual-review worksheet.
 
+Run from the repository root to list options:
+    uv run python scripts/prepare_h1_manual_review.py --help
+
 This tool never verifies a video, assigns release timing, or approves training.
 It separates machine-suggested intervals from independent human observations.
 """
