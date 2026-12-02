@@ -300,10 +300,9 @@ def cohort() -> None:
     print(json.dumps(summary, indent=1, default=str))
 
 
-def validation_set() -> None:
-    """25 release-validation clips from the NBA Cup final (not in the cohort), chosen with the
-    cohort's own rules: link, earlier-FGA coverage, jump rule (play-by-play subType, since the
-    regular-season shot chart has no Cup final), then seed 42 over the sorted shot IDs."""
+def cup_final_linked() -> pd.DataFrame:
+    """Every Cup final FGA, linked and coverage-flagged with the cohort's rules (jump rule from
+    the play-by-play subType, since the regular-season shot chart has no Cup final)."""
     plays = pd.read_parquet(NBA / f"{CUP_FINAL}_plays_blind_subtype.parquet")
     fga = plays.loc[plays.isFieldGoal.eq(1)].drop_duplicates("actionNumber")
     t = clock_seconds(fga.clock)
@@ -315,10 +314,20 @@ def validation_set() -> None:
             "MINUTES_REMAINING": (t // 60).astype(int),
             "SECONDS_REMAINING": (t % 60).astype(int),
             "ACTION_TYPE": fga.subType.astype(str),
+            "PLAYER_ID": fga.personId,
+            "TEAM_ID": fga.teamId,
         }
     )
     clips = bard_clips()
-    linked = link_game(shots, plays[PBP_BLIND], clips.loc[clips.game_id.eq(CUP_FINAL)])
+    return link_game(shots, plays[PBP_BLIND], clips.loc[clips.game_id.eq(CUP_FINAL)])
+
+
+def validation_set() -> None:
+    """25 release-validation clips from the NBA Cup final (not in the cohort), chosen with the
+    cohort's own rules: link, earlier-FGA coverage, jump rule (play-by-play subType, since the
+    regular-season shot chart has no Cup final), then seed 42 over the sorted shot IDs."""
+    linked = cup_final_linked()
+    shots = linked
     ok = linked.loc[linked.clip_id.notna() & ~linked.covers_earlier_fga.astype(bool)]
     jump = ok.loc[ok.jump]
     ids = sorted(jump.shot_id)
@@ -339,5 +348,85 @@ def validation_set() -> None:
     )
 
 
+WASB_SEED, WASB_N, WASB_MIN_GAMES = 7, 25, 8
+
+
+def wasb_validation_set() -> None:
+    """25 fresh clips for the WASB ball-detector validation (owner's rule of 2026-12-03), chosen
+    without labels and outside the cohort:
+    - pool A: regular-season shot-chart jump shots (ACTION_TYPE rule) whose linked clip was
+      excluded by the earlier-FGA coverage rule;
+    - pool B: linked Cup final jump shots (subType rule) not among the 25 earlier validation picks.
+    A clip is dropped from both pools when it is linked to any eligible cohort shot, to any of the
+    25 earlier validation shots, or to two or more FGAs (the target would be ambiguous).
+    Then default_rng(7).choice of 25 over the sorted shot IDs; at least 8 games required."""
+    table = pd.read_csv(OUT / "link_table.csv", dtype={"GAME_ID": str})
+    linked = table.loc[table.clip_id.notna()]
+    eligible = linked.loc[linked.covers_earlier_fga.eq(False)]
+    previous = pd.read_csv(OUT / "validation_clips.csv")
+    cup = cup_final_linked()
+    cup = cup.loc[cup.clip_id.notna()].assign(GAME_ID=CUP_FINAL)
+    clip_counts = pd.concat([linked.clip_id, cup.clip_id]).value_counts()
+    banned = set(eligible.clip_id) | set(previous.clip_id) | set(clip_counts[clip_counts > 1].index)
+
+    pool_a = linked.loc[linked.covers_earlier_fga.eq(True) & linked.jump].assign(pool="A")
+    pool_b = cup.loc[cup.jump & ~cup.shot_id.isin(previous.shot_id)].assign(pool="B")
+    cols = ["shot_id", "GAME_ID", "clip_id", "link", "pool"]
+    pool = pd.concat([pool_a[cols], pool_b[cols]], ignore_index=True)
+    pool = pool.loc[~pool.clip_id.isin(banned)]
+    if pool.shot_id.isin(eligible.shot_id).any() or pool.shot_id.isin(previous.shot_id).any():
+        raise RuntimeError("validation pool overlaps the cohort or the earlier validation list")
+    ids = sorted(pool.shot_id)
+    chosen = sorted(np.random.default_rng(WASB_SEED).choice(ids, WASB_N, replace=False).tolist())
+    out = pool.set_index("shot_id").loc[chosen].reset_index()
+    if out.GAME_ID.nunique() < WASB_MIN_GAMES:
+        raise RuntimeError(f"only {out.GAME_ID.nunique()} games; the rule needs {WASB_MIN_GAMES}")
+
+    # Marking context (no outcome): who shoots, when. Pool A from the blind league chart; pool B
+    # from the blind Cup final play-by-play (player ID only).
+    chart = pd.read_parquet(NBA / "league_shots_blind.parquet").set_index("shot_id")
+    cup = cup.set_index("shot_id")
+    context = []
+    for s in out.itertuples():
+        if s.pool == "A":
+            c = chart.loc[s.shot_id]
+            context.append(
+                (c.PLAYER_NAME, c.TEAM_NAME, c.PERIOD, c.MINUTES_REMAINING, c.SECONDS_REMAINING)
+            )
+        else:
+            c = cup.loc[s.shot_id]
+            context.append(
+                (
+                    f"personId {c.PLAYER_ID}",
+                    f"teamId {c.TEAM_ID}",
+                    c.PERIOD,
+                    c.MINUTES_REMAINING,
+                    c.SECONDS_REMAINING,
+                )
+            )
+    ctx = pd.DataFrame(context, columns=["shooter", "team", "period", "min_left", "sec_left"])
+    out = pd.concat([out, ctx], axis=1)
+    out = out.rename(columns={"GAME_ID": "game_id"}).assign(seq=np.arange(len(out)))
+    out["clock"] = (
+        out.min_left.astype(int).astype(str) + ":" + out.sec_left.astype(int).map("{:02d}".format)
+    )
+    keep = ["seq", "shot_id", "game_id", "clip_id", "link", "pool", "shooter", "team", "period"]
+    out[[*keep, "clock"]].to_csv(OUT / "wasb_validation_clips.csv", index=False)
+    print(
+        {
+            "pool_a_jump_coverage_excluded": len(pool_a),
+            "pool_b_cup_final_jump_untouched": len(pool_b),
+            "banned_clips": len(banned),
+            "pool_after_clip_bans": len(pool),
+            "pool_by_source": pool.pool.value_counts().to_dict(),
+            "chosen": len(out),
+            "chosen_by_source": out.pool.value_counts().to_dict(),
+            "games": int(out.game_id.nunique()),
+        }
+    )
+
+
 if __name__ == "__main__":
-    {"cohort": cohort, "validation": validation_set}[sys.argv[1]]()
+    {"cohort": cohort, "validation": validation_set, "wasb_validation": wasb_validation_set}[
+        sys.argv[1]
+    ]()
