@@ -15,6 +15,11 @@ stage 3). Videos stay in `data/bard/` or Colab scratch (gitignored) and are neve
 
 ## Stage 2: how to run on Colab
 
+> **DO NOT RUN these cells (added 2026-12-03).** They are the main extraction with the tiled-YOLO
+> ball detector, which **failed** release validation (section "Release validation"). They were
+> run once by mistake; see "Unplanned run" below. They will be replaced only if WASB passes its
+> validation. The cells to run now are under "WASB validation > How to run on Colab (stage V2)".
+
 Runtime > Change runtime type > **T4 GPU** (any CUDA GPU works). Run these cells in order. If
 Colab disconnects, run all cells again: finished shots are skipped and the time budget carries
 over in the Drive folder.
@@ -505,6 +510,56 @@ marking.
 
 Do not edit the other columns. Save it as `reports/h1_bard_pose/wasb_validation_marks.csv` and
 say "marks are in".
+
+## Unplanned run of the main extraction (2026-12-03; unvalidated detector; features not usable)
+
+**What happened.** Meaning to run the WASB validation, the owner ran cells 1-5 of "Stage 2: how
+to run on Colab" above. Those cells run **`scripts/h1_bard_pose_colab.py`** (unchanged since commit
+`2ee4ea3`) on **`reports/h1_bard_pose/order.csv`**, the frozen cohort order, writing to
+`/content/drive/MyDrive/bard_pose`. Its ball detector is **tiled YOLO**: pass 1 is `yolo11s`
+COCO "sports ball" on 2x2 tiles upscaled 2x at 10 fps, and pass 2 is untiled `yolo11m` at 1280 px
+with `yolo11m-pose` at 30 fps. **WASB was not used**; that code lives only in
+`scripts/h1_bard_wasb_validate_colab.py`. This is the pipeline that failed release validation
+(0 of 9 Cup final clips). The cells were still at the top of this plan without a warning, which
+made the mistake easy. That was a documentation error, not the owner's.
+
+**Counts (as reported by the owner; the raw log and Drive files were not available here).** The
+session ended at **3.83 h** of processing (before the 5.5 h budget) after **382 shots**, the first
+382 of `order.csv` (seq 0-381: all jump shots, 277 train and 105 test, from 59 games):
+
+| Status | Shots |
+|---|---|
+| `ok` (release found) | 53 (**14%**) |
+| `no_release` (pass 1 candidate, pass 2 confirmed none) | 211 |
+| `no_candidate` (pass 1 found no candidate) | 118 |
+
+That is about 36 s of GPU time per shot. No shot outcome, BARD label or title was read, no strip
+was written (the main script writes strips only for Cup final clips) or looked at, and nothing
+was scored.
+
+**Status: an unplanned run with a detector that failed validation. Its features must not be used**
+in any model, comparison, check or table of this study, kept or not. That holds whatever WASB
+validation finds, and it holds for the test shots among them. It is kept on record, not deleted.
+To keep it out of any later run:
+- Rename the Drive folder to `bard_pose_UNPLANNED_tiled_yolo_DO_NOT_USE`, or move it to a folder
+  with that name, and do not edit its files.
+  - If it stays at `bard_pose/`, a later main extraction with that `--out` would **skip** these 382
+    shots as finished and charge their 3.83 h to the budget.
+  - Any later extraction must write to a new, empty folder.
+- The 14% found rate is consistent with the failed validation (0 of 9, with pass-1 balls in only
+  11-28% of coarse frames). It says nothing about WASB, whose settings were frozen in commits
+  `b866aae`-`3224951` before this run. It is not used to change any WASB setting.
+
+**Budget implication (no outcome involved).** If a frozen pipeline also took about 36 s per shot,
+5.5 h would process about 550 shots of the order. About 25.6% of those, roughly 140, would be test
+jump shots. Scaling as in "Expected size and power" gives a standard error of about 0.0020 Brier.
+The smallest effect with 80% power would then be about 0.0056, more than five times the 0.001 of
+H1's box features.
+
+The WASB detector and its hit rate change both the time per shot and the share of shots with
+features. So the expected size must be measured from the WASB validation run's GPU times and stated
+before any main run (as stage V3 already requires). A smaller expected test set is reported as
+such; it is not met by raising the budget after seeing outcomes.
 
 ## Stage 1 checks
 

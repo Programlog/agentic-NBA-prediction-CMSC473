@@ -493,6 +493,24 @@ scoring. Script: `scripts/h1_round4.py`; output `reports/basketevent_h1_round4/`
   GPU or a pre-registered subsample. No plan, model or outcome yet. Details:
   `h1_bard_feasibility.md`.
 
+## 34. BARD pose: unplanned main extraction with the failed tiled-YOLO detector (2026-12-03; features not usable)
+
+- **Context:** the BARD pose study (`h1_bard_pose.md`) is stopped at release validation. The tiled
+  YOLO ball detector failed (0 of 9 Cup final clips found a release), and a WASB-SBDT detector was
+  set up and frozen for a fresh 25-clip validation (commits `acffcc0`-`3224951`), not yet run.
+- **What happened:** intending the WASB validation, the owner ran the plan's older stage 2 cells.
+  These run the main extraction (`scripts/h1_bard_pose_colab.py`, tiled YOLO pass 1 + `yolo11m`
+  pass 2, **not WASB**) on the cohort order. The cells had no "do not run" warning. That has now
+  been added.
+- **Counts (owner-reported):** 382 shots (order seq 0-381; 277 train, 105 test; 59 games) in 3.83 h
+  of GPU time (about 36 s per shot) before the session ended. 53 `ok` (**release found on 14%**),
+  211 `no_release`, 118 `no_candidate`.
+- **Status:** unplanned, with an unvalidated (failed) detector. **Its features must not be used**,
+  whatever happens next. Quarantine the Drive folder so no later run resumes from it.
+- **Sealed:** no outcome, BARD label or title read; no strip written or seen; nothing scored.
+- **Next:** the WASB validation is still the only planned step. Its settings were frozen before
+  this run and its clips are outside the cohort.
+
 ## What is left
 
 - Optional: recover the multi-shot clips with the leak audit, to tighten the interval.
