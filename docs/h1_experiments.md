@@ -447,6 +447,71 @@ development shot (video folds by date), 6 seeds averaged. Pose matched 788 shots
   per fold cannot learn a small effect from five of them. The proposal's elbow-angle idea is now
   tested and gives nothing detectable here; it cannot reach the test split.
 
+## 31. Round 4: K = 2 local lookahead, forward-only CV, pre-release angle (exploratory, development only)
+
+The plan was committed before running (`h1_round4.md`). The release rule was changed to look at most
+2 frames ahead (from 7), and `steady()` now filters using only past frames. The release is still
+the last candidate in the clip, which depends on where the clip ends. Evaluation used forward-only
+date-blocked CV (6,061 scored shots, 145 games), six seeds, and round 3's decision rule. No test
+scoring. Script: `scripts/h1_round4.py`; output `reports/basketevent_h1_round4/`.
+
+- **Detection:** K2 found a release in 99.86% of shots and matched 33 of 43 audit references within
+  ±3 frames (the current detector: 29). Every online (first-candidate) detector at K = 1-7 matched
+  0 of 43. K = 0 was not feasible.
+- **Pre-release angle (frames r-4..r):** median 60.2 degrees, so it fails the range check (40-60
+  degrees). Split-half rho 0.51 passes. CA was not run.
+- **Forward-only CV:** C7 - B was -0.00096 (-0.00213 to +0.00008), with all 6 seeds better, so it
+  was **kept by the rule**. The current pipeline under forward-only CV gave -0.00042 (-0.00140 to
+  +0.00049); under standard CV it gave -0.00094 (round 3's P0).
+- **But:** in the robustness run on single-episode shots, C7 - B was +0.00078, worse for all 6
+  seeds. An exploratory breakdown traced the whole K2 gain to 186 shots (3%) where K2 picks a
+  release more than 10 frames later than before. Those shots are made 14% of the time, and C7 - B
+  on them is -0.023. Where both detectors agree, C7 - B is +0.00033.
+- **Intuition:** with a weaker 2-frame climb test, "the last climb in the clip" more often lands on
+  a rebound or re-gather after a miss, so the outcome leaks in through the choice of frame. Once CV
+  leakage and this artifact are removed, the boxes show no detectable development gain (about
+  -0.0004, interval includes zero). A box-only at-release detector was not achieved.
+
+## 32. NSVA pose pilot, 2018-19 (separate study; stopped at the feasibility gate)
+
+- **Why:** test YOLO pose on held-out games, which BasketEvent's video cannot reach (section 18).
+- **What happened:** NSVA links 98.7% of shot-chart FGAs one-to-one to a clip, but all 10 sampled
+  clips downloaded as NBA.com's identical "VIDEO NOT AVAILABLE" placeholder (needed 8 of 10 real
+  clips). Stopped before any plan, model or outcome. Details: `h1_nsva_pose.md`.
+
+## 33. BARD feasibility check, 2024-25 (separate study; feasibility only)
+
+- **Why:** find a held-out video source with real footage after NSVA's placeholder failure.
+- **Source:** the BARD authors' own Hugging Face dataset (`GabrieleGiudici/BARD`, ungated,
+  CC BY 4.0, 24,692 NBA.com event clips, 182 GB). The repo's alternative NBA.com scraper needs
+  browser cookies and was not used.
+- **Gates:** A real video 10/10 (720p, 60 fps, no placeholder); B link 10/10 one-to-one to the
+  2024-25 shot chart on GameID + GameEventID (6 direct, 4 rebound-anchored clips via the previous
+  FGA; shot type and jersey agree on all 10); C 9,513 shot clips from 60 games, all with a result
+  field (values not read). CPU timing: about 72 s per shot (2.5 s per frame for pose + ball).
+- **Decision:** go, with conditions: confirm the HF source; validate the link at scale; keep the
+  label structure (rebound entries) and the on-screen score out of cohort selection and features;
+  GPU or a pre-registered subsample. No plan, model or outcome yet. Details:
+  `h1_bard_feasibility.md`.
+
+## 34. BARD pose: unplanned main extraction with the failed tiled-YOLO detector (2026-12-03; features not usable)
+
+- **Context:** the BARD pose study (`h1_bard_pose.md`) is stopped at release validation. The tiled
+  YOLO ball detector failed (0 of 9 Cup final clips found a release), and a WASB-SBDT detector was
+  set up and frozen for a fresh 25-clip validation (commits `acffcc0`-`3224951`), not yet run.
+- **What happened:** intending the WASB validation, the owner ran the plan's older stage 2 cells.
+  These run the main extraction (`scripts/h1_bard_pose_colab.py`, tiled YOLO pass 1 + `yolo11m`
+  pass 2, **not WASB**) on the cohort order. The cells had no "do not run" warning. That has now
+  been added.
+- **Counts (owner-reported):** 382 shots (order seq 0-381; 277 train, 105 test; 59 games) in 3.83 h
+  of GPU time (about 36 s per shot) before the session ended. 53 `ok` (**release found on 14%**),
+  211 `no_release`, 118 `no_candidate`.
+- **Status:** unplanned, with an unvalidated (failed) detector. **Its features must not be used**,
+  whatever happens next. Quarantine the Drive folder so no later run resumes from it.
+- **Sealed:** no outcome, BARD label or title read; no strip written or seen; nothing scored.
+- **Next:** the WASB validation is still the only planned step. Its settings were frozen before
+  this run and its clips are outside the cohort.
+
 ## What is left
 
 - Optional: recover the multi-shot clips with the leak audit, to tighten the interval.

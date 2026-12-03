@@ -1,0 +1,11 @@
+detector,lookahead_frames,selection,causal_filter,found_rate,same_frame_as_cohort,within_3_of_cohort,audit_scorable,audit_within_3,audit_early,audit_late,audit_missing
+"K7 last, whole-clip steady (current)",7,last,False,1.0,1.0,1.0,43,29,9,4,1
+"K7 last, causal steady",7,last,True,0.999870566916904,0.9940460781775822,0.9983173699197515,43,29,9,4,1
+"K2 last, causal steady (round 4)",2,last,True,0.9985762360859436,0.772974372249547,0.9303650012943309,43,33,6,3,1
+"K1 first, causal steady",1,first,True,0.9989645353352317,0.00401242557597722,0.013072741392699974,43,0,42,0,1
+"K2 first, causal steady",2,first,True,0.9985762360859436,0.003753559409785141,0.01177841056173958,43,0,42,0,1
+"K3 first, causal steady",3,first,True,0.9977996375873673,0.003753559409785141,0.0121667098110277,43,0,42,0,1
+"K7 first, causal steady",7,first,True,0.999870566916904,0.0041418586590732595,0.01177841056173958,43,0,42,0,1
+"K2 first, causal, ball above box top",2,first,True,0.9319181982914833,0.055915091897489,0.22521356458710848,43,10,27,1,5
+"K2 first, causal, ball in top 15% of box",2,first,True,0.9870566916903961,0.00983691431529899,0.04594874449909397,43,1,40,0,2
+"K2 first, causal, ball in top 35% of box",2,first,True,0.9908102511001812,0.0064716541548019675,0.028604711364224697,43,1,40,0,2

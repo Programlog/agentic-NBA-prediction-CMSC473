@@ -1,0 +1,53 @@
+{
+ "bard_clips": 14676,
+ "regular_season_games": 59,
+ "games_by_split": {
+  "train": 44,
+  "test": 15
+ },
+ "train_dates": [
+  "2024-12-15",
+  "2025-03-02"
+ ],
+ "test_dates": [
+  "2025-03-03",
+  "2025-03-12"
+ ],
+ "league_fga": 219527,
+ "league_games": 1230,
+ "bard_game_fga": 10541,
+ "fga_found_as_pbp_field_goal": 10541,
+ "link_counts": {
+  "next_event": 5202,
+  "direct": 5120,
+  "none": 219
+ },
+ "link_rate": 0.9792239825443506,
+ "link_steps_fallback": {
+  "0.0": 5120,
+  "1.0": 3869,
+  "2.0": 995,
+  "3.0": 338
+ },
+ "clips_linked_to_two_or_more_shots": 1871,
+ "linked_with_earlier_fga_in_window": 3900,
+ "eligible_all": 6422,
+ "eligible_jump": 4353,
+ "jump_share_of_linked": 0.6392172059678357,
+ "order_jump": 4015,
+ "order_jump_by_split": {
+  "train": 2989,
+  "test": 1026
+ },
+ "order_nonjump": 2069,
+ "eligible_jump_per_game": {
+  "count": 59.0,
+  "mean": 73.77966101694915,
+  "std": 8.763300820034631,
+  "min": 49.0,
+  "25%": 68.0,
+  "50%": 74.0,
+  "75%": 79.5,
+  "max": 92.0
+ }
+}

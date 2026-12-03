@@ -1,0 +1,157 @@
+{
+  "protocol": "docs/h1_clip_position_audit.md",
+  "exposure": {
+    "make_rate_by_release_position": [
+      {
+        "release_frame": "r<20",
+        "size": 39,
+        "mean": 0.10256410256410256
+      },
+      {
+        "release_frame": "20-74",
+        "size": 767,
+        "mean": 0.09908735332464146
+      },
+      {
+        "release_frame": ">=75",
+        "size": 6920,
+        "mean": 0.29494219653179193
+      }
+    ],
+    "make_rate_by_frames_after": [
+      {
+        "after": false,
+        "size": 23,
+        "mean": 0.08695652173913043
+      },
+      {
+        "after": true,
+        "size": 7703,
+        "mean": 0.27508762819680643
+      }
+    ],
+    "missing_rate_by_outcome": {
+      "ball_rise_bhps": {
+        "0": 0.007136485280999108,
+        "1": 0.008958038661008957
+      },
+      "defender_closing_bhps": {
+        "0": 0.01694915254237288,
+        "1": 0.015558698727015558
+      },
+      "defender_distance_bh": {
+        "0": 0.0046387154326494205,
+        "1": 0.002828854314002829
+      },
+      "defender_hand_up": {
+        "0": 0.007493309545049063,
+        "1": 0.003771805752003772
+      },
+      "defender_in_front": {
+        "0": 0.006601248884924175,
+        "1": 0.005657708628005658
+      },
+      "defenders_within_1bh": {
+        "0": 0.0046387154326494205,
+        "1": 0.002828854314002829
+      },
+      "jump_bh": {
+        "0": 0.003568242640499554,
+        "1": 0.0023573785950023575
+      },
+      "release_height_bh": {
+        "0": 0.0,
+        "1": 0.0
+      },
+      "shooter_speed_bhps": {
+        "0": 0.006601248884924175,
+        "1": 0.006600660066006601
+      }
+    },
+    "safe_shots": 6897,
+    "safe_make_rate": 0.2956357836740612,
+    "unsafe_make_rate": 0.09891435464414958
+  },
+  "test_safe_shots": 1376,
+  "test_shots": 1546,
+  "test_make_rate_safe": 0.3175872093023256,
+  "test_make_rate_unsafe": 0.09411764705882353,
+  "comparisons": [
+    {
+      "where": "development forward-only",
+      "comparison": "C9 - B",
+      "subset": "all",
+      "delta": -0.00026299751284625657,
+      "lo": -0.001277865479871778,
+      "hi": 0.0006853142949190965,
+      "se": 0.0005008111670384884,
+      "shots": 6061,
+      "games": 145,
+      "seeds_better": 5
+    },
+    {
+      "where": "development forward-only",
+      "comparison": "C9 - B",
+      "subset": "safe",
+      "delta": -0.00028990731230508864,
+      "lo": -0.0015388592709775389,
+      "hi": 0.0008503924659447149,
+      "se": 0.0006095029941128199,
+      "shots": 5433,
+      "games": 145,
+      "seeds_better": 6
+    },
+    {
+      "where": "development forward-only",
+      "comparison": "C7 - B",
+      "subset": "all",
+      "delta": -0.00041508932536611897,
+      "lo": -0.0014013264571385393,
+      "hi": 0.0004884715487492543,
+      "se": 0.0004820913280326004,
+      "shots": 6061,
+      "games": 145,
+      "seeds_better": 6
+    },
+    {
+      "where": "development forward-only",
+      "comparison": "C7 - B",
+      "subset": "safe",
+      "delta": -0.0005815827278594033,
+      "lo": -0.0017939716359297658,
+      "hi": 0.0005677845853405301,
+      "se": 0.0006024888319567082,
+      "shots": 5433,
+      "games": 145,
+      "seeds_better": 6
+    },
+    {
+      "where": "frozen H1 test (no refit)",
+      "comparison": "C9 - B",
+      "subset": "all",
+      "delta": -0.0006657607085343198,
+      "lo": -0.002370212816976141,
+      "hi": 0.0009634817414243554,
+      "se": 0.000850432285306249,
+      "shots": 1546,
+      "games": 34
+    },
+    {
+      "where": "frozen H1 test (no refit)",
+      "comparison": "C9 - B",
+      "subset": "safe",
+      "delta": -0.0006008359705197879,
+      "lo": -0.0025506613848900335,
+      "hi": 0.0012309621079286141,
+      "se": 0.000964699870617002,
+      "shots": 1376,
+      "games": 34
+    }
+  ],
+  "restricted_over_unrestricted": {
+    "dev C9": 1.1023195967429662,
+    "dev C7": 1.401102587609144,
+    "test C9": 0.9024803699253077
+  },
+  "verdict": "not explained by clip position"
+}

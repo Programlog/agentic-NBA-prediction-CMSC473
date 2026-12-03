@@ -200,6 +200,135 @@ def clip_rows(path: str, clip: dict) -> list[dict]:
     return rows
 
 
+# ---------------------------------------------------------------- causal variants (opt-in, round 4)
+# Nothing above calls these; the frozen H1 pipeline is unchanged. See docs/h1_round4.md.
+
+PRE_RELEASE_FEATURES = sorted(BOX_FEATURES - {"ball_rise_bhps", "defender_in_front"})
+
+
+def steady_causal(track: np.ndarray) -> np.ndarray:
+    """steady() that judges frame i only against the player's box heights in frames 0..i."""
+    h = track[:, 3]
+    result = track.copy()
+    seen: list[float] = []
+    for i, height in enumerate(h):
+        if not np.isfinite(height):
+            continue
+        seen.append(height)
+        usual = float(np.median(seen))
+        if height < usual / STEADY_RATIO or height > usual * STEADY_RATIO:
+            result[i] = np.nan
+    return result
+
+
+def release_candidates(shooter: np.ndarray, ball: np.ndarray, lookahead: int) -> list[int]:
+    """Frames with the ball at the shooter's hands that it then climbs from within `lookahead`
+    frames; each decision reads frames <= k + lookahead only. lookahead=7 is release_frame's
+    rule."""
+    if lookahead < 1:
+        raise ValueError("a climb needs at least one frame of lookahead")
+    n = min(len(shooter), len(ball))
+    x, y, w, h = shooter[:n].T
+    bx, by = _centre(ball[:n]).T
+    with np.errstate(invalid="ignore"):
+        held = (
+            (bx > x - HAND_REACH * w)
+            & (bx < x + (1 + HAND_REACH) * w)
+            & (by > y - HAND_REACH * h)
+            & (by < y + h)
+        )
+    need, rise = min(3, lookahead), RISE_BH * lookahead / RISE_FRAMES
+    found = []
+    for k in np.flatnonzero(held):
+        ahead = by[k + 1 : k + 1 + lookahead]
+        ahead = ahead[np.isfinite(ahead)]
+        if len(ahead) >= need and ahead[-1] < by[k] - rise * h[k]:
+            found.append(int(k))
+    return found
+
+
+def release_frame_lookahead(
+    shooter: np.ndarray, ball: np.ndarray, lookahead: int = 2, select: str = "last"
+) -> int | None:
+    """Release with at most `lookahead` frames read past each candidate; "last" picks the last
+    candidate in the clip (depends on where the clip ends), "first" is the online choice."""
+    found = release_candidates(shooter, ball, lookahead)
+    if not found:
+        return None
+    if select not in ("last", "first"):
+        raise ValueError("select is 'last' or 'first'")
+    return found[-1] if select == "last" else found[0]
+
+
+def candidate_episodes(candidates: list[int], gap: int = 10) -> int:
+    """Runs of candidates whose consecutive members are at most `gap` frames apart."""
+    return 0 if not candidates else 1 + int((np.diff(candidates) > gap).sum())
+
+
+def pre_release_features(
+    shooter: np.ndarray, ball: np.ndarray, others: list[tuple[np.ndarray, bool]], r: int
+) -> dict:
+    """The seven pre-release box features at release r, reading only frames <= r of every track.
+
+    The same arithmetic as clip_features; tracks are cut at r first so no later frame is read.
+    """
+    shooter, ball = shooter[: r + 1], ball[: r + 1]
+    others = [(track[: r + 1], o) for track, o in others]
+    values = {name: np.nan for name in PRE_RELEASE_FEATURES}
+    stance = _stance(shooter, r)
+    h = np.nanmedian(stance[:, 3]) if np.isfinite(stance).any() else np.nanmedian(shooter[:r, 3])
+    feet = _feet(shooter[r])
+    values["release_height_bh"] = (feet[1] - _centre(ball[r])[1]) / h
+    if np.isfinite(stance).any():
+        values["jump_bh"] = (np.nanmedian(_feet(stance)[:, 1]) - feet[1]) / h
+    opponents = [(track, _court_distance(_at(track, r), shooter[r], h)) for track, o in others if o]
+    opponents = [(track, d) for track, d in opponents if np.isfinite(d)]
+    defender = None
+    if opponents:
+        defender, nearest = min(opponents, key=lambda pair: pair[1])
+        values["defender_distance_bh"] = nearest
+        values["defenders_within_1bh"] = float(sum(d <= 1 for _, d in opponents))
+        standing = _stance(defender, r)[:, 3]
+        if np.isfinite(standing).any():
+            values["defender_hand_up"] = _at(defender, r)[3] / np.nanmedian(standing)
+    p = r - SPEED_FRAMES
+    if p >= 0:
+        if defender is not None:
+            earlier = _court_distance(_at(defender, p), shooter[p], h)
+            values["defender_closing_bhps"] = (earlier - nearest) * FPS / SPEED_FRAMES
+        moves = [_feet(_at(track, r)) - _feet(_at(track, p)) for track, _ in others]
+        moves = [m for m in moves if np.isfinite(m).all()]
+        own = feet - _feet(shooter[p])
+        if moves and np.isfinite(own).all():
+            relative = own - np.median(moves, axis=0)
+            values["shooter_speed_bhps"] = np.linalg.norm(relative) / h * FPS / SPEED_FRAMES
+    return {k: float(v) for k, v in values.items()}
+
+
+def clip_features_causal(
+    clip: dict, shooter_key: str, lookahead: int = 2, causal_filter: bool = True
+) -> dict:
+    """Seven pre-release box features with causal filtering and a K-frame release lookahead."""
+    filt = steady_causal if causal_filter else steady
+    empty = {name: np.nan for name in PRE_RELEASE_FEATURES}
+    shooter, ball = filt(boxes(clip[shooter_key])), boxes(clip.get("ball") or {})
+    if not np.isfinite(ball).any():
+        return {**empty, "release_frame": None, "episodes": 0, "box_status": "no_ball"}
+    found = release_candidates(shooter, ball, lookahead)
+    episodes = candidate_episodes(found)
+    if not found:
+        return {**empty, "release_frame": None, "episodes": 0, "box_status": "release_not_found"}
+    r = found[-1]
+    team = clip[shooter_key].get("jersey_color")
+    others = [
+        (filt(boxes(v)), team is not None and v.get("jersey_color") not in (None, team))
+        for k, v in clip.items()
+        if k not in (shooter_key, "ball") and isinstance(v, dict)
+    ]
+    features = pre_release_features(shooter, ball, others, r)
+    return {**features, "release_frame": r, "episodes": episodes, "box_status": "ok"}
+
+
 def match_events(events: pd.DataFrame, plays: pd.DataFrame) -> pd.Series:
     """NBA event number for each clip event; NaN unless exactly one field goal matches."""
     plays = plays.loc[plays.isFieldGoal.eq(1), ["actionNumber", *EVENT_KEY]].copy()
