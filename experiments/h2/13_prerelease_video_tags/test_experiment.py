@@ -52,6 +52,27 @@ def test_heldout_history_ignores_heldout_outcomes():
     assert got.player_prior_attempts.tolist() == [2, 2]
 
 
+def test_availability_adjustment_uses_review_status_only():
+    rows = pd.DataFrame({"shot_id": ["tagged", "frame_error", "unusable", "pending"]})
+    records = {
+        "tagged": {"status": "tagged"},
+        "frame_error": {"status": "frame_error"},
+        "unusable": {"status": "unusable"},
+        "pending": {"status": "review_pending"},
+    }
+    matrix = scoring.tag_matrix(rows, scoring.AVAILABILITY, records)
+    np.testing.assert_array_equal(matrix, [[1], [1], [0], [0]])
+
+    baseline = np.full(len(rows), 0.4)
+    outcomes = np.array([1, 1, 0, 1])
+    coefficients = scoring.fit_correction(baseline, matrix, outcomes)
+    flipped = scoring.fit_correction(baseline, matrix, np.array([1, 1, 1, 0]))
+    np.testing.assert_array_equal(coefficients, flipped)
+    adjusted = scoring.apply_correction(baseline, matrix, coefficients)
+    assert adjusted[0] == adjusted[1] > baseline[0]
+    np.testing.assert_array_equal(adjusted[2:], baseline[2:])
+
+
 def test_cached_conditions_budget_and_fallback(tmp_path, monkeypatch):
     requests = []
 

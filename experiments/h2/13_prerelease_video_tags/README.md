@@ -132,9 +132,39 @@ stayed unopened.
 
 ## Follow-up
 
+### Clip-availability control
+
+The control adds one log-odds coefficient to the original calibrated XGBoost
+prediction when the release was verified. It uses the same forward training
+predictions, 70 verified training clips, and L2 penalty as the tag corrections.
+The fitted coefficient was +0.05445. For the 72 validation shots without a verified
+release, each correction falls back to the original calibrated prediction.
+
+| Model | Brier across 120 validation shots | Brier on 48 verified releases |
+| --- | ---: | ---: |
+| Calibrated XGBoost | 0.090030 | 0.076514 |
+| Calibrated XGBoost + verified clip indicator | 0.089998 | 0.076433 |
+| Calibrated XGBoost + single-agent tags | 0.090164 | 0.076850 |
+| Calibrated XGBoost + multi-agent tags | 0.089721 | 0.075741 |
+
+Across all 120 shots, multi-agent tags lowered Brier by 0.000277 relative to the
+availability control (paired 95% interval [−0.001233, +0.000672]). Single-agent
+tags raised it by 0.000167 (paired 95% interval [−0.002616, +0.002593]).
+The intervals leave the added value of the tags uncertain. This exploratory
+comparison retains the original constant XGBoost fit and uses cached tags. The
+reserved test games stayed unopened.
+
+```sh
+PYTHONPATH=src .venv/bin/python \
+  experiments/h2/13_prerelease_video_tags/ablate_availability.py \
+  --output /tmp/h2_clip_availability_ablation.json
+```
+
+[Clip-availability metrics and paired comparisons](results/verified_118_availability_ablation.json)
+
+### Competitive tabular baseline
+
 Use forward splits of the training games to diagnose XGBoost and select a tabular
-baseline. Then compare the cached single-agent and multi-agent tags against that
-baseline and against a single learned adjustment for video availability. This
-tests whether the tags add value beyond knowing that a clip could be reviewed.
-Treat further comparisons on these games as exploratory. Freeze any new
-confirmation protocol before opening fresh games.
+baseline. Compare the availability control and cached tag corrections against
+that baseline. Treat further comparisons on these games as exploratory and
+freeze any new confirmation protocol before opening fresh games.

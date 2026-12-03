@@ -28,6 +28,7 @@ CONFIG = {
 }
 HISTORY = ["player_prior_attempts", "player_prior_make_rate"]
 BASELINES = ("xgboost", "xgboost_calibrated")
+AVAILABILITY = "clip_availability"
 
 
 def training_history(train):
@@ -51,6 +52,11 @@ def logits(probabilities):
 
 
 def tag_matrix(rows, arm, tags):
+    if arm == AVAILABILITY:
+        return np.array(
+            [[tags[shot]["status"] in {"tagged", "frame_error"}] for shot in rows.shot_id],
+            dtype=float,
+        )
     return np.array(
         [
             [
@@ -90,7 +96,7 @@ def apply_correction(p, x, coefficients):
     return result
 
 
-def fit(shots, selected, tags):
+def fit(shots, selected, tags, *, include_availability=False):
     train = training_history(shots.loc[shots.split.eq("train")])
     pipeline = partial(make_pipeline, "xgboost", CONFIG)
     oof = []
@@ -106,9 +112,10 @@ def fit(shots, selected, tags):
     if len(adjustment) != len(selected.query("split == 'train'")):
         raise ValueError("Forward predictions missing for a selected training shot")
     p = calibrator.predict_proba(logits(adjustment.raw.to_numpy())[:, None])[:, 1]
+    arms = ("single", "multi", AVAILABILITY) if include_availability else ("single", "multi")
     coefficients = {
         arm: fit_correction(p, tag_matrix(adjustment, arm, tags), adjustment.y_true.to_numpy())
-        for arm in ("single", "multi")
+        for arm in arms
     }
     return pipeline().fit(train, train.y_true), calibrator, coefficients
 
