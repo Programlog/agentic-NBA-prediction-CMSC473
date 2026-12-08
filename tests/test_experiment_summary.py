@@ -1,4 +1,11 @@
-"""Regression tests for strict, cache-aware LLM run summaries."""
+"""Regression tests for strict, cache-aware LLM run summaries.
+
+Checks report generation, registered prediction coverage, cache cost provenance and
+acceptance gating.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_experiment_summary.py -q
+"""
 
 import json
 
@@ -9,6 +16,7 @@ from nba_shots.experiment_summary import summarize_experiment
 
 
 def make_experiment(tmp_path, *, failed=False, cached=False):
+    """Create saved experiment artifacts with optional failed or cached predictions."""
     run = tmp_path / "run"
     run.mkdir()
 
@@ -142,6 +150,7 @@ def make_experiment(tmp_path, *, failed=False, cached=False):
 
 
 def test_creates_all_summary_outputs(tmp_path):
+    # Generate reports from saved artifacts rather than invoking model inference.
     run = make_experiment(tmp_path)
     output = tmp_path / "summary"
 

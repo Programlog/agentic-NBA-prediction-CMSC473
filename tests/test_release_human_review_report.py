@@ -1,4 +1,11 @@
-"""Independent fixtures for the blind-safe human-review report generator."""
+"""Independent fixtures for the blind-safe human-review report generator.
+
+Checks review counts, source provenance, interval validity and preservation of uncertain
+observations.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_release_human_review_report.py -q
+"""
 
 import csv
 from pathlib import Path
@@ -30,6 +37,7 @@ IDENTITY_HEADER = [
 
 
 def write_csv(path: Path, header: list[str], rows: list[list[str]]) -> None:
+    """Write a header and positional rows for a temporary review CSV."""
     with path.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(header)
@@ -37,6 +45,7 @@ def write_csv(path: Path, header: list[str], rows: list[list[str]]) -> None:
 
 
 def fixtures(tmp_path):
+    """Create paired release and identity review files with mixed review statuses."""
     releases = tmp_path / "blind.csv"
     identities = tmp_path / "identity.csv"
     write_csv(
@@ -81,6 +90,7 @@ def fixtures(tmp_path):
 
 
 def test_checkpoint_counts_and_provenance(tmp_path):
+    # The report must preserve review status distinctions and source provenance.
     releases, identities = fixtures(tmp_path)
     report = build_report(releases, identities)
     assert "Provisional release intervals: **1**" in report

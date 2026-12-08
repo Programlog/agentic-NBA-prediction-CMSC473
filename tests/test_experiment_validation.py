@@ -1,4 +1,10 @@
-"""Tests for saved experiment artifact and provenance consistency."""
+"""Tests for saved experiment artifact and provenance consistency.
+
+Checks prediction and trace identity, token accounting, runtime tolerances and cache provenance.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_experiment_validation.py -q
+"""
 
 import csv
 import json
@@ -13,6 +19,7 @@ from nba_shots.experiment_validation import (
 
 
 def _write_csv(path: Path, rows: list[dict]) -> None:
+    """Serialize fixture rows using the first row as the column schema."""
     with path.open(
         "w",
         newline="",
@@ -27,6 +34,7 @@ def _write_csv(path: Path, rows: list[dict]) -> None:
 
 
 def make_run(tmp_path):
+    """Create a minimal saved experiment with consistent prediction and usage artifacts."""
     (tmp_path / "experiment.json").write_text(
         json.dumps(
             {
@@ -101,6 +109,7 @@ def make_run(tmp_path):
 
 
 def test_valid_run_counts_tokens_and_calls(tmp_path):
+    # Establish the expected totals for a consistent single-shot fixture.
     make_run(tmp_path)
 
     result = validate_artifacts(tmp_path)

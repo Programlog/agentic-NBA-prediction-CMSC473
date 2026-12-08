@@ -1,4 +1,10 @@
-"""Exercise human release-review selection, record handling, and reporting."""
+"""Exercise human release-review selection, record handling, and reporting.
+
+Checks frame ranges, legacy review normalization, annotation preservation and safe CSV updates.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_release_review_tools.py -q
+"""
 
 import csv
 
@@ -16,6 +22,7 @@ from tools.annotate_release_review import (
 
 
 def test_valid_release_frame_ranges():
+    # Include frame zero, single frames and inclusive frame intervals.
     for value in ("0", "128", "128-129", "32-34"):
         assert valid_frame_range(value)
 

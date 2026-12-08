@@ -1,4 +1,11 @@
-"""Tests for post-run NBA LLM experiment acceptance."""
+"""Tests for post-run NBA LLM experiment acceptance.
+
+Checks registered shot and condition coverage, game balance and rejection of
+inconsistent predictions.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_experiment_acceptance.py -q
+"""
 
 import csv
 import json
@@ -12,6 +19,7 @@ from nba_shots.experiment_validation import ValidationError
 
 @pytest.fixture
 def experiment(tmp_path, monkeypatch):
+    """Create a small registered experiment and its associated test artifacts."""
     run_dir = tmp_path / "experiment"
     run_dir.mkdir()
 
@@ -92,6 +100,7 @@ def experiment(tmp_path, monkeypatch):
 
 
 def test_accepts_complete_balanced_experiment(experiment):
+    # The balanced fixture provides two shots across two games and five conditions.
     run_dir, _, _, _, _ = experiment
 
     result = accept_experiment(run_dir, expected_shots=2, expected_games=2)

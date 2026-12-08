@@ -1,4 +1,11 @@
-"""Fast offline tests of the independent H1 manual-review worksheet."""
+"""Fast offline tests of the independent H1 manual-review worksheet.
+
+Checks worksheet preparation, independent observations, evidence requirements and
+preservation of source records.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_prepare_h1_manual_review.py -q
+"""
 
 import csv
 
@@ -14,6 +21,7 @@ from scripts.prepare_h1_manual_review import (
 
 
 def source_row(shot_id="nba:0022500032:283"):
+    """Build a source record containing provisional machine-supplied metadata."""
     row = {key: "" for key in SOURCE_FIELDS}
     row.update(
         {
@@ -35,6 +43,7 @@ def source_row(shot_id="nba:0022500032:283"):
 
 
 def write_csv(path, columns, rows):
+    """Write worksheet or source rows with the supplied column schema."""
     with path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=columns)
         writer.writeheader()
@@ -42,6 +51,7 @@ def write_csv(path, columns, rows):
 
 
 def worksheet():
+    """Build an unreviewed worksheet row from the source fixture."""
     row = dict(source_row())
     row.update({key: "" for key in FIELDS if key not in SOURCE_FIELDS})
     row["identity_decision"] = "not_reviewed"
@@ -50,6 +60,7 @@ def worksheet():
 
 
 def test_default_unreviewed_is_not_approved():
+    # An untouched worksheet must not grant verification or training eligibility.
     result = inspect(worksheet())
     assert result["review_status"] == "not_reviewed"
     assert result["training_eligible"] is False

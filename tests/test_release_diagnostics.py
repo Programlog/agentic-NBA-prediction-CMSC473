@@ -1,4 +1,11 @@
-"""Exercise release detector diagnostics on small synthetic motion sequences."""
+"""Exercise release detector diagnostics on small synthetic motion sequences.
+
+Checks candidate geometry, episode grouping, detector agreement and raw versus retained
+candidates using synthetic trajectories.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_release_diagnostics.py -q
+"""
 
 import json
 
@@ -18,6 +25,7 @@ from nba_shots.release_diagnostics import (
 
 
 def tracks(second_release=False):
+    """Construct synthetic tracks with an optional second release episode."""
     n = 45
     shooter = np.tile([0.0, 0.0, 100.0, 100.0], (n, 1))
     ball = np.tile([45.0, 45.0, 10.0, 10.0], (n, 1))
@@ -35,6 +43,7 @@ def tracks(second_release=False):
 
 
 def make_clip(shooter, ball):
+    """Convert synthetic arrays into the annotation structure consumed by diagnostics."""
     return {
         "player_0": {
             "event": {"actionType": "Made Shot"},
@@ -45,6 +54,7 @@ def make_clip(shooter, ball):
 
 
 def test_candidates_reproduce_frozen_detector():
+    # The final retained candidate must agree with the frozen detector.
     shooter, ball = tracks()
     candidates = release_candidates(shooter, ball)
 

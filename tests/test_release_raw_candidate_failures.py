@@ -1,4 +1,11 @@
-"""Tests for the raw release-candidate failure audit."""
+"""Tests for the raw release-candidate failure audit.
+
+Checks individual geometric rejection reasons and CSV diagnostics using synthetic
+shooter and ball tracks.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_release_raw_candidate_failures.py -q
+"""
 
 import csv
 import json
@@ -21,6 +28,7 @@ def make_tracks(ball_x=115, ball_y=115, future_ball_y=70):
 
 
 def test_missing_shooter_box():
+    # Represent an unavailable shooter observation with NaN coordinates.
     shooter, ball = make_tracks()
     shooter[2] = np.nan
 

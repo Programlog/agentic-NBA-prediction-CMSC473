@@ -1,4 +1,10 @@
-"""Exercise BasketEvent trajectory sampling, status reporting, and input provenance."""
+"""Exercise BasketEvent trajectory sampling, status reporting, and input provenance.
+
+Checks deterministic split sampling, eligibility denominators, local detector use and source hashes.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_basketevent_trajectory_sample.py -q
+"""
 
 import csv
 import hashlib
@@ -10,6 +16,7 @@ from tools import audit_basketevent_trajectory_sample as audit
 
 
 def test_sampling_is_deterministic():
+    # Reverse the input order to check that selection is independent of enumeration order.
     paths = [f"train/game/clip_{i:03d}.json" for i in range(20)] + [
         f"test/game/clip_{i:03d}.json" for i in range(20)
     ]

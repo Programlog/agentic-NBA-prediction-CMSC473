@@ -1,4 +1,10 @@
-"""Tests for read-only experiment preflight validation."""
+"""Tests for read-only experiment preflight validation.
+
+Checks dataset and model availability, feasible game sampling and read-only output validation.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_experiment_preflight.py -q
+"""
 
 from pathlib import Path
 
@@ -10,6 +16,7 @@ from nba_shots.experiment_preflight import preflight
 
 @pytest.fixture
 def shot_file(tmp_path: Path) -> Path:
+    """Create a small parquet dataset with four games and five shots per game."""
     rows = []
 
     for game in range(4):
@@ -33,6 +40,7 @@ def shot_file(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def available_model(monkeypatch):
+    """Replace the model availability check with deterministic local metadata."""
     def fake_check(model, ollama_url):
         return {"name": model, "digest": "test-digest"}
 
@@ -43,6 +51,7 @@ def available_model(monkeypatch):
 
 
 def test_balanced_preflight_is_read_only(shot_file, available_model, tmp_path):
+    # Choose an output path that does not yet exist to check read-only behavior.
     output = tmp_path / "new_experiment"
 
     result = preflight(

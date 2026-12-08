@@ -1,4 +1,11 @@
-"""Tests for H1 manual bounding-box validation and measurements."""
+"""Tests for H1 manual bounding-box validation and measurements.
+
+Checks annotation geometry, player roles, frame consistency and pixel-distance
+measurements using temporary CSVs.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_audit_h1_manual_boxes.py -q
+"""
 
 import csv
 import math
@@ -22,6 +29,7 @@ COLUMNS = ("shot_id", "frame", "role", "x1", "y1", "x2", "y2")
 
 
 def make_row(role, frame=90, **overrides):
+    """Build a valid annotation row with optional field overrides."""
     row = {
         "shot_id": SHOT_ID,
         "frame": frame,
@@ -36,6 +44,7 @@ def make_row(role, frame=90, **overrides):
 
 
 def write_csv(tmp_path, rows):
+    """Write annotation rows to a temporary CSV."""
     path = tmp_path / "boxes.csv"
 
     with path.open("w", newline="", encoding="utf-8") as file:
@@ -47,11 +56,13 @@ def write_csv(tmp_path, rows):
 
 
 def audit(tmp_path, rows):
+    """Validate the supplied rows against the pilot shot and image dimensions."""
     path = write_csv(tmp_path, rows)
     return validate_annotations([path], SHOT_ID, 1280, 720)
 
 
 def test_valid_three_player_annotations(tmp_path):
+    # Start with one valid annotation for each required player role.
     rows = [make_row(role) for role in ROLES]
 
     records, errors = audit(tmp_path, rows)

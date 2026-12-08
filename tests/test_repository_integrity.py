@@ -1,4 +1,11 @@
-"""Regression tests for the repository integrity checker."""
+"""Regression tests for the repository integrity checker.
+
+Checks relative links, heading anchors, required artifacts and repository path
+boundaries using temporary files.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_repository_integrity.py -q
+"""
 
 from pathlib import Path
 
@@ -13,6 +20,7 @@ from tools.check_repository_integrity import (
 
 
 def write_file(root: Path, name: str, content: str = "") -> Path:
+    """Create a fixture file and any necessary parent directories."""
     path = root / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
@@ -20,6 +28,7 @@ def write_file(root: Path, name: str, content: str = "") -> Path:
 
 
 def test_valid_relative_markdown_link(tmp_path: Path) -> None:
+    # Construct a real relative target inside the temporary repository.
     target = write_file(tmp_path, "docs/results.md", "# Results\n")
     source = write_file(
         tmp_path,

@@ -1,4 +1,10 @@
-"""Offline tests for BasketEvent event-metadata coverage accounting."""
+"""Offline tests for BasketEvent event-metadata coverage accounting.
+
+Distinguishes missing, null, valid and unexpected event metadata without downloading data.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_audit_basketevent_game_coverage.py -q
+"""
 
 import importlib.util
 import sys
@@ -12,6 +18,7 @@ SCRIPT_PATH = SCRIPT_DIR / "audit_basketevent_game_coverage.py"
 
 @pytest.fixture(scope="module")
 def audit_module():
+    """Load the standalone script with its sibling imports available temporarily."""
     sys.path.insert(0, str(SCRIPT_DIR))
     try:
         spec = importlib.util.spec_from_file_location("h1_coverage_audit", SCRIPT_PATH)
@@ -23,6 +30,7 @@ def audit_module():
 
 
 def test_missing_event_fields(audit_module):
+    # Missing event keys must not be counted as null event values.
     data = {
         "player_0": {"trajectory": [], "player_name": "A"},
         "player_1": {"trajectory": []},

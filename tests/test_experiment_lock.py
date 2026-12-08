@@ -1,4 +1,10 @@
-"""Tests for exclusive NBA LLM experiment execution locking."""
+"""Tests for exclusive NBA LLM experiment execution locking.
+
+Checks exclusive output-directory access, concurrent rejection and lock cleanup after exceptions.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_experiment_lock.py -q
+"""
 
 from pathlib import Path
 
@@ -9,6 +15,7 @@ from nba_shots.agents import exclusive_experiment_output
 
 
 def test_execution_lock_allows_one_run(tmp_path):
+    # Use a lightweight stand-in for inference to exercise only the locking wrapper.
     output = tmp_path / "experiment"
 
     @exclusive_experiment_output

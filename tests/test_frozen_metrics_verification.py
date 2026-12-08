@@ -1,4 +1,11 @@
-"""Tests for frozen experiment metrics verification."""
+"""Tests for frozen experiment metrics verification.
+
+Checks committed H1 and H2 metrics and detects altered predictions, missing shots and
+incorrect published metrics.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_frozen_metrics_verification.py -q
+"""
 
 import shutil
 from pathlib import Path
@@ -17,12 +24,14 @@ H2_RELATIVE = Path("experiments") / "h2" / "02_final_test_100" / "report"
 
 
 def test_committed_frozen_results_match():
+    # Verify the committed artifacts before testing deliberately altered copies.
     result = verify_all(ROOT)
     assert result["H1_model_evaluations"] == 8
     assert result["H2_model_evaluations"] == 6
 
 
 def make_h2_copy(tmp_path):
+    """Copy frozen H2 artifacts into a temporary directory for mutation tests."""
     destination = tmp_path / H2_RELATIVE
     destination.mkdir(parents=True)
 
