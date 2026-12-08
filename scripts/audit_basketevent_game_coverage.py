@@ -1,5 +1,10 @@
 """Audit event metadata coverage in one BasketEvent game without downloading videos.
 
+Counts event fields, non-null event objects, and recognized shot events
+separately for each paired annotation JSON. Uses a pinned dataset revision
+and deterministic ordering. Writes annotation_coverage.csv and summary.json.
+Requires Hugging Face dataset access; downloads annotation JSONs only.
+
 Run from the repository root to list options:
     uv run python scripts/audit_basketevent_game_coverage.py --help
 """
@@ -39,12 +44,14 @@ def count_event_metadata(data: dict) -> tuple[int, int, Counter]:
 
 
 def main() -> None:
+    """Audit one game and write per-file coverage and aggregate counts."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--game", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
+    # Pin the dataset revision so coverage refers to a fixed annotation snapshot.
     repository = "zaywas/BasketEvent"
     revision = "c8629460c68e6ba65375d2c4f6d8638650b23117"
 
@@ -62,6 +69,7 @@ def main() -> None:
     if args.game not in groups:
         raise ValueError(f"Game not found: {args.game}")
 
+    # Use seeded ordering for reproducible traversal of the paired JSON files.
     ordered = sorted(
         groups[args.game],
         key=lambda path: stable_order(args.seed, path),
@@ -100,9 +108,11 @@ def main() -> None:
             record["non_null_event_entries"] = non_null_events
             action_counts.update(file_actions)
 
+            # Reuse the builder event parser to count only recognized shot events.
             record["recognized_shot_events"] = len(extract_events(data, name))
             record["status"] = "ok"
 
+        # Retain failed files in the audit rather than silently reducing coverage.
         except Exception as exc:
             record["error"] = f"{type(exc).__name__}: {exc}"
 
@@ -121,6 +131,7 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(records)
 
+    # Distinguish metadata presence from usable shot events in the coverage totals.
     summary = {
         "repository": repository,
         "dataset_revision": revision,

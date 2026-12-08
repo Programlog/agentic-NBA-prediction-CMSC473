@@ -1,5 +1,10 @@
 """Validate H1 manual boxes and compute image-space center distances.
 
+Checks shot-specific CSV annotations for the expected shooter and defender
+roles, frame identity, and valid bounding boxes. Writes center_distances.csv
+and summary.json to a new output directory. Distances are in image pixels,
+not physical court distances or verified contest measurements.
+
 Run from the repository root to list options:
     uv run python scripts/audit_h1_manual_boxes.py --help
 """
@@ -13,6 +18,7 @@ import math
 from collections import Counter
 from pathlib import Path
 
+# Roles are specific to the manually annotated pilot shot.
 EXPECTED_ROLES = (
     "shooter_wembanyama_1",
     "candidate_defender_houston_12",
@@ -60,6 +66,7 @@ def validate_annotations(
                     errors.append(f"{prefix}: invalid numeric value")
                     continue
 
+                # Check that each annotation belongs to its designated frame file.
                 if expected_frames is not None:
                     expected_frame = expected_frames.get(path)
 
@@ -84,6 +91,7 @@ def validate_annotations(
                     errors.append(f"{prefix}: unknown role {role}")
                     continue
 
+                # A shot/frame/role combination must identify a single box.
                 if key in seen:
                     errors.append(f"{prefix}: duplicate annotation {key}")
                     continue
@@ -94,6 +102,7 @@ def validate_annotations(
                     errors.append(f"{prefix}: negative frame index")
                     continue
 
+                # Require positive-area boxes within the image boundaries.
                 if not (0 <= x1 < x2 <= width):
                     errors.append(f"{prefix}: invalid x coordinates")
                     continue
@@ -129,6 +138,7 @@ def calculate_distances(records: list[dict]) -> tuple[list[dict], list[str]]:
     errors = []
 
     for frame, players in sorted(grouped.items()):
+        # Compare distances only when all expected player roles are present.
         missing = set(EXPECTED_ROLES) - set(players)
 
         if missing:
@@ -140,6 +150,7 @@ def calculate_distances(records: list[dict]) -> tuple[list[dict], list[str]]:
         for role in EXPECTED_ROLES[1:]:
             defender = players[role]
 
+            # Euclidean distance between box centers in image coordinates.
             distance = math.hypot(
                 shooter["center_x"] - defender["center_x"],
                 shooter["center_y"] - defender["center_y"],
@@ -158,6 +169,7 @@ def calculate_distances(records: list[dict]) -> tuple[list[dict], list[str]]:
 
 
 def main() -> None:
+    """Validate the requested frames and write distance measurements and errors."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--annotations", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
@@ -177,6 +189,7 @@ def main() -> None:
     if len(set(args.frames)) != len(args.frames) or any(frame < 0 for frame in args.frames):
         parser.error("Frame indices must be unique and nonnegative")
 
+    # The filename convention is specific to the shot-283 pilot.
     paths = [args.annotations / f"shot283_frame{frame}_boxes.csv" for frame in args.frames]
 
     for path in paths:
@@ -204,6 +217,7 @@ def main() -> None:
     distances, distance_errors = calculate_distances(records)
     errors.extend(distance_errors)
 
+    # Keep the measurement limitations explicit in the saved report.
     summary = {
         "shot_id": args.shot_id,
         "image_width": args.width,
