@@ -1,5 +1,8 @@
 """Read-only checks for repository artifacts and local Markdown links.
 
+Checks the required artifact list and Git-tracked Markdown files.
+Returns exit code 0 on success, 1 for findings, or 2 for setup errors.
+
 Usage:
     python tools/check_repository_integrity.py
 
@@ -84,6 +87,7 @@ def strip_code_and_comments(content: str) -> str:
     cleaned = "".join(lines)
 
     def mask(match: re.Match[str]) -> str:
+        """Replace non-newline characters to preserve source line numbering."""
         return re.sub(r"[^\n]", " ", match.group(0))
 
     cleaned = re.sub(r"<!--.*?-->", mask, cleaned, flags=re.DOTALL)
@@ -120,6 +124,7 @@ def document_anchors(path: Path) -> set[str]:
         count = duplicates.get(slug, 0)
         duplicates[slug] = count + 1
 
+        # Repeated headings receive numbered anchor suffixes.
         anchor = slug if count == 0 else f"{slug}-{count}"
         anchors.add(anchor)
 
@@ -195,6 +200,7 @@ def check_target(
     else:
         destination = source.resolve()
 
+    # Reject links that resolve outside the repository.
     try:
         destination.relative_to(root.resolve())
     except ValueError:
@@ -204,6 +210,7 @@ def check_target(
         return f"missing local target: {target}"
 
     if fragment and destination.is_file() and destination.suffix.lower() == ".md":
+        # Reuse parsed anchors when multiple links reference the same document.
         if destination not in anchor_cache:
             anchor_cache[destination] = document_anchors(destination)
 
@@ -275,6 +282,7 @@ def tracked_markdown_files(root: Path) -> list[Path]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the offline integrity checks and return a process exit code."""
     parser = argparse.ArgumentParser(
         description="Check local Markdown links and essential repository artifacts."
     )

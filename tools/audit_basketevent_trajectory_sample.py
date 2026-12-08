@@ -1,7 +1,12 @@
 """Reproducible, revision-pinned BasketEvent trajectory audit.
 
+Sample annotation JSONs by split at a fixed dataset revision and audit
+release-candidate filtering. Write a manifest, per-clip records, split
+summaries and metadata to a new output set. Requires the vision extra;
+use --download to retrieve missing annotations.
+
 Run from the repository root to list options:
-    uv run python tools/audit_basketevent_trajectory_sample.py --help
+    uv run --extra vision python -m tools.audit_basketevent_trajectory_sample --help
 """
 
 import argparse
@@ -44,6 +49,7 @@ def select_sample(paths, splits, per_split, seed):
     selected = []
 
     for split in splits:
+        # Sort unique paths before sampling so listing order cannot affect selection.
         candidates = sorted(set(groups[split]))
 
         if len(candidates) < per_split:
@@ -83,6 +89,7 @@ def audit_sample(selected, root, revision, download):
                 local_dir=root,
             )
 
+        # Hash the exact annotation bytes used for diagnostics.
         raw_bytes = destination.read_bytes()
         file_hash = hashlib.sha256(raw_bytes).hexdigest()
         clip = json.loads(raw_bytes)
@@ -109,6 +116,7 @@ def audit_sample(selected, root, revision, download):
 
 
 def summarize(records, splits):
+    """Aggregate candidate removal and complete candidate loss by split."""
     summary = []
 
     for split in splits:
@@ -116,6 +124,7 @@ def summarize(records, splits):
 
         statuses = Counter(record["status"] for record in subset)
 
+        # Use eligible shot clips as the denominator for filtering diagnostics.
         eligible = [record for record in subset if record["eligible"]]
 
         affected = [
@@ -161,6 +170,7 @@ def write_csv(path, fields, rows):
 
 
 def main():
+    """Select the pinned sample and write its audit reports."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path("data/basketevent"))
     parser.add_argument(

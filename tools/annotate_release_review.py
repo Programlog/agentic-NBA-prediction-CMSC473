@@ -1,7 +1,11 @@
 """Blind release-frame annotations with explicit review status.
 
+Resume a manifest-based manual review using the frame viewer. Existing
+observations are preserved; new observations are saved to the annotation CSV.
+Provisional estimates are not verified releases. Requires the vision extra.
+
 Run from the repository root to list options:
-    uv run python tools/annotate_release_review.py --help
+    uv run --extra vision python -m tools.annotate_release_review --help
 """
 
 import argparse
@@ -26,11 +30,13 @@ STATUSES = {"unreviewed", "provisional", "uncertain"}
 
 
 def read_csv(path):
+    """Read a worksheet as a list of CSV row dictionaries."""
     with path.open(newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
 def valid_frame_range(value):
+    """Accept a nonnegative frame or ascending inclusive frame range."""
     if not re.fullmatch(r"\d+(?:-\d+)?", value):
         return False
     values = [int(part) for part in value.split("-")]
@@ -38,6 +44,7 @@ def valid_frame_range(value):
 
 
 def normalize_path(value):
+    """Normalize a relative MP4 identifier and reject unsafe paths."""
     name = value.replace("\\", "/")
     path = PurePosixPath(name)
 
@@ -61,6 +68,7 @@ def normalize_row(row):
     notes = result["reviewer_notes"]
     status = result["review_status"]
 
+    # Infer legacy status from observations without promoting it to verified evidence.
     if not status:
         if frame:
             status = "provisional"
@@ -115,6 +123,7 @@ def prepare_rows(manifest, existing):
             )
         )
 
+    # Reject manifest changes that would silently discard prior observations.
     unknown = set(previous) - seen
     if unknown:
         raise ValueError(f"Existing annotations missing from manifest: {sorted(unknown)}")
@@ -150,6 +159,7 @@ def save_csv(path, rows):
             stream.flush()
             os.fsync(stream.fileno())
 
+        # Replace the worksheet only after the temporary file has been flushed.
         os.replace(temporary, path)
     finally:
         if temporary is not None:
@@ -157,6 +167,7 @@ def save_csv(path, rows):
 
 
 def main():
+    """Resume unreviewed clips and save each recorded observation."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--annotations", type=Path, required=True)
@@ -171,6 +182,7 @@ def main():
     existing = read_csv(args.annotations) if args.annotations.exists() else []
     rows = prepare_rows(manifest, existing)
 
+    # Resume only clips without recorded observations.
     pending = [row for row in rows if row["review_status"] == "unreviewed"]
 
     print(f"Sample size: {len(rows)}")

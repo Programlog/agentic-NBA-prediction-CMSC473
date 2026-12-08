@@ -1,7 +1,11 @@
 """Download selected BasketEvent review videos from Hugging Face.
 
+Read video paths from a sample manifest and download missing MP4 files.
+Check that each listed video has at least one readable frame. Requires
+Hugging Face access and OpenCV (the vision extra). Downloads are not revision-pinned.
+
 Run from the repository root to list options:
-    uv run python tools/download_release_review_sample.py --help
+    uv run --extra vision python -m tools.download_release_review_sample --help
 """
 
 import argparse
@@ -13,6 +17,7 @@ from huggingface_hub import hf_hub_download
 
 
 def main() -> None:
+    """Download missing manifest videos and check local readability."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--video-root", type=Path, required=True)
@@ -34,6 +39,7 @@ def main() -> None:
 
         destination = args.video_root.joinpath(*relative.parts)
 
+        # Reuse existing files; readability is checked separately below.
         if destination.exists():
             existing += 1
             print(f"[{index}/{len(rows)}] Already exists: {filename}")
@@ -58,6 +64,7 @@ def main() -> None:
     print(f"Downloaded: {downloaded}")
     print(f"Failed: {len(failed)}")
 
+    # Check both previously existing and newly downloaded videos.
     readable = 0
     for row in rows:
         relative = PurePosixPath(row["video_path"].replace("\\", "/"))
@@ -77,6 +84,7 @@ def main() -> None:
 
     print(f"Readable videos: {readable}/{len(rows)}")
 
+    # Signal an incomplete sample even if some downloads succeeded.
     if failed or readable != len(rows):
         raise SystemExit("Some videos failed download/readability checks.")
 

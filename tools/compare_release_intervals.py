@@ -1,7 +1,11 @@
 """Blind-safe readiness audit and exploratory release-frame comparison.
 
+Read matching release and event-identity worksheets. Readiness mode
+reports review status; compare mode also requires trajectory JSONs and
+writes exploratory frame errors for eligible clips. Outputs must be new CSVs.
+
 Run from the repository root to list options:
-    uv run python tools/compare_release_intervals.py --help
+    uv run --extra vision python -m tools.compare_release_intervals --help
 
 The readiness audit never reads detector predictions.
 Comparison is blocked until all manual and identity reviews are complete.
@@ -50,6 +54,7 @@ IDENTITY_FIELDS = (
 
 
 def index_rows(rows, kind):
+    """Index worksheet rows by normalized video path and reject duplicates."""
     indexed = {}
     for row in rows:
         key = row["video_path"].replace("\\", "/")
@@ -60,6 +65,7 @@ def index_rows(rows, kind):
 
 
 def load_reviews(annotation_path, identity_path):
+    """Validate both worksheets and require matching video sets."""
     annotations = [normalize_row(row) for row in read_csv(annotation_path)]
     identities = read_csv(identity_path)
     validate_identity_rows(identities)
@@ -83,6 +89,7 @@ def interval_error(manual_range, detected_frame):
 
 
 def make_readiness(annotations, identities):
+    """Classify each clip using human review and identity status only."""
     rows = []
 
     for path, annotation in annotations.items():
@@ -90,6 +97,7 @@ def make_readiness(annotations, identities):
         review = annotation["review_status"]
         decision = identity["identity_decision"]
 
+        # Report pending reviews before other eligibility exclusions.
         if review == "unreviewed":
             reason = "manual_review_pending"
         elif decision == "pending":
@@ -119,6 +127,7 @@ def make_readiness(annotations, identities):
 
 
 def ensure_blind_review_complete(annotations, identities):
+    """Block detector comparison while any review remains pending."""
     unreviewed = [key for key, row in annotations.items() if row["review_status"] == "unreviewed"]
     pending = [key for key, row in identities.items() if row["identity_decision"] == "pending"]
 
@@ -133,6 +142,7 @@ def ensure_blind_review_complete(annotations, identities):
 
 def compare(annotations, identities, json_root):
     """Produce exploratory comparisons, not verified ground truth."""
+    # Enforce the blind-review gate before reading detector results.
     ensure_blind_review_complete(annotations, identities)
     results = []
 
@@ -160,6 +170,7 @@ def compare(annotations, identities, json_root):
         with json_path.open(encoding="utf-8") as stream:
             clip = json.load(stream)
 
+        # Recheck event metadata against the reviewed worksheet before comparison.
         current = extract_event_identity(clip)
         for field in IDENTITY_FIELDS:
             if current[field] != identity[field]:
@@ -202,6 +213,7 @@ def write_new_csv(path, fields, rows):
 
 
 def main():
+    """Select readiness or comparison mode and write the resulting CSV."""
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--mode",

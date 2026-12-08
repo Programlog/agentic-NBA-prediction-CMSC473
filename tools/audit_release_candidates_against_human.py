@@ -1,7 +1,12 @@
 """Compare provisional human releases with frozen detector candidates.
 
+Read the 20-clip human-review worksheet and matching trajectory JSONs.
+Write per-clip distances and overlap for raw, retained and removed candidates.
+This exploratory audit does not establish verified release ground truth.
+The output CSV is replaced if it already exists.
+
 Run from the repository root to list options:
-    uv run python tools/audit_release_candidates_against_human.py --help
+    uv run --extra vision python -m tools.audit_release_candidates_against_human --help
 """
 
 import argparse
@@ -18,12 +23,14 @@ def interval_distance(frame, start, end):
 
 
 def nearest_distance(candidates, start, end):
+    """Return the nearest candidate distance, or blank when none exist."""
     if not candidates:
         return ""
     return min(interval_distance(frame, start, end) for frame in candidates)
 
 
 def parse_interval(value):
+    """Parse a single frame or inclusive range; return None for blank input."""
     value = value.strip().replace("–", "-")
     if not value:
         return None
@@ -40,6 +47,7 @@ def parse_interval(value):
 
 
 def run(review_path, json_root, output):
+    """Audit the fixed review sample and write candidate comparisons."""
     with review_path.open(encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         required = {"video_path", "manual_release_frame", "review_status"}
@@ -67,6 +75,7 @@ def run(review_path, json_root, output):
 
         retained = json.loads(diag.get("candidate_frames") or "[]")
         removed = json.loads(diag.get("removed_candidate_frames") or "[]")
+        # Reconstruct the candidate set before the steady filter.
         raw = sorted(set(retained) | set(removed))
 
         status = row["review_status"]
@@ -97,6 +106,7 @@ def run(review_path, json_root, output):
             "filter_removed_nearer_candidate": "",
         }
 
+        # Leave distance and overlap fields blank when no human interval is available.
         if interval:
             start, end = interval
             raw_distance = nearest_distance(raw, start, end)
@@ -148,6 +158,7 @@ def run(review_path, json_root, output):
 
 
 def main():
+    """Parse input and output paths and run the candidate audit."""
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--reviews",

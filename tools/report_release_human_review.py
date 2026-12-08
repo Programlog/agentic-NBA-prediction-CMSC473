@@ -1,7 +1,11 @@
 """Generate a blind-safe, auditable checkpoint from human release review CSVs.
 
+Read the release and identity worksheets, validate matching clip identities
+and write a Markdown checkpoint with source hashes and reviewer observations.
+The report is not a detector accuracy evaluation; the output is overwritten.
+
 Run from the repository root to list options:
-    uv run python tools/report_release_human_review.py --help
+    uv run --extra vision python -m tools.report_release_human_review --help
 
 This script deliberately does not import or access detector predictions.
 """
@@ -39,6 +43,7 @@ IDENTITY_DECISIONS = {"pending", "confirmed", "mismatch", "uncertain"}
 
 
 def read_review_csv(path: Path, required_columns: set[str]) -> dict[str, dict[str, str]]:
+    """Read required columns and index unique, nonblank video paths."""
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         fields = set(reader.fieldnames or [])
@@ -58,6 +63,7 @@ def read_review_csv(path: Path, required_columns: set[str]) -> dict[str, dict[st
 
 
 def parse_frame_interval(value: str) -> tuple[int, int]:
+    """Parse a nonnegative inclusive frame interval."""
     parts = value.replace("–", "-").split("-")
     if len(parts) not in {1, 2} or not all(part.strip().isdigit() for part in parts):
         raise ValueError(f"invalid manual_release_frame: {value!r}")
@@ -74,12 +80,15 @@ def safe_cell(value: str) -> str:
 
 
 def source_sha256(path: Path) -> str:
+    """Hash the source worksheet bytes for report provenance."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def build_report(release_path: Path, identity_path: Path) -> str:
+    """Validate both worksheets and render a blind-safe Markdown checkpoint."""
     release = read_review_csv(release_path, RELEASE_COLUMNS)
     identity = read_review_csv(identity_path, IDENTITY_COLUMNS)
+    # Require the same clips in both worksheets before combining observations.
     if set(release) != set(identity):
         only_release = sorted(set(release) - set(identity))
         only_identity = sorted(set(identity) - set(release))
@@ -113,6 +122,7 @@ def build_report(release_path: Path, identity_path: Path) -> str:
                 f"{path}: confirmed identity needs observed_shooter and observed_action"
             )
 
+    # Summarize review coverage separately from identity judgments.
     statuses = Counter(row["review_status"] for row in release.values())
     decisions = Counter(row["identity_decision"] for row in identity.values())
     confirmed_provisional = sum(
@@ -190,6 +200,7 @@ def build_report(release_path: Path, identity_path: Path) -> str:
             "|---|---|---|---|---|---|",
         ]
     )
+    # Include completed identity judgments and their recorded rationale.
     for path in sorted(identity):
         ident = identity[path]
         if ident["identity_decision"] == "pending":
@@ -267,6 +278,7 @@ def build_report(release_path: Path, identity_path: Path) -> str:
 
 
 def main() -> None:
+    """Read worksheet paths and write the generated Markdown report."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--releases", type=Path, default=Path("artifacts/release_manual_review/blind_review.csv")
