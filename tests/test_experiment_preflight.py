@@ -41,6 +41,7 @@ def shot_file(tmp_path: Path) -> Path:
 @pytest.fixture
 def available_model(monkeypatch):
     """Replace the model availability check with deterministic local metadata."""
+
     def fake_check(model, ollama_url):
         return {"name": model, "digest": "test-digest"}
 
