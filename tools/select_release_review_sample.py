@@ -1,7 +1,12 @@
 """Select a reproducible exploratory BasketEvent release-review sample.
 
+Read a diagnostic CSV and select a seeded 20-clip sample across three
+candidate-status categories, preferring locally available videos. Write a
+new manifest. The manifest includes detector frames; do not expose those
+fields to a reviewer during blind annotation.
+
 Run from the repository root to list options:
-    uv run python tools/select_release_review_sample.py --help
+    uv run --extra vision python -m tools.select_release_review_sample --help
 """
 
 import argparse
@@ -17,6 +22,7 @@ CATEGORIES = {
 
 
 def select_sample(report: Path, video_root: Path, seed: int = 473) -> list[dict]:
+    """Select the fixed category quotas using a seeded random generator."""
     with report.open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
 
@@ -24,6 +30,7 @@ def select_sample(report: Path, video_root: Path, seed: int = 473) -> list[dict]
     selected = []
 
     for category, target in CATEGORIES.items():
+        # Sort eligible clips so the seeded sample is independent of CSV row order.
         eligible = sorted(
             (
                 row
@@ -51,6 +58,7 @@ def select_sample(report: Path, video_root: Path, seed: int = 473) -> list[dict]
         # Retain locally available footage, sampling when oversubscribed.
         chosen_local = rng.sample(local, min(len(local), target))
 
+        # Fill the remaining quota from clips requiring downloads.
         needed = target - len(chosen_local)
         chosen_remote = rng.sample(remote, needed)
 
@@ -71,6 +79,7 @@ def select_sample(report: Path, video_root: Path, seed: int = 473) -> list[dict]
 
 
 def main() -> None:
+    """Create a new sample manifest from the diagnostic report."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--video-root", type=Path, required=True)

@@ -1,7 +1,11 @@
 """Independent BasketEvent shooter and shot-event identity review.
 
+Build a worksheet from manifest-selected trajectory JSONs, or validate
+an existing worksheet with --validate. Metadata is not visual confirmation;
+new identity decisions remain pending until a human records observations.
+
 Run from the repository root to list options:
-    uv run python tools/review_release_event_identity.py --help
+    uv run --extra vision python -m tools.review_release_event_identity --help
 """
 
 import argparse
@@ -59,6 +63,7 @@ def extract_event_identity(clip):
             "clock": str(event.get("clock") or ""),
         }
 
+        # Separate recognized shot events from contextual non-shot events.
         if item["action_type"] in SHOT_ACTIONS:
             shots.append(item)
         else:
@@ -83,6 +88,7 @@ def extract_event_identity(clip):
     result["other_events"] = json.dumps(other_events)
     result["identity_decision"] = "pending"
 
+    # Populate shooter metadata only when a unique shot event exists.
     if len(shots) == 1:
         result.update(shots[0])
 
@@ -90,6 +96,7 @@ def extract_event_identity(clip):
 
 
 def build_worksheet(manifest, json_root):
+    """Build one pending identity-review row per manifest video."""
     rows = []
     seen = set()
 
@@ -149,6 +156,7 @@ def validate_identity_rows(rows):
         if not (row.get("identity_notes") or "").strip():
             raise ValueError(f"Identity decision needs notes: {video_path}")
 
+        # Require a unique event and explicit visual observations for confirmation.
         if decision == "confirmed":
             if row.get("event_status") != "one_shot_event":
                 raise ValueError(f"Cannot confirm ambiguous shot: {video_path}")
@@ -172,6 +180,7 @@ def write_worksheet(path, rows):
 
 
 def main():
+    """Create a new worksheet or validate an existing one."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--json-root", type=Path)

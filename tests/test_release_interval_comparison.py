@@ -1,4 +1,11 @@
-"""Exercise comparison of automatic release estimates with human frame intervals."""
+"""Exercise comparison of automatic release estimates with human frame intervals.
+
+Checks interval distances, blind-review readiness, identity eligibility and
+frozen-detector comparison.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_release_interval_comparison.py -q
+"""
 
 import json
 
@@ -10,6 +17,7 @@ from tools.review_release_event_identity import extract_event_identity
 
 
 def sample_reviews():
+    """Construct sample release annotations and associated identity records."""
     annotations = {
         "test/game/a.mp4": normalize_row(
             {
@@ -44,6 +52,7 @@ def sample_reviews():
 
 
 def confirm_identity(row):
+    """Populate the human evidence fields required for confirmed identity."""
     row["identity_decision"] = "confirmed"
     row["observed_shooter"] = "Example"
     row["observed_action"] = "Shot attempt"
@@ -51,6 +60,7 @@ def confirm_identity(row):
 
 
 def test_interval_error_inside():
+    # Both endpoints of the human interval should have zero error.
     assert audit.interval_error("119-120", 119) == 0
     assert audit.interval_error("119-120", 120) == 0
 

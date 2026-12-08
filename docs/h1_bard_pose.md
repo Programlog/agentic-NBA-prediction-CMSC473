@@ -32,7 +32,8 @@ over in the Drive folder.
 ```python
 # 2. Google Drive (features and the time log live here; no video is written to Drive)
 from google.colab import drive
-drive.mount('/content/drive')
+
+drive.mount("/content/drive")
 ```
 
 ```python
@@ -59,12 +60,16 @@ drive.mount('/content/drive')
 ```python
 # 6. Progress (safe to run any time)
 import json, pathlib
-out = pathlib.Path('/content/drive/MyDrive/bard_pose')
-shots = [json.loads(p.read_text()) for p in sorted((out / 'shots').glob('*.json'))]
-load = sum(json.loads(s)['t_load_s'] for s in (out / 'sessions.jsonl').read_text().splitlines() if s)
-spent = sum(s['t_s'] for s in shots) + load
+
+out = pathlib.Path("/content/drive/MyDrive/bard_pose")
+shots = [json.loads(p.read_text()) for p in sorted((out / "shots").glob("*.json"))]
+load = sum(
+    json.loads(s)["t_load_s"] for s in (out / "sessions.jsonl").read_text().splitlines() if s
+)
+spent = sum(s["t_s"] for s in shots) + load
 from collections import Counter
-print(len(shots), 'shots;', f'{spent / 3600:.2f} h of 5.5 h;', Counter(s['status'] for s in shots))
+
+print(len(shots), "shots;", f"{spent / 3600:.2f} h of 5.5 h;", Counter(s["status"] for s in shots))
 ```
 
 When cell 5 prints `budget reached`, extraction is over. Share the Drive folder `bard_pose/`
@@ -442,7 +447,8 @@ again (finished clips are skipped).
 ```python
 # 2. Google Drive (per-clip JSON, strips and the marking template go here; no video)
 from google.colab import drive
-drive.mount('/content/drive')
+
+drive.mount("/content/drive")
 ```
 
 ```python
@@ -479,10 +485,22 @@ drive.mount('/content/drive')
 ```python
 # 6. Summary (safe any time)
 import pandas as pd
-t = pd.read_csv('/content/drive/MyDrive/bard_wasb_val/marking_template.csv')
-print(len(t), 'clips;', (t.release_found == 'yes').sum(), 'with a release')
-print(t[['seq', 'clip_id', 'status', 'detected_release_frame_30fps', 'wasb_ball_rate',
-         'target_shooter', 'target_clock']])
+
+t = pd.read_csv("/content/drive/MyDrive/bard_wasb_val/marking_template.csv")
+print(len(t), "clips;", (t.release_found == "yes").sum(), "with a release")
+print(
+    t[
+        [
+            "seq",
+            "clip_id",
+            "status",
+            "detected_release_frame_30fps",
+            "wasb_ball_rate",
+            "target_shooter",
+            "target_clock",
+        ]
+    ]
+)
 ```
 
 Outputs in Drive `bard_wasb_val/`: `clips/*.json` (one per clip: status, frames, ball-found

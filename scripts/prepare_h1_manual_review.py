@@ -1,5 +1,10 @@
 """Create and validate a fail-closed H1 video-event manual-review worksheet.
 
+The prepare subcommand writes an unreviewed CSV from source records.
+The validate subcommand compares a completed worksheet against the source
+and writes a JSON report of completeness and consistency. Neither command
+independently adjudicates human claims.
+
 Run from the repository root to list options:
     uv run python scripts/prepare_h1_manual_review.py --help
 
@@ -15,6 +20,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
+# Keep original machine metadata separate from reviewer observations.
 SOURCE_FIELDS = (
     "shot_id",
     "game_id",
@@ -76,6 +82,7 @@ def prepare(source: Path) -> list[dict[str, str]]:
     result = []
     for row in rows:
         item = {field: row[field] for field in SOURCE_FIELDS}
+        # Initialize human observations independently of machine suggestions.
         item.update({field: "" for field in REVIEW_FIELDS})
         item["identity_decision"] = "not_reviewed"
         item["timing_decision"] = "not_reviewed"
@@ -84,6 +91,7 @@ def prepare(source: Path) -> list[dict[str, str]]:
 
 
 def _frame(value: str) -> int | None:
+    """Parse a blank or nonnegative integer observation frame."""
     value = (value or "").strip()
     if not value:
         return None
@@ -112,6 +120,7 @@ def inspect(row: dict[str, str]) -> dict:
     except ValueError as exc:
         errors.append(str(exc))
         start = end = None
+    # Timing claims must agree with the supplied frame endpoints.
     if (start is None) != (end is None):
         errors.append("release interval requires both endpoints")
     if start is not None and end is not None and start > end:
@@ -122,6 +131,7 @@ def inspect(row: dict[str, str]) -> dict:
         errors.append("interval decision requires both endpoints")
     if timing in {"not_reviewed", "not_visible", "uncertain"} and start is not None:
         errors.append("non-specific timing decision must not assert release frames")
+    # A positive identity claim requires reviewer details and supporting observations.
     if identity == "match":
         needed = (
             "reviewer_id",
@@ -142,6 +152,7 @@ def inspect(row: dict[str, str]) -> dict:
             errors.append("timing decision missing timing_evidence")
     if identity in {"mismatch", "uncertain"} and not (row["unresolved_issues"] or "").strip():
         errors.append("mismatch/uncertain identity requires unresolved_issues")
+    # Complete human claims still require independent adjudication.
     if errors:
         status = "invalid_review"
     elif identity == "match" and timing in {"exact", "interval"}:
@@ -179,6 +190,7 @@ def validate(source: Path, worksheet: Path) -> dict:
                 }
             )
             continue
+        # Reject edits to source metadata rather than treating them as observations.
         changed = [field for field in SOURCE_FIELDS if row[field] != original[shot_id][field]]
         if changed:
             output.append(
@@ -192,6 +204,7 @@ def validate(source: Path, worksheet: Path) -> dict:
             )
             continue
         output.append(inspect(row))
+    # Report missing worksheet rows so omissions cannot disappear from the audit.
     for shot_id in sorted(set(original) - {r["shot_id"] for r in entries}):
         output.append(
             {
@@ -216,6 +229,7 @@ def validate(source: Path, worksheet: Path) -> dict:
 
 
 def _write_worksheet(path: Path, rows: list[dict[str, str]]) -> None:
+    """Write the worksheet using the fixed source and review column order."""
     with path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=FIELDS)
         writer.writeheader()
@@ -223,6 +237,7 @@ def _write_worksheet(path: Path, rows: list[dict[str, str]]) -> None:
 
 
 def main() -> None:
+    """Prepare or validate a manual-review worksheet from CLI arguments."""
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     prepare_parser = sub.add_parser("prepare")

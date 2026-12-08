@@ -1,7 +1,11 @@
 """Frame-by-frame viewer for manually reviewing basketball shot releases.
 
+Open a local MP4 in an interactive OpenCV window (vision extra required).
+Use A/D for single frames, B/F for ten-frame jumps, P to print the current
+zero-based frame number, and Q or Escape to quit. No annotations are saved.
+
 Run from the repository root to list options:
-    uv run python tools/review_release_frames.py --help
+    uv run --extra vision python -m tools.review_release_frames --help
 """
 
 import argparse
@@ -11,6 +15,7 @@ import cv2
 
 
 def review_video(video_path: Path) -> None:
+    """Display a video with keyboard-controlled frame navigation."""
     capture = cv2.VideoCapture(str(video_path))
 
     if not capture.isOpened():
@@ -32,6 +37,7 @@ def review_video(video_path: Path) -> None:
 
     try:
         while True:
+            # Seek explicitly so backward and forward navigation use the same frame index.
             capture.set(cv2.CAP_PROP_POS_FRAMES, frame_index)
             success, frame = capture.read()
 
@@ -40,6 +46,7 @@ def review_video(video_path: Path) -> None:
                 break
 
             height, width = frame.shape[:2]
+            # Fit large frames within the display bounds without enlarging smaller ones.
             scale = min(1.0, 1100 / width, 700 / height)
 
             if scale < 1.0:
@@ -77,12 +84,14 @@ def review_video(video_path: Path) -> None:
                 frame_index = max(frame_index - 10, 0)
             elif key == ord("p"):
                 print(f"Selected frame: {frame_index}")
+    # Release the video and GUI resources even if viewing fails.
     finally:
         capture.release()
         cv2.destroyAllWindows()
 
 
 def main() -> None:
+    """Parse the local video path and launch the frame viewer."""
     parser = argparse.ArgumentParser()
     parser.add_argument("video", type=Path)
     args = parser.parse_args()

@@ -1,4 +1,11 @@
-"""Offline tests for the H1 video-verification quality gate."""
+"""Offline tests for the H1 video-verification quality gate.
+
+Checks download and review consistency, release intervals and the distinction between
+provisional evidence and verified eligibility.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_audit_h1_video_verification.py -q
+"""
 
 import csv
 from copy import deepcopy
@@ -22,6 +29,7 @@ VIDEO_PATH = "test/0022500032/bb91a081-0ed1-8c46-a8e9-8c95102fc685_1280x720.mp4"
 
 
 def sample_records():
+    """Build matching download and provisional review records."""
     download = {
         "shot_id": SHOT_ID,
         "game_id": "0022500032",
@@ -53,6 +61,7 @@ def sample_records():
 
 
 def test_valid_provisional_interval_remains_unverified():
+    # A consistent provisional interval is not independent verification.
     download, review = sample_records()
 
     result = check_record(download, review)
@@ -206,6 +215,7 @@ def test_invalid_frame_and_boolean_helpers():
 
 
 def write_csv(path, rows, columns):
+    """Write records with a deterministic column order."""
     with path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=sorted(columns))
         writer.writeheader()

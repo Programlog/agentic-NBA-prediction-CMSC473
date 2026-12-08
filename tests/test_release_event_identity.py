@@ -1,4 +1,11 @@
-"""Verify release-review records retain their NBA shot and event identifiers."""
+"""Verify release-review records retain their NBA shot and event identifiers.
+
+Checks event extraction, ambiguous or missing shot labels, worksheet validation and
+human confirmation requirements.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_release_event_identity.py -q
+"""
 
 import csv
 import json
@@ -15,6 +22,7 @@ from tools.review_release_event_identity import (
 
 
 def example_clip():
+    """Return a synthetic annotation with a labeled shot and event context."""
     return {
         "player_2": {
             "jersey_color": "white",
@@ -39,6 +47,7 @@ def example_clip():
 
 
 def test_extracts_unique_shot_and_shooter():
+    # Extracting a unique labeled event does not itself confirm its identity.
     row = extract_event_identity(example_clip())
 
     assert row["event_status"] == "one_shot_event"

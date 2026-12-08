@@ -1,4 +1,10 @@
-"""Tests for the human-versus-candidate audit."""
+"""Tests for the human-versus-candidate audit.
+
+Checks inclusive frame distances, candidate removal and comparison with synthetic human intervals.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_release_candidate_human_audit.py -q
+"""
 
 import csv
 import json
@@ -26,6 +32,7 @@ from tools.audit_release_candidates_against_human import (
     ],
 )
 def test_distance_to_inclusive_interval(frame, expected):
+    # Both interval endpoints are included in the reference range.
     assert interval_distance(frame, 32, 34) == expected
 
 

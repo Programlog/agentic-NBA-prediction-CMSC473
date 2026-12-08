@@ -1,4 +1,13 @@
-"""Create reproducible, auditable NBA shot selection manifests."""
+"""Create reproducible, auditable NBA shot selection manifests.
+
+Reuses the runner’s balanced sampling algorithm within a validation or test
+split. Writes an identifier-only CSV and companion .selection.json audit
+with sampling parameters and file hashes.
+
+Usage (from an installed project environment):
+    python -m nba_shots.sampling --help
+    python -m nba_shots.sampling --shots SHOTS.parquet --output SELECTION.csv
+"""
 
 from __future__ import annotations
 
@@ -19,7 +28,19 @@ def create_selection_manifest(
     seed: int = 42,
     games: int = 10,
 ) -> dict:
-    """Select balanced shots using the same algorithm as the LLM runner."""
+    """Select balanced shots using the same algorithm as the LLM runner.
+
+    Args:
+        shots_path: Source Parquet dataset.
+        output: Destination selection CSV.
+        split: Validation or test split.
+        limit: Number of shots to select.
+        seed: Reproducible sampling seed.
+        games: Number of games to include.
+
+    Returns:
+        Sampling audit metadata, counts, configuration and file hashes.
+    """
     shots_path = Path(shots_path)
     output = Path(output)
     audit_path = output.with_suffix(".selection.json")
@@ -27,6 +48,7 @@ def create_selection_manifest(
     if split not in {"validation", "test"}:
         raise ValueError("Only validation/test shots can be selected")
 
+    # Protect existing selection and audit files from replacement.
     if output.exists() or audit_path.exists():
         raise ValueError("Selection output already exists; do not overwrite")
 
@@ -48,12 +70,14 @@ def create_selection_manifest(
     if available.empty:
         raise ValueError("No shots in requested split")
 
+    # Keep selected observations within a single dataset cohort.
     if available["cohort"].nunique() != 1:
         raise ValueError("Cannot mix dataset cohorts")
 
     if len(available) < limit:
         raise ValueError(f"Requested {limit} shots but only {len(available)} are available")
 
+    # Reuse the runner’s sampling implementation rather than duplicating it.
     selected = select_evaluation_rows(
         shots,
         split,
@@ -79,6 +103,7 @@ def create_selection_manifest(
 
     counts = selection["game_id"].value_counts()
 
+    # Record sampling parameters and hashes to support independent verification.
     audit = {
         "source_sha256": sha256(shots_path),
         "selection_sha256": sha256(output),
@@ -108,6 +133,7 @@ def create_selection_manifest(
 
 
 def main() -> None:
+    """Create a balanced selection manifest from CLI arguments."""
     parser = argparse.ArgumentParser(description="Create a balanced NBA shot selection manifest")
 
     parser.add_argument(

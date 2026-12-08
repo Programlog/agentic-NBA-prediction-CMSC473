@@ -1,7 +1,11 @@
 """Audit raw release-candidate conditions near provisional human intervals.
 
+Read the candidate audit CSV and matching trajectory JSONs. Inspect clips
+whose provisional intervals contain no raw candidate and report which
+geometry or tracking conditions fail. The nearby window is diagnostic only.
+
 Run from the repository root to list options:
-    uv run python tools/audit_release_raw_candidate_failures.py --help
+    uv run --extra vision python -m tools.audit_release_raw_candidate_failures --help
 """
 
 import argparse
@@ -29,6 +33,7 @@ def inspect_frame(shooter, ball, frame):
     if not np.isfinite(b).all():
         return "missing_ball_box"
 
+    # Use the shooter box and ball center in image coordinates.
     x, y, w, h = s
     bx = b[0] + b[2] / 2
     by = b[1] + b[3] / 2
@@ -41,6 +46,7 @@ def inspect_frame(shooter, ball, frame):
     if not held:
         return "outside_hand_reach"
 
+    # Use the same future tracking window as the frozen detector.
     ahead = ball[frame + 1 : frame + 1 + detector.RISE_FRAMES]
     ahead_y = ahead[:, 1] + ahead[:, 3] / 2
     ahead_y = ahead_y[np.isfinite(ahead_y)]
@@ -55,12 +61,14 @@ def inspect_frame(shooter, ball, frame):
 
 
 def run(audit_path, json_root, output, radius=3):
+    """Inspect raw-candidate failures and write the per-clip diagnostic report."""
     if radius < 0:
         raise ValueError("Radius must be nonnegative")
 
     with audit_path.open(encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
 
+    # Restrict the audit to provisional intervals without raw candidate overlap.
     targets = [
         row
         for row in rows
@@ -152,6 +160,7 @@ def run(audit_path, json_root, output, radius=3):
 
 
 def main():
+    """Parse audit paths and the diagnostic window radius."""
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--audit",

@@ -1,4 +1,11 @@
-"""Tests for reproducible and game-balanced NBA shot sampling."""
+"""Tests for reproducible and game-balanced NBA shot sampling.
+
+Checks reproducible game balance, outcome-independent selection, manifest provenance and
+invalid sampling requests.
+
+Run from the repository root:
+    uv run --extra vision python -m pytest tests/test_sampling.py -q
+"""
 
 import json
 
@@ -29,6 +36,7 @@ def sample_shots():
 
 
 def test_balanced_sampling_has_three_shots_per_game():
+    # Fifteen shots across five games should allocate three shots to each game.
     frame = sample_shots()
 
     selected = select_evaluation_rows(

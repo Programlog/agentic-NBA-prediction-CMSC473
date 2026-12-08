@@ -1,5 +1,10 @@
 """Fail-closed consistency audit for H1 video download and review records.
 
+Cross-checks download and visual-review CSV records by exact shot ID,
+including frame intervals, evidence fields, and eligibility claims.
+Writes a JSON audit report and exits unsuccessfully for invalid records.
+Metadata consistency is not independent video verification or training approval.
+
 Run from the repository root to list options:
     uv run python scripts/audit_h1_video_verification.py --help
 """
@@ -132,6 +137,7 @@ def check_record(download: dict, review: dict) -> dict:
         if download[field] != review[field]:
             issues.append(f"{field} mismatch between reports")
 
+    # Check that the composite identifier agrees with the recorded NBA event.
     parts = shot_id.split(":")
     if (
         len(parts) != 3
@@ -148,6 +154,7 @@ def check_record(download: dict, review: dict) -> dict:
 
     downloaded = download_status == "success"
 
+    # Successful download metadata must report a positive size and no error.
     if downloaded:
         try:
             size = int(download["file_size_bytes"])
@@ -187,6 +194,7 @@ def check_record(download: dict, review: dict) -> dict:
     if status not in ALLOWED_REVIEW_STATUSES:
         issues.append(f"unknown visual_review_status: {status!r}")
 
+    # An interval must have both endpoints in chronological order.
     if (start is None) != (end is None):
         issues.append("release interval has only one endpoint")
 
@@ -200,6 +208,7 @@ def check_record(download: dict, review: dict) -> dict:
     if status == "provisional_release_interval" and (start is None or end is None):
         issues.append("provisional release status requires an interval")
 
+    # Positive claims require explicit evidence, even for otherwise consistent rows.
     evidence = {field: str(review.get(field) or "").strip() for field in EVIDENCE_COLUMNS}
 
     if identity_verified and not evidence["event_identity_evidence"]:
@@ -225,6 +234,7 @@ def check_record(download: dict, review: dict) -> dict:
         if not all(evidence.values()):
             issues.append("training eligible without complete evidence fields")
 
+    # Classify claims without granting independent verification or training approval.
     if issues:
         result_status = "invalid_record"
     elif not downloaded:
@@ -252,6 +262,7 @@ def audit(download_path: Path, review_path: Path) -> dict:
     downloads = index_rows(read_records(download_path, DOWNLOAD_COLUMNS), "downloads")
     reviews = index_rows(read_records(review_path, REVIEW_COLUMNS), "reviews")
 
+    # Use the union so missing records on either side remain visible.
     all_ids = sorted(set(downloads) | set(reviews))
     results = []
 
@@ -290,6 +301,7 @@ def audit(download_path: Path, review_path: Path) -> dict:
 
 
 def main() -> None:
+    """Audit the two CSV reports and write a JSON consistency summary."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--downloads", type=Path, required=True)
     parser.add_argument("--reviews", type=Path, required=True)

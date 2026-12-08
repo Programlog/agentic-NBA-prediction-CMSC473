@@ -1,3 +1,13 @@
+"""Unit tests for H1 broadcast-video pose extraction and shot-event linking.
+
+Checks pose-feature consistency, defender identification, release detection,
+coarse ball-motion scanning, reproducible processing order, and clip coverage
+using synthetic detections and shot-event records.
+
+Usage:
+    uv run --all-extras python -m pytest tests/test_h1_bard_pose.py -q
+"""
+
 import numpy as np
 import pandas as pd
 
