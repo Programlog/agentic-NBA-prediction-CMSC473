@@ -1,4 +1,12 @@
-"""Read-only checks before running an NBA LLM experiment."""
+"""Check readiness before running an NBA LLM experiment.
+
+Validates the Parquet dataset, fresh output path, sampling configuration
+and Ollama model availability without running inference or writing artifacts.
+
+Usage (from an installed project environment):
+    python -m nba_shots.experiment_preflight --help
+    python -m nba_shots.experiment_preflight --shots SHOTS.parquet --output NEW_DIR
+"""
 
 from __future__ import annotations
 
@@ -15,6 +23,7 @@ from .agents import select_evaluation_rows
 
 def check_ollama_model(model: str, ollama_url: str) -> dict:
     """Confirm a locally running Ollama server lists the requested model."""
+    # Query installed model metadata rather than requesting inference.
     url = ollama_url.rstrip("/") + "/api/tags"
 
     try:
@@ -53,6 +62,7 @@ def preflight(
     if not shots_path.is_file():
         raise ValueError(f"Shot dataset not found: {shots_path}")
 
+    # Require a fresh destination to avoid mixing experiment artifacts.
     if output.exists():
         raise ValueError(f"Output path already exists: {output}. Choose a fresh directory.")
 
@@ -76,7 +86,7 @@ def preflight(
     if missing:
         raise ValueError(f"Missing sampling columns: {sorted(missing)}")
 
-    # Use the EXACT selection algorithm employed by run_agents().
+    # Reuse the runner’s selection algorithm to check the actual sampling configuration.
     selected = select_evaluation_rows(
         shots,
         split,
@@ -106,6 +116,7 @@ def preflight(
 
 
 def main() -> None:
+    """Run readiness checks from CLI arguments and print a JSON report."""
     parser = argparse.ArgumentParser(
         description="Check NBA LLM experiment readiness without running inference"
     )

@@ -1,4 +1,12 @@
-"""Read-only verification of frozen H1 and H2 prediction metrics."""
+"""Verify frozen H1 and H2 prediction metrics without modifying artifacts.
+
+Recalculates metrics from saved predictions and compares published values,
+shot membership, model coverage and relevant counts. No training or inference.
+
+Usage (from an installed project environment):
+    python -m nba_shots.frozen_metrics_verification --help
+    python -m nba_shots.frozen_metrics_verification [--root REPO_DIR]
+"""
 
 from __future__ import annotations
 
@@ -18,11 +26,13 @@ class VerificationError(ValueError):
 
 def require_close(actual, expected, description, tolerance=1e-9):
     """Compare numeric metrics without silently accepting mismatches."""
+    # Missing metrics agree only when both values are unavailable.
     if actual is None or expected is None:
         if actual is not None or expected is not None:
             raise VerificationError(f"{description}: {actual} != {expected}")
         return
 
+    # Use an absolute tolerance to accommodate floating-point differences.
     if not np.isclose(float(actual), float(expected), atol=tolerance, rtol=0):
         raise VerificationError(f"{description}: calculated {actual}, published {expected}")
 
@@ -36,6 +46,7 @@ def load_scores(path):
     except ValueError as exc:
         raise VerificationError(f"{path}: {exc}") from exc
 
+    # Require identical shot membership within each cohort and split.
     for (cohort, split), group in frame.groupby(["cohort", "split"]):
         models = group["model"].unique()
         reference = set(group.loc[group.model.eq(models[0]), "shot_id"])
@@ -85,6 +96,7 @@ def verify_h1(root):
 
             checked += 1
 
+        # Recalculate the published candidate-minus-baseline Brier difference.
         comparison = summary[split]["h1_seed_mean"]
         baseline = scores[(split, comparison["baseline"])]
         candidate = scores[(split, comparison["candidate"])]
@@ -108,6 +120,7 @@ def verify_h2(root):
     _, scores = load_scores(directory / "predictions.csv")
     published = pd.read_csv(directory / "combined_metrics.csv")
 
+    # Require matching split-model combinations in predictions and published metrics.
     expected_keys = set(zip(published["split"], published["model"]))
 
     if len(expected_keys) != len(published):
@@ -138,6 +151,7 @@ def verify_h2(root):
 
 
 def verify_all(root):
+    """Verify both frozen experiments and return model evaluation counts."""
     return {
         "H1_model_evaluations": verify_h1(root),
         "H2_model_evaluations": verify_h2(root),
@@ -145,6 +159,7 @@ def verify_all(root):
 
 
 def main():
+    """Run frozen metrics verification and report the results."""
     parser = argparse.ArgumentParser(description="Verify published H1/H2 frozen metrics")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     args = parser.parse_args()

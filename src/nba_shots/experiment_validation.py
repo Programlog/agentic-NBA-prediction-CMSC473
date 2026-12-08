@@ -1,4 +1,12 @@
-"""Validate saved NBA LLM experiment artifacts and inference cost provenance."""
+"""Validate saved NBA LLM experiment artifacts and inference cost provenance.
+
+Checks prediction and trace coverage, call budgets, cache identity, token
+counts, runtime and aggregated usage without modifying saved artifacts.
+
+Usage (from an installed project environment):
+    python -m nba_shots.experiment_validation --help
+    python -m nba_shots.experiment_validation ARTIFACT_DIR
+"""
 
 from __future__ import annotations
 
@@ -15,11 +23,13 @@ class ValidationError(ValueError):
 
 
 def _read_csv(path: Path) -> list[dict[str, str]]:
+    """Load CSV records as dictionaries keyed by column name."""
     with path.open(newline="", encoding="utf-8-sig") as stream:
         return list(csv.DictReader(stream))
 
 
 def _number(value: object, context: str, *, integer: bool = False) -> float:
+    """Validate a finite nonnegative measurement, optionally requiring an integer."""
     try:
         number = float(value)
     except (ValueError, TypeError) as exc:
@@ -38,6 +48,7 @@ def _equal(
     *,
     tolerance: float = 1e-6,
 ) -> None:
+    """Compare recorded and expected measurements within numeric tolerances."""
     if not math.isclose(
         float(actual),
         float(expected),
@@ -48,7 +59,17 @@ def _equal(
 
 
 def validate_artifacts(folder: str | Path) -> dict[str, object]:
-    """Validate one complete execution, including original-cost provenance."""
+    """Validate one complete execution, including original-cost provenance.
+
+    Args:
+        folder: Directory containing the saved experiment artifacts.
+
+    Returns:
+        Validation status and aggregate accounting statistics.
+
+    Raises:
+        ValidationError: If recorded accounting or identity checks fail.
+    """
     folder = Path(folder)
 
     spec = json.loads((folder / "experiment.json").read_text(encoding="utf-8"))["spec"]
@@ -78,6 +99,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
             except json.JSONDecodeError as exc:
                 raise ValidationError(f"traces.jsonl line {line_no}: malformed JSON") from exc
 
+    # Require a prediction and trace for every registered shot-condition pair.
     expected_keys = {(shot, arm) for shot in expected_shots for arm in expected_arms}
 
     pred_by_key = {}
@@ -113,6 +135,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
     if set(traces_by_key) != expected_keys:
         raise ValidationError("traces.jsonl: missing or unexpected shot/condition records")
 
+    # Reconstruct condition totals independently of the saved usage report.
     totals = defaultdict(
         lambda: {
             "attempted": 0,
@@ -144,6 +167,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
         if not isinstance(calls, list):
             raise ValidationError(f"{shot}/{arm}: calls must be a list")
 
+        # Cache hits must not contain new inference calls in this run.
         if cached and calls:
             raise ValidationError(f"{shot}/{arm}: cached prediction contains new calls")
 
@@ -195,6 +219,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
             }:
                 raise ValidationError(f"{shot}/{arm}: unknown original cost provenance")
 
+            # Keep unknown original costs missing rather than treating them as zero.
             if provenance == "unknown":
                 if any(row[name] not in {"", None} for name in original_cols):
                     raise ValidationError(f"{shot}/{arm}: unknown original costs must be blank")
@@ -215,6 +240,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
                 if cached and provenance != "cache_v2":
                     raise ValidationError(f"{shot}/{arm}: cached result has fresh provenance")
 
+                # Fresh predictions must agree with their current-run measurements.
                 if provenance == "fresh_trace":
                     for name, current in (
                         ("original_calls", "calls"),
@@ -228,6 +254,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
                             f"{shot}/{arm}: original cost {name}",
                         )
 
+                # Verify original costs and identity against the saved cache record.
                 if provenance == "cache_v2":
                     key = row.get(
                         "cache_key_sha256",
@@ -323,6 +350,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
                 f"{shot}/{arm}: traced probability",
             )
 
+        # Reconstruct token totals from individual inference calls.
         call_prompt = sum(
             int(
                 _number(
@@ -389,6 +417,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
             for c in calls
         )
 
+        # Allow a small timing tolerance when comparing call and prediction runtimes.
         if call_runtime > runtime + 0.05:
             raise ValidationError(f"{shot}/{arm}: call runtime exceeds overall prediction runtime")
 
@@ -402,6 +431,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
         x["completion"] += call_completion
         x["runtime"] += runtime
 
+    # Reconcile reconstructed condition totals with the saved usage report.
     usage_by_arm = {}
 
     for row in usage:
@@ -460,6 +490,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
 
 
 def main() -> int:
+    """Validate artifacts from CLI arguments and report the result."""
     parser = argparse.ArgumentParser(description=__doc__)
 
     parser.add_argument(

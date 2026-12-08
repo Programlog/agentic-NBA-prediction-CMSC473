@@ -1,4 +1,12 @@
-"""Read-only acceptance checks for completed NBA LLM experiments."""
+"""Check completed NBA LLM experiments against research requirements.
+
+Checks registered conditions, shot and game counts, balanced sampling,
+prediction identity and successful coverage. Reuses artifact validation.
+
+Usage (from an installed project environment):
+    python -m nba_shots.experiment_acceptance --help
+    python -m nba_shots.experiment_acceptance RUN_DIR [--shots N] [--games N]
+"""
 
 from __future__ import annotations
 
@@ -13,6 +21,7 @@ from .experiment_validation import ValidationError, validate_artifacts
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
+    """Read CSV records as dictionaries keyed by column name."""
     with path.open(newline="", encoding="utf-8-sig") as stream:
         return list(csv.DictReader(stream))
 
@@ -22,7 +31,10 @@ def accept_experiment(
     expected_shots: int | None = None,
     expected_games: int | None = None,
 ) -> dict:
-    """Check whether a completed experiment meets its research requirements."""
+    """Check acceptance using registered counts unless explicit counts are supplied.
+
+    Returns acceptance statistics or raises ValidationError for inconsistent artifacts.
+    """
     run_dir = Path(run_dir)
 
     # Do not duplicate the existing trace, cache, or cost checks.
@@ -57,6 +69,7 @@ def accept_experiment(
     if len(selected_ids) != len(set(selected_ids)):
         raise ValidationError("Selection contains duplicate shot IDs")
 
+    # Verify shot membership, not just the number of selected shots.
     if set(selected_ids) != set(registered_shots):
         raise ValidationError("Selection does not match registered shot IDs")
 
@@ -84,6 +97,7 @@ def accept_experiment(
         if registered_games is None or len(games) != registered_games:
             raise ValidationError("Balanced sampling does not match registered games")
 
+        # Allow a one-shot difference when allocation is not evenly divisible.
         if max(games.values()) - min(games.values()) > 1:
             raise ValidationError("Shots are not balanced across games")
 
@@ -134,6 +148,7 @@ def accept_experiment(
 
 
 def main() -> None:
+    """Parse CLI arguments and print acceptance statistics as JSON."""
     parser = argparse.ArgumentParser(
         description="Check acceptance of a completed NBA LLM experiment"
     )

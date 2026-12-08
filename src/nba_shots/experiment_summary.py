@@ -1,9 +1,12 @@
 """Produce trace-validated cost and prediction summaries from saved LLM runs.
 
-Run:
-    python -m nba_shots.experiment_summary --run DIR --output NEW_DIR
+Checks prediction coverage, identities and resource accounting before writing
+CSV, JSON and Markdown reports and a cost-provenance CSV. No inference is run.
+Distinguishes current-run costs from original costs of cached predictions.
 
-No model inference is performed.
+Usage (from an installed project environment):
+    python -m nba_shots.experiment_summary --help
+    python -m nba_shots.experiment_summary --run DIR --output NEW_DIR
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ IDENTITY = ["shot_id", "game_id", "cohort", "split"]
 
 
 def read_traces(path: Path) -> dict[tuple[str, str], dict]:
+    """Load and validate traces indexed by shot and condition."""
     if not path.is_file():
         raise FileNotFoundError(f"Missing traces: {path}")
 
@@ -69,6 +73,7 @@ def read_traces(path: Path) -> dict[tuple[str, str], dict]:
 
 
 def numeric_value(value, label):
+    """Convert a value to a finite, nonnegative measurement."""
     if isinstance(value, bool):
         raise ValueError(f"Invalid {label}")
 
@@ -84,6 +89,7 @@ def numeric_value(value, label):
 
 
 def exact_count(value, label):
+    """Validate and return a nonnegative integer count."""
     value = numeric_value(value, label)
 
     if not value.is_integer():
@@ -93,6 +99,7 @@ def exact_count(value, label):
 
 
 def cached_flag(value):
+    """Parse a cached prediction flag without accepting ambiguous values."""
     if isinstance(value, bool):
         return value
 
@@ -110,6 +117,18 @@ def summarize_experiment(
     expected_shots: int | None = None,
     expected_games: int | None = None,
 ) -> dict:
+    """Validate a saved experiment and write performance and cost reports.
+
+    Args:
+        run_dir: Directory containing saved experiment artifacts.
+        output: New or empty report directory.
+        require_accepted: Require research acceptance before reporting.
+        expected_shots: Optional shot count for acceptance checks.
+        expected_games: Optional game count for acceptance checks.
+
+    Returns:
+        Report paths and experiment summary statistics.
+    """
     run_dir = Path(run_dir)
     output = Path(output)
 
@@ -138,6 +157,7 @@ def summarize_experiment(
             expected_games=expected_games,
         )
 
+    # Validate saved artifacts before calculating or reporting metrics.
     strict_validation = validate_artifacts(run_dir)
 
     experiment = json.loads(input_files["experiment.json"].read_text(encoding="utf-8"))
@@ -153,6 +173,7 @@ def summarize_experiment(
     if not isinstance(shot_ids, list) or not shot_ids or len(shot_ids) != len(set(shot_ids)):
         raise ValueError("Invalid registered shot IDs")
 
+    # Preserve identifiers as strings so CSV parsing cannot alter them.
     dtype = {field: str for field in [*IDENTITY, "model"]}
 
     predictions = pd.read_csv(
@@ -184,6 +205,7 @@ def summarize_experiment(
 
     selected = selection.set_index("shot_id")
 
+    # Require every registered shot to have a record for each condition.
     expected_pairs = {(shot, condition) for shot in shot_ids for condition in conditions}
 
     actual_pairs = set(
@@ -201,6 +223,7 @@ def summarize_experiment(
     if set(traces) != expected_pairs:
         raise ValueError("Inference traces do not match registered shots and conditions")
 
+    # Reconcile prediction metadata and traces before aggregating costs.
     provenance_rows = []
 
     for row in predictions.itertuples(index=False):
@@ -272,6 +295,7 @@ def summarize_experiment(
         if cached and calls:
             raise ValueError("Cached result unexpectedly made inference calls")
 
+        # Separate original inference costs from current-run cache usage.
         provenance_flag = getattr(
             row,
             "original_cost_provenance",
@@ -415,6 +439,7 @@ def summarize_experiment(
 
         cache_hits = int(condition_provenance["cached"].sum())
 
+        # Do not report a complete original token total if any original cost is missing.
         original_complete = bool(
             condition_provenance["original_prompt_tokens_verified"].notna().all()
         )
@@ -427,6 +452,7 @@ def summarize_experiment(
                 + condition_provenance["original_completion_tokens_verified"].sum()
             )
 
+        # Report quality alongside coverage and usage to expose failures and cache hits.
         summaries.append(
             {
                 "cohort": metric["cohort"],
@@ -463,6 +489,7 @@ def summarize_experiment(
         )
     )
 
+    # Record configuration, limitations and source hashes for reproducibility.
     audit = {
         "model": spec["model"],
         "model_digest": spec["model_digest"],
@@ -492,6 +519,7 @@ def summarize_experiment(
         ),
     }
 
+    # Build the human-readable report from validated summaries.
     lines = [
         "# LLM experiment cost and performance",
         "",
@@ -510,6 +538,7 @@ def summarize_experiment(
     ]
 
     def show_score(value):
+        """Format a metric for display, preserving unavailable scores."""
         return "N/A" if value is None else f"{value:.4f}"
 
     for item in summaries:
@@ -580,6 +609,7 @@ def summarize_experiment(
 
 
 def main():
+    """Parse CLI arguments and generate reports from saved artifacts."""
     parser = argparse.ArgumentParser(description="Summarize a saved local LLM experiment")
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

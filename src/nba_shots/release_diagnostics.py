@@ -1,7 +1,12 @@
-"""Read-only diagnostics for BasketEvent release-frame candidates.
+"""Diagnose BasketEvent release-frame candidates without changing the frozen detector.
 
-This module does not alter the frozen H1 release detector.
-Candidate frames use its existing geometric rules.
+Examines candidate ambiguity and the effect of shooter-box stabilization.
+Candidates follow existing geometric rules, not independent human verification.
+Reads local JSON trajectories and writes a new diagnostic CSV.
+
+Usage (from an installed project environment):
+    python -m nba_shots.release_diagnostics --help
+    python -m nba_shots.release_diagnostics --input DIR --output REPORT.csv
 """
 
 from __future__ import annotations
@@ -31,14 +36,17 @@ class ReleaseDetectorMismatchError(RuntimeError):
 
 def release_candidates(shooter: np.ndarray, ball: np.ndarray) -> list[int]:
     """Return every frame satisfying the original release criteria."""
+    # Restrict calculations to frames available in both trajectories.
     n = min(len(shooter), len(ball))
     if n == 0:
         return []
 
     x, y, w, h = shooter[:n].T
+    # Convert ball boxes to center coordinates for geometric comparisons.
     bx = ball[:n, 0] + ball[:n, 2] / 2
     by = ball[:n, 1] + ball[:n, 3] / 2
 
+    # Identify ball centers within the expanded shooter region.
     with np.errstate(invalid="ignore"):
         held = (
             (bx > x - HAND_REACH * w)
@@ -47,6 +55,7 @@ def release_candidates(shooter: np.ndarray, ball: np.ndarray) -> list[int]:
             & (by < y + h)
         )
 
+    # Require sufficient future observations and upward ball displacement.
     candidates = []
     for k in np.flatnonzero(held):
         ahead = by[k + 1 : k + 1 + RISE_FRAMES]
@@ -70,6 +79,7 @@ def candidate_episodes(
 
     episodes = []
 
+    # Start a new episode when the gap exceeds the permitted missing frames.
     for frame in candidates:
         if not episodes or frame - episodes[-1][-1] > max_missing_frames + 1:
             episodes.append([frame])
@@ -127,6 +137,7 @@ def diagnose_clip(clip: dict) -> dict:
         result["status"] = "no_ball"
         return result
 
+    # Compare raw and stabilized boxes to identify removed candidates.
     raw_candidates = release_candidates(raw_shooter, ball)
     candidates = release_candidates(shooter, ball)
     selected = release_frame(shooter, ball)
@@ -145,15 +156,16 @@ def diagnose_clip(clip: dict) -> dict:
     result["candidate_count"] = len(candidates)
     result["episode_count"] = len(candidate_episodes(candidates))
 
-    # NEW: Group nearby candidates while tolerating up to 2 missing frames.
+    # Group nearby candidates while tolerating up to 2 missing frames.
     result["gap_tolerant_episode_count"] = len(candidate_episodes(candidates, max_missing_frames=2))
 
-    # NEW: Measure the largest separation between consecutive candidates.
+    # Measure the largest separation between consecutive candidates.
     if len(candidates) >= 2:
         gaps = np.diff(candidates)
         largest_gap = int(gaps.max())
 
         result["largest_candidate_gap_frames"] = largest_gap
+        # Flag a diagnostic gap, not proof of an incorrect release.
         result["widely_separated_candidates"] = largest_gap >= 25
 
     result["selected_release_frame"] = selected if selected is not None else ""
@@ -235,6 +247,7 @@ def write_report(results: list[dict], output: Path) -> None:
 
 
 def main() -> None:
+    """Scan trajectories and write a release-candidate diagnostic report."""
     parser = argparse.ArgumentParser(description="Audit release candidates in BasketEvent JSONs")
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
