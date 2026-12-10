@@ -192,10 +192,8 @@ def test_base_rates_ignore_non_training_outcomes():
     train.loc[train.shot_value.eq(3), "shot_distance"] += 22
     train.loc[train.shot_value.eq(2), "shot_distance"] %= 22
     assert prep09.base_rates(train)["shots"] == 400  # computed from what it is given: train only
-    assert (
-        "train" in open(HERE / "prepare.py").read()
-        and "base_rates(train)" in open(HERE / "prepare.py").read()
-    )
+    source = (HERE / "prepare.py").read_text()
+    assert "train" in source and "base_rates(train)" in source
 
 
 def test_supervised_predictions_cover_exactly_the_selection_with_valid_probabilities():

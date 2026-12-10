@@ -173,7 +173,10 @@ def test_fetch_videos_rejects_nba_placeholder_clips(tmp_path, monkeypatch):
     assert result["downloaded_or_cached"] == 1 and result["failed"] == 1
     assert not (tmp_path / "clips" / "nba_0022400015_1.mp4").exists()
     assert (tmp_path / "clips" / "nba_0022400015_2.mp4").exists()
-    log = [json.loads(line) for line in (tmp_path / "clips" / "retrieval.jsonl").open()]
+    log = [
+        json.loads(line)
+        for line in (tmp_path / "clips" / "retrieval.jsonl").read_text().splitlines()
+    ]
     assert "placeholder" in log[0]["error"] and log[1]["status"].startswith("downloaded")
 
 
