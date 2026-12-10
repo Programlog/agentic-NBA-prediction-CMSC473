@@ -1,7 +1,14 @@
-"""Read-only diagnostics for BasketEvent release-frame candidates.
+"""Read-only diagnostics of release-frame candidates in BasketEvent annotation JSONs.
 
-This module does not alter the frozen H1 release detector.
-Candidate frames use its existing geometric rules.
+For each clip, ``diagnose_clip`` lists every frame that passes the frozen detector's geometric
+release rules (``release_candidates``), groups them into episodes and reports why a clip has no
+release, one release or several. The frozen detector in ``basketevent.py`` is imported, never
+changed; ``ReleaseDetectorMismatchError`` is raised if the two disagree.
+
+Usage::
+
+    uv run python -m nba_shots.release_diagnostics --input data/basketevent/annotations
+        --output reports/release_diagnostics.csv
 """
 
 from __future__ import annotations
@@ -235,6 +242,7 @@ def write_report(results: list[dict], output: Path) -> None:
 
 
 def main() -> None:
+    """Command-line entry point; prints status counts and the report path."""
     parser = argparse.ArgumentParser(description="Audit release candidates in BasketEvent JSONs")
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

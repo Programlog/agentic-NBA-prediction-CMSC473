@@ -22,6 +22,9 @@ VERIFIED_STATUS = "manual_release_verified_basketevent_boxes"
 
 
 def xywh_to_xyxy(value, width: int, height: int):
+    """Convert a BasketEvent ``[x, y, w, h]`` box to integer pixel ``[x1, y1, x2, y2]`` clipped to
+    the frame; None if malformed, non-finite or empty after clipping.
+    """
     if not isinstance(value, (list, tuple)) or len(value) != 4:
         return None
     try:
@@ -37,6 +40,7 @@ def xywh_to_xyxy(value, width: int, height: int):
 
 
 def trajectory_boxes(record: dict, width: int, height: int, n: int):
+    """Per-frame pixel boxes for one entity; all None if its trajectory length is not ``n``."""
     trajectory = record.get("trajectory", [])
     if not isinstance(trajectory, list) or len(trajectory) != n:
         return [None] * n
@@ -44,6 +48,7 @@ def trajectory_boxes(record: dict, width: int, height: int, n: int):
 
 
 def center(box):
+    """Center point of an ``[x1, y1, x2, y2]`` box."""
     return np.array([(box[0] + box[2]) / 2, (box[1] + box[3]) / 2])
 
 
@@ -85,6 +90,11 @@ def ball_candidates(shooter: list, ball: list, n: int) -> dict:
 
 
 def defender_proposal(data: dict, shooter_role: str, frame: int, width: int, height: int, n: int):
+    """Propose the nearest player in a different jersey color as the defender at ``frame``.
+
+    Returns ``(role, box, reason)``; role and box are None when the shooter box is missing, no
+    opponent color is found or the nearest opponent is too far. Always needs human verification.
+    """
     shooter_rec = data[shooter_role]
     shooter_boxes = trajectory_boxes(shooter_rec, width, height, n)
     sb = shooter_boxes[frame]
@@ -116,6 +126,10 @@ def defender_proposal(data: dict, shooter_role: str, frame: int, width: int, hei
 
 
 def unique_shooter_role(report: pd.DataFrame, shot_id: str, source_json: str) -> str:
+    """The BasketEvent role selected and matched for ``shot_id`` in ``source_json``.
+
+    Raises ValueError unless exactly one role qualifies.
+    """
     matches = report.loc[
         report.shot_id.eq(shot_id)
         & report.json_path.eq(source_json)
@@ -129,6 +143,11 @@ def unique_shooter_role(report: pd.DataFrame, shot_id: str, source_json: str) ->
 
 
 def propose(row: dict, source_manifest: Path, report: pd.DataFrame, root: Path):
+    """Propose an UNVERIFIED release frame, shooter box and defender for one manifest row.
+
+    Returns a dict with a ``status`` (for example ``review_required_no_release_candidate``) and,
+    when a candidate exists, the proposed fields. Raises on missing or inconsistent inputs.
+    """
     import cv2
 
     shot_id = str(row["shot_id"])
@@ -215,6 +234,9 @@ def propose(row: dict, source_manifest: Path, report: pd.DataFrame, root: Path):
 
 
 def run(manifest: Path, output: Path, root: Path):
+    """Propose annotations for every manifest row; write the proposed manifest, a per-shot audit and
+    a summary to the new folder ``output``. Failures are recorded, never dropped.
+    """
     manifest, output, root = Path(manifest), Path(output), Path(root)
     if output.exists():
         raise FileExistsError(f"Output directory already exists: {output}")
@@ -292,6 +314,7 @@ def run(manifest: Path, output: Path, root: Path):
 
 
 def main():
+    """Command-line entry point; see the module docstring for usage."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

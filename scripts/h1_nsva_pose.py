@@ -135,6 +135,7 @@ def download(row, out: Path) -> dict:
 
 
 def read_frames(path: Path) -> tuple[list[np.ndarray], float]:
+    """Decode every frame of a clip; returns ``(frames, fps)``."""
     import cv2
 
     cap = cv2.VideoCapture(str(path))
@@ -175,6 +176,7 @@ def decode_check(frames: list[np.ndarray], fps: float) -> dict:
 
 
 def load_models():
+    """Load the YOLO pose and object-detection models."""
     from ultralytics import YOLO
 
     return YOLO(POSE_WEIGHTS), YOLO(DET_WEIGHTS)
@@ -210,6 +212,7 @@ def _ball_centre_width(ball):
 
 
 def wrist_dists(person, ball) -> list[float]:
+    """Distances from the ball centre to each confidently detected wrist."""
     centre, _ = _ball_centre_width(ball)
     return [float(np.linalg.norm(centre - w)) for i in WRIST if (w := _kp(person, i)) is not None]
 
@@ -237,6 +240,7 @@ def holder(frame_det: dict):
 
 
 def match(people, box):
+    """Index of the person whose box best overlaps ``box`` (IoU >= 0.3), else None."""
     scores = [_iou(p["box"], box) for p in people]
     return int(np.argmax(scores)) if scores and max(scores) >= 0.3 else None
 
@@ -249,6 +253,7 @@ def separated(person, ball) -> bool:
 
 
 def above_shoulder(person, ball) -> bool:
+    """True if the ball centre is above the higher visible shoulder."""
     centre, _ = _ball_centre_width(ball)
     shoulders = [p for p in (_kp(person, i) for i in SHOULDER) if p is not None]
     return bool(shoulders) and centre[1] < min(s[1] for s in shoulders)
@@ -272,6 +277,10 @@ class ReleaseScan:
         self.release: tuple[int, list] | None = None
 
     def feed(self, det: dict) -> bool:
+        """Add the next frame's detections; True once a release candidate is confirmed for
+        ``LOOKAHEAD``
+        frames (it is then stored in ``self.release``).
+        """
         f = len(self.dets)
         self.dets.append(det)
         survivors = []
@@ -316,6 +325,10 @@ class ReleaseScan:
 
 
 def gate() -> None:
+    """Feasibility gate on three games: link shot-chart FGAs to NSVA clips, then run the release
+    scan
+    on a seeded sample of jump shots; writes the link stats and per-clip results to ``WORK``.
+    """
     WORK.mkdir(parents=True, exist_ok=True)
     CLIPS.mkdir(parents=True, exist_ok=True)
     games = nsva_games()[:3]

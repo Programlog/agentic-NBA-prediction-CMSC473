@@ -275,6 +275,7 @@ def tracked_markdown_files(root: Path) -> list[Path]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Command-line entry point; returns 0 if all links and required artifacts check out, else 1."""
     parser = argparse.ArgumentParser(
         description="Check local Markdown links and essential repository artifacts."
     )

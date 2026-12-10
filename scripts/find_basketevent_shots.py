@@ -1,7 +1,13 @@
 """Download the original set of additional BasketEvent shot candidates.
 
 Run from the repository root with the vision extras and Hugging Face access.
-The candidate CSV feeds scripts/match_basketevent_shots.py."""
+The candidate CSV (data/basketevent/shot_candidates.csv) feeds
+scripts/match_basketevent_shots.py.
+
+Usage::
+
+    uv run --all-extras python scripts/find_basketevent_shots.py
+"""
 
 import csv
 import json

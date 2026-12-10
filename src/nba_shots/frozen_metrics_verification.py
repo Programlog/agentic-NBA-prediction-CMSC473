@@ -1,4 +1,14 @@
-"""Read-only verification of frozen H1 and H2 prediction metrics."""
+"""Recompute the published H1 and H2 metrics from their saved predictions.
+
+``verify_h1`` and ``verify_h2`` rescore the committed prediction files with
+``evaluation.score_predictions`` and compare against the committed metric tables to 1e-9. A
+mismatch raises ``VerificationError``. Nothing is refit and no file is written.
+
+Usage::
+
+    uv run python -m nba_shots.frozen_metrics_verification            # repository root
+    uv run python -m nba_shots.frozen_metrics_verification --root PATH
+"""
 
 from __future__ import annotations
 
@@ -138,6 +148,7 @@ def verify_h2(root):
 
 
 def verify_all(root):
+    """Run both checks and return the number of model evaluations verified for each."""
     return {
         "H1_model_evaluations": verify_h1(root),
         "H2_model_evaluations": verify_h2(root),
@@ -145,6 +156,7 @@ def verify_all(root):
 
 
 def main():
+    """Command-line entry point; exits with status 1 on the first mismatch."""
     parser = argparse.ArgumentParser(description="Verify published H1/H2 frozen metrics")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     args = parser.parse_args()

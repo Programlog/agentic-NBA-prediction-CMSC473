@@ -1,4 +1,14 @@
-"""Validate saved NBA LLM experiment artifacts and inference cost provenance."""
+"""Validate the artifacts of a saved NBA LLM experiment, including cost provenance.
+
+``validate_artifacts`` re-derives calls, tokens and cache hits from ``traces.jsonl`` and checks
+them against ``predictions.csv``, ``usage_by_condition.csv`` and ``experiment.json``. Any
+mismatch raises ``ValidationError``, so a reported cost or score cannot silently drift from the
+raw traces.
+
+Usage::
+
+    uv run python -m nba_shots.experiment_validation artifacts/llm_run
+"""
 
 from __future__ import annotations
 
@@ -47,10 +57,151 @@ def _equal(
         raise ValidationError(f"{label}: recorded {actual}, traced {expected}")
 
 
+def _check_cache_v2(folder: Path, spec: dict, shot, arm, row, status, original, budget) -> None:
+    """Check a cached prediction against its version-2 cache file in ``<folder>/cache``.
+
+    The cache key, schema, identity (shot, condition, model, prompt and implementation hashes),
+    probability and recorded original usage must all match, and the original call count must be
+    within the condition's ``budget``.
+    """
+    key = row.get(
+        "cache_key_sha256",
+        "",
+    )
+
+    if (
+        not isinstance(key, str)
+        or len(key) != 64
+        or any(char not in "0123456789abcdef" for char in key)
+    ):
+        raise ValidationError(f"{shot}/{arm}: invalid cache key")
+
+    cache_file = folder / "cache" / f"{key}.json"
+
+    if not cache_file.is_file():
+        raise ValidationError(f"{shot}/{arm}: missing cache provenance file")
+
+    cache_value = json.loads(cache_file.read_text(encoding="utf-8"))
+
+    if cache_value.get("schema_version") != 2 or cache_value.get("cache_key_sha256") != key:
+        raise ValidationError(f"{shot}/{arm}: invalid cache provenance schema/key")
+
+    identity = cache_value.get(
+        "identity",
+        {},
+    )
+
+    if (
+        identity.get("shot_id") != shot
+        or identity.get("condition") != arm
+        or identity.get("model") != spec.get("model")
+        or identity.get("model_digest") != spec.get("model_digest")
+        or identity.get("prompt_version") != spec.get("prompt_version")
+        or identity.get("implementation_sha256") != spec.get("implementation_sha256")
+    ):
+        raise ValidationError(f"{shot}/{arm}: cache identity mismatch")
+
+    assessment = cache_value.get(
+        "assessment",
+        {},
+    )
+
+    if status == "ok":
+        _equal(
+            row["p_make"],
+            assessment.get("p_make"),
+            f"{shot}/{arm}: cache probability",
+        )
+
+    original_usage = cache_value.get(
+        "original_usage",
+        {},
+    )
+
+    for name, cache_field in (
+        ("original_calls", "calls"),
+        ("original_prompt_tokens", "prompt_tokens"),
+        ("original_completion_tokens", "completion_tokens"),
+        ("original_runtime_seconds", "runtime_seconds"),
+    ):
+        if cache_field not in original_usage:
+            raise ValidationError(f"{shot}/{arm}: missing original cache measurement")
+
+        _equal(
+            original[name],
+            original_usage[cache_field],
+            f"{shot}/{arm}: {name} cache mismatch",
+        )
+
+    # These are maximum budgets, not always exact calls.
+    if not (1 <= original["original_calls"] <= budget):
+        raise ValidationError(f"{shot}/{arm}: original call budget exceeded")
+
+
+def _check_original_costs(folder: Path, spec: dict, shot, arm, row, *, cached, status, budget):
+    """Check a prediction's original (pre-cache) cost columns against their provenance.
+
+    ``unknown`` provenance must leave the columns blank; ``fresh_trace`` must equal this run's
+    costs; ``cache_v2`` must match the cache file (see ``_check_cache_v2``).
+    """
+    provenance = row["original_cost_provenance"]
+
+    original_cols = (
+        "original_calls",
+        "original_prompt_tokens",
+        "original_completion_tokens",
+        "original_runtime_seconds",
+    )
+
+    if provenance not in {
+        "fresh_trace",
+        "cache_v2",
+        "unknown",
+    }:
+        raise ValidationError(f"{shot}/{arm}: unknown original cost provenance")
+
+    if provenance == "unknown":
+        if any(row[name] not in {"", None} for name in original_cols):
+            raise ValidationError(f"{shot}/{arm}: unknown original costs must be blank")
+
+    else:
+        original = {
+            name: _number(
+                row[name],
+                f"{shot}/{arm}: {name}",
+                integer=name != "original_runtime_seconds",
+            )
+            for name in original_cols
+        }
+
+        if not cached and provenance != "fresh_trace":
+            raise ValidationError(f"{shot}/{arm}: fresh result has cache provenance")
+
+        if cached and provenance != "cache_v2":
+            raise ValidationError(f"{shot}/{arm}: cached result has fresh provenance")
+
+        if provenance == "fresh_trace":
+            for name, current in (
+                ("original_calls", "calls"),
+                ("original_prompt_tokens", "prompt_tokens"),
+                ("original_completion_tokens", "completion_tokens"),
+                ("original_runtime_seconds", "runtime_seconds"),
+            ):
+                _equal(
+                    original[name],
+                    row[current],
+                    f"{shot}/{arm}: original cost {name}",
+                )
+
+        if provenance == "cache_v2":
+            _check_cache_v2(folder, spec, shot, arm, row, status, original, budget)
+
+
 def validate_artifacts(folder: str | Path) -> dict[str, object]:
     """Validate one complete execution, including original-cost provenance."""
     folder = Path(folder)
 
+    # 1. Load the registration, predictions, usage report and traces.
     spec = json.loads((folder / "experiment.json").read_text(encoding="utf-8"))["spec"]
 
     expected_shots = spec["shot_ids"]
@@ -78,6 +229,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
             except json.JSONDecodeError as exc:
                 raise ValidationError(f"traces.jsonl line {line_no}: malformed JSON") from exc
 
+    # 2. Exactly one prediction and one trace for every registered (shot, condition) pair.
     expected_keys = {(shot, arm) for shot in expected_shots for arm in expected_arms}
 
     pred_by_key = {}
@@ -113,6 +265,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
     if set(traces_by_key) != expected_keys:
         raise ValidationError("traces.jsonl: missing or unexpected shot/condition records")
 
+    # 3. Check each prediction against its trace (and cache file) and add up its costs.
     totals = defaultdict(
         lambda: {
             "attempted": 0,
@@ -179,134 +332,16 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
 
         # Additional accounting checks for the provenance-aware runner.
         if "original_cost_provenance" in row:
-            provenance = row["original_cost_provenance"]
-
-            original_cols = (
-                "original_calls",
-                "original_prompt_tokens",
-                "original_completion_tokens",
-                "original_runtime_seconds",
+            _check_original_costs(
+                folder,
+                spec,
+                shot,
+                arm,
+                row,
+                cached=cached,
+                status=status,
+                budget=expected_arms[arm],
             )
-
-            if provenance not in {
-                "fresh_trace",
-                "cache_v2",
-                "unknown",
-            }:
-                raise ValidationError(f"{shot}/{arm}: unknown original cost provenance")
-
-            if provenance == "unknown":
-                if any(row[name] not in {"", None} for name in original_cols):
-                    raise ValidationError(f"{shot}/{arm}: unknown original costs must be blank")
-
-            else:
-                original = {
-                    name: _number(
-                        row[name],
-                        f"{shot}/{arm}: {name}",
-                        integer=name != "original_runtime_seconds",
-                    )
-                    for name in original_cols
-                }
-
-                if not cached and provenance != "fresh_trace":
-                    raise ValidationError(f"{shot}/{arm}: fresh result has cache provenance")
-
-                if cached and provenance != "cache_v2":
-                    raise ValidationError(f"{shot}/{arm}: cached result has fresh provenance")
-
-                if provenance == "fresh_trace":
-                    for name, current in (
-                        ("original_calls", "calls"),
-                        ("original_prompt_tokens", "prompt_tokens"),
-                        ("original_completion_tokens", "completion_tokens"),
-                        ("original_runtime_seconds", "runtime_seconds"),
-                    ):
-                        _equal(
-                            original[name],
-                            row[current],
-                            f"{shot}/{arm}: original cost {name}",
-                        )
-
-                if provenance == "cache_v2":
-                    key = row.get(
-                        "cache_key_sha256",
-                        "",
-                    )
-
-                    if (
-                        not isinstance(key, str)
-                        or len(key) != 64
-                        or any(char not in "0123456789abcdef" for char in key)
-                    ):
-                        raise ValidationError(f"{shot}/{arm}: invalid cache key")
-
-                    cache_file = folder / "cache" / f"{key}.json"
-
-                    if not cache_file.is_file():
-                        raise ValidationError(f"{shot}/{arm}: missing cache provenance file")
-
-                    cache_value = json.loads(cache_file.read_text(encoding="utf-8"))
-
-                    if (
-                        cache_value.get("schema_version") != 2
-                        or cache_value.get("cache_key_sha256") != key
-                    ):
-                        raise ValidationError(f"{shot}/{arm}: invalid cache provenance schema/key")
-
-                    identity = cache_value.get(
-                        "identity",
-                        {},
-                    )
-
-                    if (
-                        identity.get("shot_id") != shot
-                        or identity.get("condition") != arm
-                        or identity.get("model") != spec.get("model")
-                        or identity.get("model_digest") != spec.get("model_digest")
-                        or identity.get("prompt_version") != spec.get("prompt_version")
-                        or identity.get("implementation_sha256")
-                        != spec.get("implementation_sha256")
-                    ):
-                        raise ValidationError(f"{shot}/{arm}: cache identity mismatch")
-
-                    assessment = cache_value.get(
-                        "assessment",
-                        {},
-                    )
-
-                    if status == "ok":
-                        _equal(
-                            row["p_make"],
-                            assessment.get("p_make"),
-                            f"{shot}/{arm}: cache probability",
-                        )
-
-                    original_usage = cache_value.get(
-                        "original_usage",
-                        {},
-                    )
-
-                    for name, cache_field in (
-                        ("original_calls", "calls"),
-                        ("original_prompt_tokens", "prompt_tokens"),
-                        ("original_completion_tokens", "completion_tokens"),
-                        ("original_runtime_seconds", "runtime_seconds"),
-                    ):
-                        if cache_field not in original_usage:
-                            raise ValidationError(
-                                f"{shot}/{arm}: missing original cache measurement"
-                            )
-
-                        _equal(
-                            original[name],
-                            original_usage[cache_field],
-                            f"{shot}/{arm}: {name} cache mismatch",
-                        )
-
-                    # These are maximum budgets, not always exact calls.
-                    if not (1 <= original["original_calls"] <= expected_arms[arm]):
-                        raise ValidationError(f"{shot}/{arm}: original call budget exceeded")
 
         if status == "ok":
             probability = _number(
@@ -402,6 +437,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
         x["completion"] += call_completion
         x["runtime"] += runtime
 
+    # 4. The per-condition usage report must equal the traced totals.
     usage_by_arm = {}
 
     for row in usage:
@@ -460,6 +496,7 @@ def validate_artifacts(folder: str | Path) -> dict[str, object]:
 
 
 def main() -> int:
+    """Command-line entry point; returns a process exit code (0 on success)."""
     parser = argparse.ArgumentParser(description=__doc__)
 
     parser.add_argument(

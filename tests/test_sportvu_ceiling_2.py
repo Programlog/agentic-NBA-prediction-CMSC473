@@ -1,3 +1,5 @@
+"""Unit tests for scripts/sportvu_ceiling_2.py features, folds and summaries on synthetic data."""
+
 import json
 from pathlib import Path
 

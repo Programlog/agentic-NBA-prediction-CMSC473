@@ -1,3 +1,7 @@
+"""Unit tests for the BARD pose scripts (scripts/h1_bard_pose.py, h1_bard_pose_colab.py) on
+synthetic people.
+"""
+
 import numpy as np
 import pandas as pd
 

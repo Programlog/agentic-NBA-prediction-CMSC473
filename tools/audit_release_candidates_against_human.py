@@ -18,12 +18,19 @@ def interval_distance(frame, start, end):
 
 
 def nearest_distance(candidates, start, end):
+    """Smallest frame distance from any candidate to the human ``[start, end]`` interval, or ``""``
+    when there are no candidates.
+    """
     if not candidates:
         return ""
     return min(interval_distance(frame, start, end) for frame in candidates)
 
 
 def parse_interval(value):
+    """Parse ``"12"`` or ``"12-14"`` (en dash accepted) into ``(start, end)``; None if blank.
+
+    Raises ValueError for negative, descending or malformed intervals.
+    """
     value = value.strip().replace("–", "-")
     if not value:
         return None
@@ -40,6 +47,13 @@ def parse_interval(value):
 
 
 def run(review_path, json_root, output):
+    """Compare 20 human-reviewed release intervals with the frozen detector's candidate frames.
+
+    For each clip, records raw, retained and filter-removed candidates, their nearest distance
+    to the
+    human interval and whether any falls inside it, then writes one CSV row per clip to ``output``.
+    Raises ValueError if review columns are missing or the review does not have exactly 20 clips.
+    """
     with review_path.open(encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         required = {"video_path", "manual_release_frame", "review_status"}
@@ -148,6 +162,7 @@ def run(review_path, json_root, output):
 
 
 def main():
+    """Command-line entry point; see the module docstring for usage."""
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--reviews",

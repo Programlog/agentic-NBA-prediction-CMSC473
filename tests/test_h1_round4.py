@@ -1,3 +1,7 @@
+"""Unit tests for scripts/h1_round4.py: causal steady filter, lookahead release detector and
+features.
+"""
+
 import json
 
 import numpy as np

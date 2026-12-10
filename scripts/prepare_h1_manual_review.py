@@ -223,6 +223,7 @@ def _write_worksheet(path: Path, rows: list[dict[str, str]]) -> None:
 
 
 def main() -> None:
+    """Command-line entry point: ``prepare`` a worksheet or ``validate`` a filled one."""
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     prepare_parser = sub.add_parser("prepare")

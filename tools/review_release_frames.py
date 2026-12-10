@@ -1,7 +1,13 @@
 """Frame-by-frame viewer for manually reviewing basketball shot releases.
 
-Run from the repository root to list options:
-    uv run python tools/review_release_frames.py --help
+Opens one clip in an OpenCV window and steps through it with the keyboard, so a reviewer can find
+and print the release frame. Nothing is written to disk.
+
+Keys: D next frame, A previous, F forward 10, B back 10, P print the frame number, Q/Esc quit.
+
+Usage (from the repository root; needs the ``vision`` extra and a display)::
+
+    uv run python tools/review_release_frames.py path/to/clip.mp4
 """
 
 import argparse
@@ -9,8 +15,34 @@ from pathlib import Path
 
 import cv2
 
+# Largest on-screen size; bigger frames are scaled down, smaller ones are never enlarged.
+MAX_WIDTH, MAX_HEIGHT = 1100, 700
+
+# Key -> frame offset. Moves are clamped to the clip by ``next_frame_index``.
+FRAME_STEPS = {ord("d"): 1, ord("a"): -1, ord("f"): 10, ord("b"): -10}
+QUIT_KEYS = {ord("q"), 27}  # 27 is Esc
+PRINT_KEY = ord("p")
+
+
+def next_frame_index(key: int, frame_index: int, frame_count: int) -> int:
+    """Return the frame to show after ``key``, clamped to ``[0, frame_count - 1]``.
+
+    Keys without a step (print, quit, anything else) keep the current frame.
+    """
+    step = FRAME_STEPS.get(key, 0)
+    return min(max(frame_index + step, 0), frame_count - 1)
+
+
+def display_scale(width: int, height: int) -> float:
+    """Scale factor (at most 1.0) that fits a ``width`` x ``height`` frame on screen."""
+    return min(1.0, MAX_WIDTH / width, MAX_HEIGHT / height)
+
 
 def review_video(video_path: Path) -> None:
+    """Show ``video_path`` interactively until the reviewer quits or a frame cannot be read.
+
+    Raises RuntimeError if the clip cannot be opened or reports no frames.
+    """
     capture = cv2.VideoCapture(str(video_path))
 
     if not capture.isOpened():
@@ -32,6 +64,7 @@ def review_video(video_path: Path) -> None:
 
     try:
         while True:
+            # Seek explicitly each time so the label always matches the decoded frame.
             capture.set(cv2.CAP_PROP_POS_FRAMES, frame_index)
             success, frame = capture.read()
 
@@ -40,7 +73,7 @@ def review_video(video_path: Path) -> None:
                 break
 
             height, width = frame.shape[:2]
-            scale = min(1.0, 1100 / width, 700 / height)
+            scale = display_scale(width, height)
 
             if scale < 1.0:
                 frame = cv2.resize(
@@ -65,25 +98,19 @@ def review_video(video_path: Path) -> None:
 
             key = cv2.waitKey(0) & 0xFF
 
-            if key in (ord("q"), 27):
+            if key in QUIT_KEYS:
                 break
-            if key == ord("d"):
-                frame_index = min(frame_index + 1, frame_count - 1)
-            elif key == ord("a"):
-                frame_index = max(frame_index - 1, 0)
-            elif key == ord("f"):
-                frame_index = min(frame_index + 10, frame_count - 1)
-            elif key == ord("b"):
-                frame_index = max(frame_index - 10, 0)
-            elif key == ord("p"):
+            if key == PRINT_KEY:
                 print(f"Selected frame: {frame_index}")
+            frame_index = next_frame_index(key, frame_index, frame_count)
     finally:
         capture.release()
         cv2.destroyAllWindows()
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    """Command-line entry point."""
+    parser = argparse.ArgumentParser(description="Step through a clip to find the release frame")
     parser.add_argument("video", type=Path)
     args = parser.parse_args()
 

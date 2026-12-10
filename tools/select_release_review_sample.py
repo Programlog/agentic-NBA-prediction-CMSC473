@@ -1,7 +1,14 @@
 """Select a reproducible exploratory BasketEvent release-review sample.
 
-Run from the repository root to list options:
-    uv run python tools/select_release_review_sample.py --help
+Reads the per-clip CSV from ``python -m nba_shots.release_diagnostics`` and draws a fixed number
+of clips from each diagnostic status (see ``CATEGORIES``). Clips whose video is already under
+``--video-root`` are preferred, so fewer downloads are needed; the seed makes the draw repeatable.
+The output CSV is created exclusively and never overwritten.
+
+Usage (from the repository root)::
+
+    uv run python tools/select_release_review_sample.py --report reports/release_diagnostics.csv \\
+        --video-root data/basketevent/videos --output reports/review_sample.csv
 """
 
 import argparse
@@ -9,6 +16,7 @@ import csv
 import random
 from pathlib import Path
 
+# Diagnostic status -> number of clips to review.
 CATEGORIES = {
     "multiple_candidate_episodes": 8,
     "single_candidate_episode": 8,
@@ -17,6 +25,13 @@ CATEGORIES = {
 
 
 def select_sample(report: Path, video_root: Path, seed: int = 473) -> list[dict]:
+    """Return the review sample as rows ready for CSV output.
+
+    Within each category, eligible clips (JSON annotations with that status) are sorted by path,
+    locally available ones are sampled first and the remainder is drawn from the rest.
+
+    Raises ValueError if a category has fewer eligible clips than its target.
+    """
     with report.open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
 
@@ -71,7 +86,8 @@ def select_sample(report: Path, video_root: Path, seed: int = 473) -> list[dict]
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    """Command-line entry point; writes the sample CSV and prints how many clips are local."""
+    parser = argparse.ArgumentParser(description="Select a BasketEvent release-review sample")
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--video-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

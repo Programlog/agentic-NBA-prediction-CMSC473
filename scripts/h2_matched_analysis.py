@@ -25,6 +25,10 @@ IDENTITY = KEYS + ["game_id", "y_true"]
 
 
 def load_predictions(path: Path) -> pd.DataFrame:
+    """Read a prediction CSV and enforce the prediction contract: required columns, unique
+    model/shot
+    rows, valid status, probabilities only on successes, and valid identities and labels.
+    """
     df = pd.read_csv(
         path,
         dtype={
@@ -69,6 +73,11 @@ def matched_predictions(
     llm: pd.DataFrame,
     selection: pd.DataFrame,
 ) -> pd.DataFrame:
+    """XGBoost and LLM predictions restricted to exactly the registered ``selection``.
+
+    Validation split only; raises ValueError if any model has missing or extra shots, or if the
+    models disagree about a shot's game.
+    """
     if missing := set(KEYS) - set(selection):
         raise ValueError(f"Selection missing {sorted(missing)}")
 
@@ -120,6 +129,7 @@ def matched_predictions(
 
 
 def metrics(rows: pd.DataFrame) -> dict:
+    """Coverage, plus Brier score, log loss and AUC on the successful predictions."""
     ok = rows.loc[rows.status.eq("ok")]
 
     out = {
@@ -155,6 +165,11 @@ def pairwise(
     rng: np.random.Generator,
     repeats: int,
 ):
+    """Compare one LLM condition with XGBoost on their common successful shots.
+
+    Returns ``(result, good)``: the Brier difference (LLM minus XGBoost) with a ``repeats``-sample
+    game-bootstrap 95% interval, and the per-shot rows used.
+    """
     cols = IDENTITY + ["p_make", "status"]
 
     a = xgb[cols].rename(
@@ -228,6 +243,11 @@ def evaluate(
     repeats=1000,
     seed=42,
 ):
+    """Run the matched evaluation and write its outputs to the new folder ``output``.
+
+    Outputs: per-model metrics, paired comparisons, the 30 largest disagreements and errors, and
+    ``report.md``. Returns ``(summary, comparisons)``.
+    """
     if output.exists() and any(output.iterdir()):
         raise ValueError("Output directory exists and is not empty; use a new name")
 
@@ -357,6 +377,7 @@ def evaluate(
 
 
 def main():
+    """Command-line entry point; see the module docstring for usage."""
     parser = argparse.ArgumentParser(description=__doc__)
 
     for flag in ("xgb", "llm", "selection", "output"):

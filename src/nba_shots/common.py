@@ -1,4 +1,23 @@
-"""Small shared contracts for data, configuration and experiment artifacts."""
+"""Shared contracts for data, configuration and experiment artifacts.
+
+Every pipeline stage imports its constants from here, so this module is the single place that
+defines what a model or an LLM agent is allowed to see:
+
+- ``DEFAULT_CONFIG``: split fractions, base features and XGBoost settings. Files in ``configs/``
+  are *partial overrides* of it, applied by ``load_config``.
+- Feature allowlists: ``TABULAR_FEATURES``, ``HISTORY_FEATURES``, ``SHOT_CHART_FEATURES``,
+  ``CV_FEATURES`` (YOLO pose) and ``BOX_FEATURES`` (BasketEvent boxes). Adding a feature means
+  adding it to exactly one of these sets.
+- ``ALLOWED_FEATURES``: the LLM feature set. Each member needs a definition in
+  ``agents.FEATURE_DEFINITIONS``; keep shot-chart and box features out of it.
+- ``PREDICTION_COLUMNS``: the columns every prediction CSV must carry.
+
+Usage::
+
+    from nba_shots.common import load_config, write_json
+    config = load_config("configs/basketevent_h1_final.json")  # validated, defaults filled in
+    write_json("artifacts/run/config.json", config)
+"""
 
 from __future__ import annotations
 
@@ -88,10 +107,15 @@ PREDICTION_COLUMNS = ["shot_id", "game_id", "cohort", "split", "model", "y_true"
 
 
 def utc_now() -> str:
+    """Return the current UTC time as an ISO-8601 string, for artifact timestamps."""
     return datetime.now(timezone.utc).isoformat()
 
 
 def sha256(path: str | Path) -> str:
+    """Return the hex SHA-256 digest of a file, read in 1 MiB blocks.
+
+    Used to pin inputs (datasets, feature tables, models) so later stages can detect a changed file.
+    """
     h = hashlib.sha256()
     with Path(path).open("rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
@@ -100,12 +124,27 @@ def sha256(path: str | Path) -> str:
 
 
 def write_json(path: str | Path, value) -> None:
+    """Write ``value`` as indented JSON, creating parent directories.
+
+    ``allow_nan=False`` makes a NaN or infinity raise instead of producing invalid JSON.
+    """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
 
 
 def load_config(path: str | Path | None = None) -> dict:
+    """Return a validated experiment configuration.
+
+    Args:
+        path: Optional JSON file of overrides. Top-level keys replace the defaults, except
+            ``xgboost``, whose keys are merged into the default hyperparameters.
+
+    Raises:
+        ValueError: On unknown keys, invalid split fractions, duplicate or non-allowlisted
+            features, or an unknown shot family. Failing early keeps a typo from silently
+            changing an experiment.
+    """
     cfg = json.loads(json.dumps(DEFAULT_CONFIG))
     if path:
         updates = json.loads(Path(path).read_text())
@@ -133,6 +172,11 @@ def load_config(path: str | Path | None = None) -> dict:
 
 
 def environment() -> dict:
+    """Describe the software environment for run provenance.
+
+    Returns Python and platform versions, installed versions of the key packages, and the git commit
+    plus a dirty flag (``git_commit`` is ``None`` outside a checkout).
+    """
     packages = {}
     for name in [
         "nba-shots",

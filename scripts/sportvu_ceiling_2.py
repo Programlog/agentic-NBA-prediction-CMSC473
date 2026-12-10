@@ -46,6 +46,10 @@ def fresh_order(names: list[str], part1: list[str]) -> list[str]:
 
 
 def select(n: int) -> None:
+    """Order the games not used in part 1 by a fresh seeded draw and select the first ``n``.
+
+    Raises ValueError if part 1's recorded games differ from its seed-42 draw.
+    """
     names = sv.game_files()
     part1 = sv.chosen_games()
     if PART1_GAMES.exists() and json.loads(PART1_GAMES.read_text()) != part1:
@@ -67,6 +71,7 @@ class GameFailed(Exception):
 
 
 def online() -> bool:
+    """True if GitHub answers a HEAD request within 15 s."""
     try:
         requests.head("https://github.com", timeout=15)
         return True
@@ -108,6 +113,7 @@ def patient(call, what: str, tries: int = 3):
 
 
 def fetch(name: str) -> Path:
+    """Download one game archive into ``RAW`` (retrying via ``patient``) unless already present."""
     RAW.mkdir(parents=True, exist_ok=True)
     path = RAW / name
     if not path.exists():
@@ -125,6 +131,7 @@ def fetch(name: str) -> Path:
 
 
 def download() -> None:
+    """Fetch every selected game archive."""
     games = json.loads((WORK / "games.json").read_text())
     for i, name in enumerate(games, start=1):
         fetch(name)
@@ -271,6 +278,10 @@ DEF_BINS = [0, 2, 4, 6, 10, 100]
 
 
 def usable_games(work: Path) -> list[str]:
+    """Selected games that were processed, excluding recorded skips.
+
+    Raises RuntimeError if any game was neither processed nor recorded as skipped.
+    """
     games = json.loads((work / "games.json").read_text())
     path = work / "skipped_games.json"
     skipped = set(json.loads(path.read_text())) if path.exists() else set()
@@ -285,6 +296,7 @@ def usable_games(work: Path) -> list[str]:
 
 
 def tracking(work: Path) -> pd.DataFrame:
+    """Tracking-feature rows of every usable game, with a ``shot_id`` column."""
     tables = [
         pd.read_parquet(work / "games" / g.replace(".7z", ".parquet")) for g in usable_games(work)
     ]
@@ -326,6 +338,7 @@ def cohort(works: list[Path]) -> pd.DataFrame:
 
 
 def jump_pool(shots: pd.DataFrame) -> pd.DataFrame:
+    """Unblocked jump shots as one ``cv`` pool with date-blocked folds."""
     from scripts import h1_round4 as r4
 
     pool = shots.loc[shots["shot_family"].eq("jump") & ~shots["blocked"]].copy()
@@ -355,6 +368,7 @@ def pooled(estimates: list[tuple[float, float]]) -> dict:
 
 
 def setup(sub: str):
+    """Return ``h1_round4`` configured for this study, caching CV runs in ``WORK/<sub>``."""
     from scripts import h1_round4 as r4
 
     r4.allow(sv.S_ALL)
@@ -363,6 +377,7 @@ def setup(sub: str):
 
 
 def update_summary(key: str, value) -> None:
+    """Set ``key`` in ``REPORT/summary.json``, keeping the other entries."""
     from nba_shots.common import write_json
     from scripts import h1_round4 as r4
 
@@ -376,6 +391,10 @@ def update_summary(key: str, value) -> None:
 
 
 def comparison_row(r4, label: str, cand: pd.DataFrame, base: pd.DataFrame) -> dict:
+    """One results row: seed-averaged paired comparison of ``cand`` against ``base``, the gain
+    relative
+    to the baseline Brier score and the number of seeds where ``cand`` is better.
+    """
     c = r4.compare(r4.seed_mean(cand), r4.seed_mean(base))
     seeds = r4.per_seed_gains(cand, base)
     b = r4._brier(base)
@@ -400,6 +419,7 @@ def _plt():
 
 
 def interval_figure(rows: list[dict], path: Path, title: str, xlabel: str) -> None:
+    """Plot each row's delta and 95% interval as a horizontal interval chart."""
     plt = _plt()
     fig, ax = plt.subplots(figsize=(8.5, 0.42 * len(rows) + 1.3), dpi=200)
     for i, row in enumerate(rows[::-1]):
@@ -429,6 +449,10 @@ def diff_interval(a: pd.Series, b: pd.Series) -> tuple[float, float, float]:
 
 
 def leak_checks(pool: pd.DataFrame, excluded: dict) -> dict:
+    """Checks that release detection does not leak the outcome: detection rate and release timing
+    for
+    makes versus misses, plus the excluded games.
+    """
     from scipy.stats import spearmanr
 
     found = pool["status"].eq("ok")
@@ -502,11 +526,16 @@ def gradient(full: pd.DataFrame, fresh_ids: set[str]) -> pd.DataFrame:
 
 
 def excluded_games() -> dict:
+    """Games recorded as skipped, with the reason for each."""
     path = WORK / "skipped_games.json"
     return json.loads(path.read_text()) if path.exists() else {}
 
 
 def confirm() -> None:
+    """Confirmation stage: check that part 1's cohort reproduces, then compare models with and
+    without
+    the SportVU features on the combined games and write the tables to ``REPORT``.
+    """
     r4 = setup("cv")
     REPORT.mkdir(parents=True, exist_ok=True)
     # This module's cohort() reproduces part 1's cohort exactly on part 1's games.
@@ -610,10 +639,12 @@ def ablation_variants() -> dict[str, list[str]]:
 
 
 def run_name(label: str) -> str:
+    """Cache name for an ablation run (for example ``drop x`` -> ``BS_minus_x``)."""
     return "BS_" + label.replace("drop ", "minus_").replace(" ", "_")
 
 
 def ablate() -> None:
+    """Drop each SportVU feature (or group) in turn and record the change against the full set."""
     r4 = setup("cv")
     pool = jump_pool(cohort([WORK]))
     bs = r4.cv_predictions(pool, "BS", sv.S_ALL, True)
@@ -660,6 +691,7 @@ def curve_splits(pool: pd.DataFrame) -> dict[float, tuple[np.ndarray, np.ndarray
 
 
 def curve_predictions(r4, pool, name, feats, p, fit, held) -> pd.DataFrame:
+    """Predictions of one design at training share ``p`` for every seed (cached per share)."""
     path = r4.WORK / f"{name}_{int(p * 100)}.csv"
     if not path.exists():
         frames = []
@@ -674,6 +706,9 @@ def curve_predictions(r4, pool, name, feats, p, fit, held) -> pd.DataFrame:
 
 
 def curve() -> None:
+    """Learning curve: compare the SportVU features with the base model at growing chronological
+    training shares; writes ``learning_curve.csv`` and a figure to ``REPORT``.
+    """
     r4 = setup("curve")
     pool = jump_pool(cohort([sv.WORK, WORK]))
     runs, rows = {}, []

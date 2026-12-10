@@ -1,4 +1,22 @@
-"""Interactive video annotation tool for release frames and player bounding boxes."""
+"""Local web tool for annotating release frames and player boxes on downloaded shot clips.
+
+``start_annotation_server`` serves a single-page app (``HTML_TEMPLATE``) and a small JSON API
+from a ``ThreadingHTTPServer`` bound to localhost. The annotator scrubs to the release frame,
+draws (or accepts YOLO-proposed) shooter and defender boxes, and saves; each save rewrites one
+manifest row through ``update_manifest_row``.
+
+API routes (all take ``shot_index``, the manifest row number):
+
+- ``GET /api/shots``: manifest rows.
+- ``GET /api/video``, ``/api/video-info``, ``/api/frame``: clip bytes (with HTTP Range
+  support), frame count and FPS, and one decoded frame.
+- ``POST /api/detect-frame``: YOLO person boxes for one frame.
+- ``POST /api/save``: validate and store one annotation.
+
+Usage::
+
+    uv run --all-extras nba-shots annotate --manifest data/manifest.csv --videos data/videos
+"""
 
 from __future__ import annotations
 
@@ -810,6 +828,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
 
 class AnnotationRequestHandler(BaseHTTPRequestHandler):
+    """HTTP handler for the annotation app.
+
+    ``start_annotation_server`` sets the class attributes (manifest path, video folder and YOLO
+    settings) before serving, because ``http.server`` creates a new handler per request.
+    """
+
     manifest_path: Path
     video_dir: Path | None
     weights: str
@@ -817,9 +841,14 @@ class AnnotationRequestHandler(BaseHTTPRequestHandler):
 
     def log_message(self, format, *args):
         # Suppress noisy HTTP logs during interactive usage
+        """Silence the default per-request access log."""
         pass
 
     def clip_for_index(self, shot_index: int) -> Path:
+        """Return the resolved clip path for manifest row ``shot_index``.
+
+        Raises ValueError for an out-of-range index and FileNotFoundError if no clip is found.
+        """
         df = pd.read_csv(self.manifest_path, dtype={"shot_id": str})
         if shot_index < 0 or shot_index >= len(df):
             raise ValueError("Shot index out of range")
@@ -831,6 +860,7 @@ class AnnotationRequestHandler(BaseHTTPRequestHandler):
         return clip.resolve()
 
     def do_GET(self):
+        """Serve the app page, the manifest rows and clip media."""
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
@@ -875,6 +905,12 @@ class AnnotationRequestHandler(BaseHTTPRequestHandler):
         self.send_error(HTTPStatus.NOT_FOUND, "Not found")
 
     def do_POST(self):
+        """Handle box detection and annotation saves.
+
+        A save is rejected unless the shot ID matches exactly one row and the release frame
+        is an integer
+        inside the clip; the clip path is stored relative to the manifest.
+        """
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         length = int(self.headers.get("Content-Length", 0))
@@ -934,12 +970,14 @@ class AnnotationRequestHandler(BaseHTTPRequestHandler):
         self.send_error(HTTPStatus.NOT_FOUND)
 
     def send_json(self, data: Any, status: HTTPStatus = HTTPStatus.OK):
+        """Send ``data`` as a JSON response with ``status``."""
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
         self.wfile.write(json.dumps(data).encode("utf-8"))
 
     def serve_file(self, filepath: Path):
+        """Stream an MP4 file, honoring a ``Range: bytes=a-b`` header so the browser can seek."""
         stat = filepath.stat()
         file_size = stat.st_size
         range_header = self.headers.get("Range")

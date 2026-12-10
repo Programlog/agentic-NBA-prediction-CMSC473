@@ -171,6 +171,7 @@ Add comments where the data contract, timing boundary, or leakage safeguard need
 
 ## Additional documentation
 
+- [User guide](docs/USER_GUIDE.md): install, command reference, configuration, testing and how to extend the code.
 - [Project goals](docs/PRD.md), [technical reference](docs/SPEC.md), and [remaining work](docs/roadmap.md).
 - [What we completed from the proposal](docs/proposal_completion_audit.md) and [what the results support](docs/final_research_claim_audit.md).
 - [Reproduction checks](docs/final_reproducibility_audit.md) and [demo guide](docs/final_demo_readiness.md).

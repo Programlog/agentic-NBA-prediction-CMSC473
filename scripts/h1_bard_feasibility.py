@@ -72,6 +72,7 @@ def clips() -> pd.DataFrame:
 
 
 def sample(table: pd.DataFrame) -> list[str]:
+    """Ten shot clips drawn with seed 42 from the sorted shot-clip IDs."""
     shots = table.loc[table.n_shots > 0]
     ids = sorted(shots.clip_id)
     return sorted(np.random.default_rng(42).choice(ids, 10, replace=False).tolist())
@@ -95,6 +96,7 @@ def download(clip_id: str) -> tuple[Path, float]:
 
 
 def fingerprint(path: Path) -> dict:
+    """Size and MD5 of a clip, flagging NBA's placeholder video by hash or size."""
     data = path.read_bytes()
     md5 = hashlib.md5(data).hexdigest()
     placeholder = md5.startswith(nsva.PLACEHOLDER_MD5) or len(data) == PLACEHOLDER_BYTES
@@ -102,6 +104,10 @@ def fingerprint(path: Path) -> dict:
 
 
 def gate() -> None:
+    """Run gates A-C: whole-dataset counts (gate C), download and decode-check ten sampled clips
+    (gate A) and link them to 2024-25 shot-chart rows with shot-type and jersey checks (gate B).
+    Results go to ``WORK``.
+    """
     import cv2
 
     WORK.mkdir(parents=True, exist_ok=True)

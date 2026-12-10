@@ -68,6 +68,7 @@ S7 = [
 
 
 def game_files() -> list[str]:
+    """Names of the 636 SportVU game archives at the pinned repository commit."""
     url = f"https://api.github.com/repos/{REPO}/contents/{FOLDER}?ref={COMMIT}"
     names = sorted(x["name"] for x in requests.get(url, timeout=60).json())
     if len(names) != 636:
@@ -76,12 +77,14 @@ def game_files() -> list[str]:
 
 
 def chosen_games() -> list[str]:
+    """``N_GAMES`` archives drawn with seed 42."""
     names = game_files()
     pick = np.random.default_rng(42).choice(len(names), size=N_GAMES, replace=False)
     return [names[i] for i in sorted(pick)]
 
 
 def download() -> None:
+    """Download the chosen archives into ``RAW`` and record the game list."""
     RAW.mkdir(parents=True, exist_ok=True)
     games = chosen_games()
     WORK.mkdir(parents=True, exist_ok=True)
@@ -201,6 +204,7 @@ def features(tl: dict, shooter: int, r: int) -> dict:
 
 
 def nba_records(game_id: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Shot chart and play-by-play for one game, cached as CSV in ``NBA``."""
     from nba_api.stats.endpoints import playbyplayv3, shotchartdetail
 
     NBA.mkdir(parents=True, exist_ok=True)
@@ -228,6 +232,9 @@ def nba_records(game_id: str) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def build() -> None:
+    """Extract each chosen game once: find every shot's release in the tracking data and compute its
+    features; games with empty archives are recorded as excluded.
+    """
     import py7zr
 
     games = json.loads((WORK / "games.json").read_text())
@@ -281,6 +288,7 @@ def build() -> None:
 
 
 def cohort() -> pd.DataFrame:
+    """All tracked shots joined to NBA shot records, with blocked flags and player history added."""
     from nba_api.stats.static import teams
 
     games = json.loads((WORK / "games.json").read_text())
@@ -316,6 +324,10 @@ def cohort() -> pd.DataFrame:
 
 
 def dev() -> None:
+    """Development CV on jump shots: check the release detection, compare models with and without
+    the
+    tracking features, and write the comparisons and summary to ``REPORT``.
+    """
     from scipy.stats import spearmanr
 
     REPORT.mkdir(parents=True, exist_ok=True)

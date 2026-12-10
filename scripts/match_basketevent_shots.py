@@ -1,7 +1,15 @@
 """Match the original BasketEvent candidates with canonical NBA shot records.
 
-Run from the repository root after preparing shot_candidates.csv and the recent
-shot Parquet file. The script writes a clip manifest and a matching report."""
+Run from the repository root after preparing data/basketevent/shot_candidates.csv (from
+scripts/find_basketevent_shots.py) and data/recent/shots.parquet. A candidate is matched only
+when exactly one NBA record has the same game, period, outcome and clock, and its distance and
+shot value agree with the play text. Writes data/basketevent/batch_01_manifest.csv and a
+per-candidate matching_report.csv; refuses to overwrite an existing manifest.
+
+Usage::
+
+    uv run python scripts/match_basketevent_shots.py
+"""
 
 import re
 from pathlib import Path
@@ -35,6 +43,10 @@ def parse_distance(description):
 
 
 def match_shot(candidate, nba):
+    """Return ``(nba_row, "matched")`` for one consistent NBA record, else ``(None, reason)``.
+
+    Never chooses between several records with the same timestamp.
+    """
     game_id = str(candidate["game_id"]).zfill(10)
     period = int(candidate["period"])
     clock = parse_clock(candidate["clock"])
@@ -70,6 +82,7 @@ def match_shot(candidate, nba):
 
 
 def main():
+    """Match every candidate and write the manifest and matching report."""
     if OUTPUT.exists():
         raise SystemExit(f"{OUTPUT} already exists. Preserve the old manifest.")
 

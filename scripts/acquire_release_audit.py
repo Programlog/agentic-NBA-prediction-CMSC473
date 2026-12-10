@@ -21,6 +21,11 @@ REVISION = "de20e7ec434d6cb0e79e75bdb4de47da84e57c0f"
 
 
 def download(url, destination):
+    """Download ``url`` to ``destination`` unless it already exists; True on success.
+
+    The response must parse as JSON. Retries up to four times and writes through a ``.part`` file,
+    so a failed download leaves no partial file behind.
+    """
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists():
         return True
@@ -42,6 +47,10 @@ def download(url, destination):
 
 
 def main():
+    """Cache the pinned dataset inventory, the video-linked labels and the official play-by-play.
+
+    Refuses to continue if the cached inventory is not the pinned revision.
+    """
     if not (ROOT / "dataset_info.json").exists():
         if not download(
             f"https://huggingface.co/api/datasets/zaywas/BasketEvent/revision/{REVISION}",

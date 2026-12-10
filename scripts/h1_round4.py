@@ -62,6 +62,7 @@ def dev_shots(path: Path = COHORT / "shots.parquet") -> pd.DataFrame:
 
 
 def assert_no_test(frame: pd.DataFrame) -> None:
+    """Raise RuntimeError if ``frame`` holds any row outside the development splits."""
     if "split" in frame and not frame["split"].isin([*DEV_SPLITS, "cv"]).all():
         raise RuntimeError("a non-development row was read before any test step")
 
@@ -83,6 +84,7 @@ class DevLabels:
 
 
 def shooter_keys(clip: dict) -> list[str]:
+    """Keys of every clip entity whose event is a shot action."""
     return [
         k
         for k, v in clip.items()
@@ -105,6 +107,7 @@ def gated(shooter: np.ndarray, ball: np.ndarray, gate: float) -> np.ndarray:
 
 
 def detect_variants(raw_shooter: np.ndarray, ball: np.ndarray) -> dict:
+    """Release frame found by each detector variant in ``VARIANTS`` for one clip."""
     tracks = {False: be.steady(raw_shooter), True: be.steady_causal(raw_shooter)}
     out = {}
     for name, k, select, causal, gate in VARIANTS:
@@ -114,6 +117,9 @@ def detect_variants(raw_shooter: np.ndarray, ball: np.ndarray) -> dict:
 
 
 def camera_shift(others: list[np.ndarray], a: int, b: int) -> np.ndarray:
+    """Median movement of the other players' feet from frame ``a`` to ``b``, a proxy for camera pan;
+    NaN when fewer than ``MIN_OTHERS`` players are tracked in both frames.
+    """
     moves = [be._feet(be._at(t, b)) - be._feet(be._at(t, a)) for t in others]
     moves = [m for m in moves if np.isfinite(m).all()]
     return np.median(moves, axis=0) if len(moves) >= MIN_OTHERS else np.full(2, np.nan)
@@ -258,6 +264,7 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 
 
 def spearman_ci(a, b, reps=1000, seed=42):
+    """Spearman rho with a percentile bootstrap 95% interval: ``(rho, lo, hi)``."""
     from scipy.stats import spearmanr
 
     rho = float(spearmanr(a, b).statistic)
@@ -297,6 +304,10 @@ def angle_checks(table: pd.DataFrame) -> dict:
 
 
 def detect() -> None:
+    """``detect`` stage: check that the old features reproduce, then write the detector-variant
+    table,
+    feature missingness, release episodes and the release-angle check to ``REPORT``.
+    """
     cohort, audit, events = build()
     shots = dev_shots()
     REPORT.mkdir(parents=True, exist_ok=True)
@@ -455,6 +466,9 @@ def allow(features: list[str]) -> None:
 
 
 def fit_predict(fit: pd.DataFrame, held: pd.DataFrame, box: list[str] | None, seed: int):
+    """Fit the base (``box`` None) or box model on ``fit`` rows and return probabilities for
+    ``held``.
+    """
     config = {**CONFIG, "seed": seed, "extra_features": box}
     name, extra = ("xgboost_boxes", "boxes") if box else ("xgboost", None)
     numeric, categorical = models.feature_columns(config, extra)
@@ -473,6 +487,9 @@ def fold_pairs(pool: pd.DataFrame, forward: bool) -> list[tuple[np.ndarray, np.n
 
 
 def cv_predictions(pool: pd.DataFrame, name: str, box, forward: bool) -> pd.DataFrame:
+    """Cross-validated predictions of one design for every seed (cached in ``WORK/cv``); ``forward``
+    fits each fold only on earlier folds.
+    """
     path = WORK / "cv" / f"{name}.csv"
     if path.exists():
         return pd.read_csv(path, dtype={"game_id": str})
@@ -490,11 +507,15 @@ def cv_predictions(pool: pd.DataFrame, name: str, box, forward: bool) -> pd.Data
 
 
 def seed_mean(frame: pd.DataFrame) -> pd.DataFrame:
+    """Average ``p_make`` over seeds for each shot and model."""
     keys = ["shot_id", "game_id", "cohort", "split", "y_true", "model", "status"]
     return frame.groupby(keys, as_index=False)["p_make"].mean()
 
 
 def compare(candidate: pd.DataFrame, baseline: pd.DataFrame) -> dict:
+    """Paired comparison of ``candidate`` against ``baseline``: Brier delta, 95% interval, standard
+    error (width / 3.92) and shot and game counts.
+    """
     both = pd.concat([baseline.assign(model="baseline"), candidate.assign(model="candidate")])
     c = paired_comparison(both, "baseline", "candidate")
     lo, hi = c["brier_delta_95pct_interval"]
@@ -509,6 +530,7 @@ def compare(candidate: pd.DataFrame, baseline: pd.DataFrame) -> dict:
 
 
 def per_seed_gains(new: pd.DataFrame, old: pd.DataFrame) -> list[float]:
+    """Brier gain of ``new`` over ``old`` for each seed (positive means ``new`` is better)."""
     gains = []
     for seed in SEEDS:
         a, b = old.loc[old.seed.eq(seed)], new.loc[new.seed.eq(seed)]
@@ -519,6 +541,10 @@ def per_seed_gains(new: pd.DataFrame, old: pd.DataFrame) -> list[float]:
 
 
 def dev_pool(cohort: pd.DataFrame) -> pd.DataFrame:
+    """Development pool with old, K2 and K7c box columns side by side and date-blocked folds.
+
+    Raises ValueError unless it has the expected 7,726 shots.
+    """
     shots = dev_shots()
     pool = models.select_shots(shots, CONFIG).assign(split="cv")
     if len(pool) != 7726:
@@ -541,6 +567,9 @@ def with_boxes(pool: pd.DataFrame, prefix: str | None) -> pd.DataFrame:
 
 
 def dev() -> None:
+    """``dev`` stage: run the forward-only designs and the old-vs-new grid, check that round 3's P0
+    reproduces, and write the comparison table and figures to ``REPORT``.
+    """
     cohort, _, _ = build()
     summary = json.loads((REPORT / "detect_summary.json").read_text())
     angle_ok = summary["release_angle_pre"]["usable"]
@@ -670,6 +699,7 @@ def _plt():
 
 
 def effect_figure(table: pd.DataFrame) -> None:
+    """Plot each comparison's Brier delta and 95% interval to ``effect_intervals.png``."""
     plt = _plt()
     t = table.dropna(subset=["delta"]).iloc[::-1]
     fig, ax = plt.subplots(figsize=(8.5, 0.5 * len(t) + 1.2), dpi=200)
@@ -694,6 +724,9 @@ def effect_figure(table: pd.DataFrame) -> None:
 
 
 def detection_figure(variants: pd.DataFrame) -> None:
+    """Plot each detector variant's found rate, agreement with the cohort release and blind-audit
+    accuracy to ``detection_by_k.png``.
+    """
     plt = _plt()
     v = variants.iloc[::-1]
     fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4.2), dpi=200, sharey=True)

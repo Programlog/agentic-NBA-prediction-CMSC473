@@ -1,4 +1,19 @@
-"""Source acquisition, explicit feature selection and chronological game splitting."""
+"""Kaggle 2014-15 shot-log ingestion: download, normalization, splits and player history.
+
+Pipeline (each step is a public function, so each can be tested alone):
+
+1. ``download_kaggle``: fetch ``shot_logs.csv`` and record its source and hash.
+2. ``normalize_kaggle``: map raw columns to the project's feature names, drop outcome columns
+   (FGM, PTS, W, FINAL_MARGIN) and turn invalid values into missing values (never guesses).
+3. ``assign_splits``: chronological train/validation/test split on whole game dates.
+4. ``add_player_history`` (optional): prior make rate from strictly earlier dates only.
+5. ``prepare_csv``: run steps 2-4 and write ``shots.parquet`` plus audit/split manifests.
+
+Usage::
+
+    uv run nba-shots download --output data/raw/shot_logs.csv
+    uv run nba-shots prepare --input data/raw/shot_logs.csv --output data/processed/kaggle
+"""
 
 from __future__ import annotations
 
@@ -28,6 +43,13 @@ NUMERIC_MAPPING = {
 
 
 def download_kaggle(destination: str | Path) -> Path:
+    """Download the Kaggle NBA shot logs to ``destination`` and return its path.
+
+    An existing file is reused as-is. The archive must contain exactly one ``shot_logs.csv``
+    with the
+    expected header, which rejects login pages served in place of data. A ``.source.json`` file next
+    to the CSV records the URL, retrieval time and SHA-256 hashes.
+    """
     destination = Path(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists():
@@ -66,6 +88,10 @@ def download_kaggle(destination: str | Path) -> Path:
 
 
 def normalize_game_id(value) -> str:
+    """Return an NBA game ID as a 10-digit, zero-padded string (``21400001`` -> ``0021400001``).
+
+    Raises ValueError for anything that is not 1-10 digits.
+    """
     text = str(value).strip()
     if not re.fullmatch(r"\d{1,10}", text):
         raise ValueError(f"Invalid NBA game ID: {value!r}")
@@ -73,6 +99,7 @@ def normalize_game_id(value) -> str:
 
 
 def parse_clock(value) -> float:
+    """Convert a ``MM:SS`` or ``MM:SS.f`` game clock to seconds; NaN if missing or malformed."""
     if pd.isna(value):
         return np.nan
     match = re.fullmatch(r"(\d{1,2}):([0-5]\d)(?:\.\d+)?", str(value).strip())
@@ -82,6 +109,17 @@ def parse_clock(value) -> float:
 
 
 def normalize_kaggle(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Convert raw Kaggle rows into the project's shot schema.
+
+    Returns ``(shots, audit)``. ``shots`` has one row per attempt with ``shot_id``
+    (``kaggle:<game>:<player>:<shot number>``), ``game_id``, ``game_date``, ``y_true`` and the
+    tabular features; out-of-range values (negative distances, shot clock > 24, ...) become NaN.
+    ``audit`` counts rows, duplicates, missing and replaced values for the run record.
+
+    Raises:
+        ValueError: If required columns are missing, a label is not made/missed, a date cannot be
+            parsed, or shot IDs are duplicated. Labels are never imputed.
+    """
     required = {
         "GAME_ID",
         "MATCHUP",
@@ -163,6 +201,11 @@ def normalize_kaggle(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
 
 def validate_shots(frame: pd.DataFrame) -> None:
+    """Check the shot-table invariants every stage relies on; raise ValueError on a violation.
+
+    Requires unique ``shot_id``, binary ``y_true``, a single cohort, ISO dates and one date per
+    game.
+    """
     required = {"shot_id", "game_id", "game_date", "cohort", "y_true"}
     if missing := required - set(frame):
         raise ValueError(f"Missing shot metadata: {sorted(missing)}")
@@ -180,6 +223,14 @@ def validate_shots(frame: pd.DataFrame) -> None:
 
 
 def assign_splits(frame: pd.DataFrame, train_fraction=0.7, validation_fraction=0.15):
+    """Add a chronological ``split`` column (train/validation/test) on whole game dates.
+
+    Boundaries are the dates whose cumulative share of games is nearest the requested fractions, so
+    no game or day straddles two splits and validation/test are always later than training.
+
+    Returns:
+        ``(frame_with_split, manifest)``; the manifest lists each split's games and a summary.
+    """
     validate_shots(frame)
     if not (
         0 < train_fraction < 1
@@ -253,6 +304,11 @@ def add_player_history(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def prepare_csv(input_path: str | Path, output_dir: str | Path, config: dict) -> Path:
+    """Prepare a Kaggle CSV into ``<output_dir>/shots.parquet`` and return that path.
+
+    Also writes ``audit.json``, ``splits.json`` and ``config.json``. Refuses to overwrite an
+    existing prepared dataset, so a frozen split can never change silently.
+    """
     input_path, output_dir = Path(input_path), Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     if (output_dir / "shots.parquet").exists():

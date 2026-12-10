@@ -1,6 +1,14 @@
-"""Measure permutation importance for saved XGBoost shot models.
+"""Permutation importance (increase in Brier score) for saved XGBoost shot models.
 
-Run python -m nba_shots.feature_importance --help for inputs and options."""
+``analyze_saved_model`` loads a model saved by ``nba-shots train``, shuffles one feature at a
+time on the validation split and records how much the Brier score worsens. Results go to a CSV,
+a JSON summary and a bar chart in a new output directory.
+
+Usage::
+
+    uv run python -m nba_shots.feature_importance --run artifacts/run1
+        --shots data/processed/kaggle/shots.parquet --output artifacts/importance1
+"""
 
 from __future__ import annotations
 
@@ -164,6 +172,7 @@ def analyze_saved_model(
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Command-line entry point; prints the importance table."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, required=True, help="Saved baseline models directory")
     parser.add_argument("--shots", type=Path, required=True, help="Prepared shots.parquet")

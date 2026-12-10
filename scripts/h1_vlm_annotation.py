@@ -95,6 +95,7 @@ def sample() -> pd.DataFrame:
 
 
 def download() -> None:
+    """Download the sampled clips at the pinned dataset revision and save ``sample.csv``."""
     from huggingface_hub import hf_hub_download
 
     chosen = sample()
@@ -109,6 +110,7 @@ def download() -> None:
 
 
 def sheets() -> None:
+    """Write blinded contact sheets for the sample and seal the sheet-to-shot key."""
     import cv2
 
     out = WORK / "sheets"
@@ -138,6 +140,10 @@ def sheets() -> None:
 
 
 def load_key() -> str:
+    """Return the OpenRouter API key from ``.env`` (preferred) or the environment.
+
+    Raises RuntimeError if neither defines ``OPENROUTER_API_KEY``.
+    """
     for line in Path(".env").read_text(encoding="utf-8-sig").splitlines():
         if line.strip().startswith("OPENROUTER_API_KEY="):
             return line.split("=", 1)[1].strip().strip("'\"")
@@ -148,6 +154,7 @@ def load_key() -> str:
 
 
 def spent() -> float:
+    """Total USD recorded in the call ledger so far (enforces the budget cap)."""
     ledger = WORK / "ledger.jsonl"
     if not ledger.exists():
         return 0.0
@@ -155,6 +162,11 @@ def spent() -> float:
 
 
 def ask(model: str, image: Path, session: requests.Session, key: str) -> dict:
+    """Send one contact sheet to an OpenRouter vision ``model`` and return its parsed JSON answer.
+
+    Every call's cost is appended to the ledger; raises RuntimeError once the ``CAP_USD`` budget is
+    reached or the request keeps failing.
+    """
     if spent() >= CAP_USD:
         raise RuntimeError(f"budget cap reached: ${spent():.4f} >= ${CAP_USD:.2f}")
     data = base64.b64encode(image.read_bytes()).decode()
@@ -232,10 +244,14 @@ def label_sheets(model: str, folder: Path, ids: list[str], name: str) -> dict:
 
 
 def dribble_n(value: str) -> int | None:
+    """Parse a dribble answer (``"3+"`` -> 3); None for unclear or missing."""
     return None if value in (None, "unclear") else int(str(value).rstrip("+"))
 
 
 def calibrate(model: str) -> None:
+    """Label the calibration sheets with ``model`` and score them against the human references; the
+    result (including ``pass``) is written to ``REPORT``.
+    """
     WORK.mkdir(parents=True, exist_ok=True)
     refs = json.loads(CAL_REFS.read_text())
     labels = label_sheets(model, CAL_SHEETS, sorted(refs), "calibration")
@@ -279,6 +295,7 @@ def calibrate(model: str) -> None:
 
 
 def passing_model() -> str:
+    """First model in ``MODELS`` that passed calibration; RuntimeError if none did."""
     for model in MODELS:
         path = REPORT / f"calibration_{model.replace('/', '_')}.json"
         if path.exists() and json.loads(path.read_text())["pass"]:
@@ -287,6 +304,7 @@ def passing_model() -> str:
 
 
 def annotate() -> None:
+    """Label every sample sheet with the passing model."""
     model = passing_model()
     key = json.loads((WORK / "sealed_key.json").read_text())
     labels = label_sheets(model, WORK / "sheets", sorted(key), "sample")
@@ -298,6 +316,10 @@ def annotate() -> None:
 
 
 def analyze() -> None:
+    """Unseal the labels, compare them with the box-based tracking features and make rates, and
+    write
+    ``sample_labels.csv`` and ``summary.json`` to ``REPORT``. Refuses incomplete labels.
+    """
     from scipy.stats import spearmanr
 
     model = passing_model()

@@ -32,11 +32,13 @@ REJECTED = "manual_review_rejected"
 
 
 def resolve_clip(clip_value: str, original_manifest: Path) -> Path:
+    """Resolve a clip path relative to the original manifest's folder."""
     p = Path(str(clip_value))
     return (p if p.is_absolute() else original_manifest.parent / p).resolve()
 
 
 def parse_candidates(value) -> list[int]:
+    """Candidate frame indices stored as a list or JSON string; ``[]`` if invalid."""
     if value is None or (isinstance(value, float) and pd.isna(value)):
         return []
     if isinstance(value, (list, tuple)):
@@ -86,6 +88,7 @@ def review_indices(
 
 
 def ready_to_save(release, side, shooter_box) -> bool:
+    """True once a release frame, shooting side and shooter box are all set."""
     return (
         isinstance(release, int)
         and release >= 0
@@ -95,6 +98,7 @@ def ready_to_save(release, side, shooter_box) -> bool:
 
 
 def read_exact(cap, index: int):
+    """Seek to ``index`` and decode it; ValueError if the decoder lands elsewhere."""
     import cv2
 
     cap.set(cv2.CAP_PROP_POS_FRAMES, index)
@@ -108,6 +112,13 @@ def read_exact(cap, index: int):
 def review_one(
     row: dict, original_manifest: Path, report: pd.DataFrame, root: Path, audit_row: dict
 ) -> tuple[str, dict]:
+    """Interactively review one automatic proposal: step through the clip, then accept or correct
+    the
+    release, side, shooter and defender.
+
+    Returns ``(action, record)`` with ``action`` one of ``saved``, ``rejected``, ``skipped`` or
+    ``quit``.
+    """
     import cv2
 
     shot_id = str(row["shot_id"])
@@ -336,6 +347,10 @@ def run(
     include_existing: bool,
     input_reviewed: Path | None = None,
 ) -> dict:
+    """Review the automatic annotations (optionally ``per_game`` shots per game) and checkpoint
+    every
+    decision to the new CSV ``output``; never writes over the inputs.
+    """
     auto_dir, output, root = Path(auto_dir), Path(output), Path(root)
     if output.exists():
         raise FileExistsError(f"Choose a new output CSV, refusing overwrite: {output}")
@@ -427,6 +442,7 @@ def run(
 
 
 def main():
+    """Command-line entry point; see the module docstring for usage."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--auto-dir", type=Path, default=Path("artifacts/h1_auto_annotation_v1"))
     ap.add_argument("--output", type=Path, required=True)

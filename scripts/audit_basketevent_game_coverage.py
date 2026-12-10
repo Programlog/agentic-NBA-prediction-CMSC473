@@ -39,6 +39,9 @@ def count_event_metadata(data: dict) -> tuple[int, int, Counter]:
 
 
 def main() -> None:
+    """Read every annotation JSON of one game at a pinned dataset revision and summarize which event
+    fields are present; writes ``annotation_coverage.csv`` and ``summary.json`` to a new folder.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument("--game", required=True)
     parser.add_argument("--output", type=Path, required=True)

@@ -158,6 +158,9 @@ def calculate_distances(records: list[dict]) -> tuple[list[dict], list[str]]:
 
 
 def main() -> None:
+    """Validate the manual boxes for one shot on the given frames and write ``center_distances.csv``
+    and ``summary.json``; exits with status 1 if validation fails.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument("--annotations", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

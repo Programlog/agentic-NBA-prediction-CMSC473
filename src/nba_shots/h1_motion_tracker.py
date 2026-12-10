@@ -239,6 +239,7 @@ def run(
 
 
 def main() -> None:
+    """Command-line entry point; prints the run summary as JSON."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

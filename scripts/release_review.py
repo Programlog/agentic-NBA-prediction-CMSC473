@@ -51,6 +51,7 @@ Do not open answers.csv. Send back review.csv when done.
 
 
 def shooter_track(labels: dict, clip: str) -> tuple[np.ndarray, np.ndarray]:
+    """The shooter's and the ball's box tracks for one labeled clip."""
     entities = labels[clip]
     key = next(
         k
@@ -63,6 +64,9 @@ def shooter_track(labels: dict, clip: str) -> tuple[np.ndarray, np.ndarray]:
 
 
 def rectangle(image, box, colour, scale=1.0, origin=(0, 0)):
+    """Draw an ``[x, y, w, h]`` box on ``image`` after shifting by ``origin`` and scaling; skip NaN
+    boxes.
+    """
     if np.isfinite(box).all():
         x, y, w, h = box
         top = (int((x - origin[0]) * scale), int((y - origin[1]) * scale))
@@ -71,6 +75,9 @@ def rectangle(image, box, colour, scale=1.0, origin=(0, 0)):
 
 
 def make() -> None:
+    """Draw the random review sample and write blinded frame strips, ``review.csv`` (to fill in),
+    ``answers.csv`` (detector answers) and instructions to ``OUT``. Refuses an existing ``OUT``.
+    """
     from huggingface_hub import hf_hub_download
 
     if OUT.exists():
@@ -163,6 +170,7 @@ def make() -> None:
 
 
 def score() -> None:
+    """Score the filled-in review against the answers and write ``score.json``."""
     review = pd.read_csv(OUT / "review.csv").merge(pd.read_csv(OUT / "answers.csv"), on="item")
     marked = pd.to_numeric(review.true_release_frame, errors="coerce")
     error = (review.release_frame - marked).dropna()

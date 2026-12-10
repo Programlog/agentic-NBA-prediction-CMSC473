@@ -25,6 +25,7 @@ SHOT_COLUMNS = ["shot_id", "game_id", "split", "shot_family", "blocked", "loc_x"
 
 
 def shooter_key(clip: dict) -> str:
+    """Key of the clip entity whose event is a shot action."""
     return next(
         k
         for k, v in clip.items()
@@ -43,6 +44,11 @@ def camera_shift(others: list[np.ndarray], r: int, k: int) -> np.ndarray:
 
 
 def angle(pos: dict[int, np.ndarray], a: int, b: int, cos_phi: float) -> float:
+    """Ball launch angle in degrees between positions at frames ``a`` and ``b``.
+
+    The horizontal distance is divided by ``cos_phi`` to undo camera foreshortening; image y grows
+    downward, so a rising ball gives a positive angle. NaN if either position is missing.
+    """
     d = pos[b] - pos[a]
     if not np.isfinite(d).all():
         return np.nan
@@ -50,6 +56,13 @@ def angle(pos: dict[int, np.ndarray], a: int, b: int, cos_phi: float) -> float:
 
 
 def measure(clip: dict, r_stored: int, loc_x: float, loc_y: float) -> dict:
+    """Release angle for one clip from the ball's path just after the stored release frame
+    ``r_stored``,
+    corrected for the shot's angle to the camera (from ``loc_x``/``loc_y``) and for camera motion.
+
+    Returns a dict whose ``status`` explains a missing angle (too close, along the camera axis, no
+    camera reference, ball missing) and whether the detector still finds the stored release.
+    """
     key = shooter_key(clip)
     shooter = be.steady(be.boxes(clip[key]))
     ball = be.boxes(clip.get("ball") or {})
@@ -92,6 +105,7 @@ def measure(clip: dict, r_stored: int, loc_x: float, loc_y: float) -> dict:
 
 
 def spearman_ci(a, b, reps=1000, seed=42):
+    """Spearman rho with a percentile bootstrap 95% interval: ``(rho, lo, hi)``."""
     from scipy.stats import spearmanr
 
     rho = float(spearmanr(a, b).statistic)
@@ -104,10 +118,14 @@ def spearman_ci(a, b, reps=1000, seed=42):
 
 
 def verdict(n: int, passed: bool) -> str:
+    """``pass``/``fail``, or inconclusive with fewer than 100 shots."""
     return "inconclusive (<100 shots)" if n < 100 else ("pass" if passed else "fail")
 
 
 def main(cohort: Path, collection: Path, out: Path) -> None:
+    """Measure the angle for every development jump shot (outcomes are never loaded) and write
+    ``angles.csv``, ``summary.json`` and a figure to the new folder ``out``.
+    """
     if out.exists() and any(out.iterdir()):
         raise ValueError(f"{out} is not empty; choose a new output directory")
     shots = pd.read_parquet(cohort / "shots.parquet", columns=SHOT_COLUMNS)  # no y_true

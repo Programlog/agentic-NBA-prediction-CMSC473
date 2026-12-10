@@ -30,6 +30,9 @@ original = be.clip_features
 
 
 def features_r2(clip, shooter_key):
+    """Original box features plus the three round-2 features: shooter extension, time from jump peak
+    to release and lean toward the basket.
+    """
     values = original(clip, shooter_key)
     if values["box_status"] != "ok":
         return values
@@ -73,6 +76,7 @@ print(table[NEW].describe(percentiles=[0.01, 0.5, 0.99]).round(3).to_string())
 
 
 def run(name, extra):
+    """Cross-validate with ``extra_features`` (cached) and return predictions and H1 comparison."""
     out = OUT / name
     if not (out / "cv_predictions.csv").exists():
         shutil.rmtree(out, ignore_errors=True)
@@ -87,6 +91,11 @@ def run(name, extra):
 
 
 def better(new, old):
+    """Compare the box model of ``new`` with ``old`` on their common shots.
+
+    Returns ``(comparison, se, improved)``: ``improved`` is True when the Brier gain exceeds one
+    standard error (interval width / 3.92), the round's keep rule.
+    """
     a, b = (p.loc[p.model.eq("xgboost_boxes")] for p in (old, new))
     common = set(a.shot_id) & set(b.shot_id)
     c = paired_comparison(
@@ -108,6 +117,9 @@ rows = []
 
 
 def record(step, h1, vs=None, se=None, kept=None):
+    """Print one result row of the round's log and append it to ``rows``: the H1 Brier difference
+    (box model minus base) and, if given, the gain over the kept design and the keep decision.
+    """
     lo, hi = h1["brier_delta_95pct_interval"]
     row = dict(
         step=step,

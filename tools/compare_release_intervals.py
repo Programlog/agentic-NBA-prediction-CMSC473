@@ -50,6 +50,10 @@ IDENTITY_FIELDS = (
 
 
 def index_rows(rows, kind):
+    """Index worksheet rows by normalized ``video_path``; raise ValueError on a duplicate.
+
+    ``kind`` names the worksheet in the error message.
+    """
     indexed = {}
     for row in rows:
         key = row["video_path"].replace("\\", "/")
@@ -60,6 +64,11 @@ def index_rows(rows, kind):
 
 
 def load_reviews(annotation_path, identity_path):
+    """Load and cross-check the release-annotation and identity worksheets.
+
+    Returns ``(annotations, identities)`` dicts keyed by video path; raises ValueError if either is
+    invalid or they cover different videos.
+    """
     annotations = [normalize_row(row) for row in read_csv(annotation_path)]
     identities = read_csv(identity_path)
     validate_identity_rows(identities)
@@ -83,6 +92,12 @@ def interval_error(manual_range, detected_frame):
 
 
 def make_readiness(annotations, identities):
+    """Return one readiness row per video with the first reason it cannot be compared yet.
+
+    Reasons, in priority order: manual review pending, identity review pending, uncertain release,
+    uncertain identity, identity mismatch, ambiguous shot event; otherwise the clip is
+    ``provisional_comparison_eligible``. Reads no detector output, so it is safe while blind.
+    """
     rows = []
 
     for path, annotation in annotations.items():
@@ -119,6 +134,10 @@ def make_readiness(annotations, identities):
 
 
 def ensure_blind_review_complete(annotations, identities):
+    """Raise ValueError unless every clip is reviewed and every identity decision is made.
+
+    Called before ``compare`` mode reads detector output, so the review stays blind.
+    """
     unreviewed = [key for key, row in annotations.items() if row["review_status"] == "unreviewed"]
     pending = [key for key, row in identities.items() if row["identity_decision"] == "pending"]
 
@@ -202,6 +221,7 @@ def write_new_csv(path, fields, rows):
 
 
 def main():
+    """Command-line entry point; see the module docstring for usage."""
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--mode",

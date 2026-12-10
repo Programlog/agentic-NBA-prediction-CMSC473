@@ -24,6 +24,7 @@ FIELDS = ("release_frame", "shooter_box", "defender_box", "shooting_side")
 
 
 def frame_number(value):
+    """A nonnegative integer frame index, or None for missing or invalid values."""
     if pd.isna(value):
         return None
     try:
@@ -53,6 +54,9 @@ def decision(v1, v2, threshold=5):
 
 
 def checked_csv(path, expected_ids=None):
+    """Read a manifest/audit CSV indexed by unique ``shot_id``; optionally require the same IDs as
+    the other inputs. Raises ValueError otherwise.
+    """
     frame = pd.read_csv(path, dtype={"shot_id": str, "game_id": str, "game_event_id": str})
     if "shot_id" not in frame or frame.shot_id.isna().any() or frame.shot_id.duplicated().any():
         raise ValueError(f"Invalid or duplicate shot IDs in {path}")
@@ -163,6 +167,9 @@ def reconcile(v1_manifest, v1_audit, v2_manifest, v2_audit, *, reviews=None, thr
 
 
 def run(v1_dir: Path, v2_dir: Path, output: Path, reviews: Path | None = None, threshold: int = 5):
+    """Reconcile the v1 and v2 proposals (agreement within ``threshold`` frames) into a v3 review
+    manifest; write it, an audit and a summary to the new folder ``output``.
+    """
     v1_dir, v2_dir, output = Path(v1_dir), Path(v2_dir), Path(output)
     if output.exists():
         raise FileExistsError(f"Output exists: {output}; choose a new directory")
@@ -198,6 +205,7 @@ def run(v1_dir: Path, v2_dir: Path, output: Path, reviews: Path | None = None, t
 
 
 def main():
+    """Command-line entry point; see the module docstring for usage."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--v1-dir", type=Path, required=True)
     p.add_argument("--v2-dir", type=Path, required=True)

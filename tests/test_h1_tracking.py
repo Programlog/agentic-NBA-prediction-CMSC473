@@ -1,3 +1,5 @@
+"""Unit tests for scripts/h1_tracking.py tracking features on synthetic BasketEvent clips."""
+
 import numpy as np
 import pytest
 

@@ -1,3 +1,5 @@
+"""Unit tests for scripts/sportvu_ceiling.py release detection on a synthetic SportVU timeline."""
+
 import numpy as np
 import pytest
 

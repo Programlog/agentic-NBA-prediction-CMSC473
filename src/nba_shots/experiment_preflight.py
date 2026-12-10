@@ -1,4 +1,14 @@
-"""Read-only checks before running an NBA LLM experiment."""
+"""Read-only readiness checks before launching an NBA LLM experiment.
+
+``preflight`` confirms the shots file, the requested split and sample size, that the output
+directory is new, and that the local Ollama server has the model, then reports the exact shot
+selection the run would use. It writes no files and runs no inference.
+
+Usage::
+
+    uv run python -m nba_shots.experiment_preflight --shots cohort/shots.parquet
+        --output artifacts/llm_run --limit 30 --games 10
+"""
 
 from __future__ import annotations
 
@@ -106,6 +116,7 @@ def preflight(
 
 
 def main() -> None:
+    """Command-line entry point; prints the preflight result as JSON."""
     parser = argparse.ArgumentParser(
         description="Check NBA LLM experiment readiness without running inference"
     )
