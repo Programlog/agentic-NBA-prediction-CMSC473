@@ -18,14 +18,14 @@ uv sync --frozen                       # core deps
 uv sync --frozen --all-extras          # + vision (ultralytics, opencv, nba_api, huggingface_hub) and agents (crewai, pydantic)
 uv run --frozen --all-extras python -m pytest -q            # full suite (needs extras)
 uv run --frozen --all-extras python -m pytest tests/test_models.py::test_name -q   # single test
-uv run --frozen ruff check src tests
-uv run --frozen ruff format --check src tests               # line length 100, rules E/F/I
+uv run --frozen ruff check
+uv run --frozen ruff format --check   # line length 100, rules E/F/I/D100/D104
 uv run --frozen nba-shots --help       # CLI (entry point nba_shots.cli:main)
 ```
 
 Use `python -m pytest`, not bare `pytest`: several tests import `scripts.<name>`, which only
-resolves when the repo root is on `sys.path`. Ruff currently reports pre-existing errors in some
-H1 tracking modules and tests that came from `main`; check only the files you touched.
+resolves when the repo root is on `sys.path`. `ruff check`, `ruff format --check` and the test
+suite are clean repo-wide (no warnings); keep them that way.
 
 If `ModuleNotFoundError: nba_shots` appears intermittently, prefix commands with `PYTHONPATH=src`
 (see `docs/troubleshooting.md`; the `.venv` `.pth` file can get a hidden flag).
@@ -85,6 +85,9 @@ they take a cohort directory as `sys.argv[1]`. `reports/` holds committed run ou
 - H1 changes are preregistered: the plan and decision rule are written in `docs/` *before* running
   (see `docs/h1_improvement_round.md`), and every result is logged in `docs/h1_experiments.md`,
   kept or not. Follow that pattern for new rounds.
+- Hash-pinned files must stay byte-identical, comments included: `src/nba_shots/agents.py`,
+  `basketevent.py`, `release_audit.py` and everything under `experiments/`. Committed results
+  store their SHA-256; change them only through a new preregistered round.
 - On 2025-26 data, defender distance, shot clock, dribbles, and touch time are always empty — leave
   them missing rather than inventing values.
 
