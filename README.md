@@ -164,7 +164,7 @@ files. To extend the code, see the [user guide](docs/USER_GUIDE.md#10-extending-
 ## More documentation
 
 - [User guide](docs/USER_GUIDE.md): install, commands, configuration, testing and extending.
-- [Project goals](docs/PRD.md), [technical reference](docs/SPEC.md),
+- [Annotated proposal (PDF)](docs/proposal_annotated.pdf), [project goals](docs/PRD.md), [technical reference](docs/SPEC.md),
   [remaining work](docs/roadmap.md).
 - [Proposal completion](docs/proposal_completion_audit.md) and
   [what the results support](docs/final_research_claim_audit.md).
