@@ -40,6 +40,7 @@ def xywh_to_xyxy(box, frame_width: int, frame_height: int):
 
 
 def role_at_frame(data: dict, role: str, frame: int, width: int, height: int):
+    """The role's BasketEvent box at ``frame`` as pixel ``[x1, y1, x2, y2]``, or None."""
     if role not in data or not isinstance(data[role], dict):
         return None
     trajectory = data[role].get("trajectory")
@@ -63,6 +64,7 @@ def source_role_for_shot(report: pd.DataFrame, shot_id: str, source_json: str) -
 
 
 def resolve_clip(manifest_path: Path, path: str) -> Path:
+    """Resolve a clip path relative to the manifest's folder."""
     clip = Path(path)
     return (clip if clip.is_absolute() else manifest_path.parent / clip).resolve()
 
@@ -77,6 +79,9 @@ def draw(
     side: str | None,
     shot_id: str,
 ):
+    """Return a copy of ``frame`` with the shooter/defender boxes, frame number, chosen release and
+    key help drawn on it.
+    """
     import cv2
 
     canvas = frame.copy()
@@ -135,6 +140,12 @@ def draw(
 
 
 def annotate_one(row: dict, manifest_path: Path, report: pd.DataFrame, root: Path):
+    """Interactively annotate one shot: step through its clip, then confirm the release frame,
+    shooter side and defender.
+
+    Returns ``("saved", record)``, ``("skipped", {})`` or ``("quit", {})``. Raises if the clip is
+    missing or the stored shooter role is not a shot event.
+    """
     import cv2
 
     shot_id = str(row["shot_id"])
@@ -252,6 +263,10 @@ def annotate_one(row: dict, manifest_path: Path, report: pd.DataFrame, root: Pat
 
 
 def run(manifest: Path, output: Path, root: Path, limit: int | None, start_index: int) -> None:
+    """Annotate manifest rows in order and save progress to ``output`` after every shot.
+
+    ``output`` must be a new file, different from ``manifest``.
+    """
     if output.resolve() == manifest.resolve():
         raise ValueError("Output must differ from input manifest")
     if output.exists():
@@ -298,6 +313,7 @@ def run(manifest: Path, output: Path, root: Path, limit: int | None, start_index
 
 
 def main():
+    """Command-line entry point; see the module docstring for usage."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

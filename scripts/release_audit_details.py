@@ -1,4 +1,13 @@
-"""Render manually chosen review windows; this helper never reads detector outputs."""
+"""Render manually chosen review windows as contact sheets; never reads detector outputs.
+
+Each window is ``[index, start, stop, crop]``: the review-index position of the shot, an
+inclusive frame range and a PIL crop box. The sheet is saved next to the shot's frames and
+logged to ``blind/windows.jsonl``.
+
+Usage::
+
+    uv run python scripts/release_audit_details.py --windows '[[3, 40, 55, [0, 0, 640, 720]]]'
+"""
 
 import argparse
 import json
@@ -11,6 +20,7 @@ from nba_shots.release_audit import render_frames
 
 
 def details(index, start, stop, crop, audit="data/release_audit_50"):
+    """Render frames ``start``-``stop`` of review item ``index`` into a 4-column contact sheet."""
     root = Path(audit)
     rows = json.loads((root / "blind/review_index.json").read_text())
     shot = rows[index]["shot_id"]

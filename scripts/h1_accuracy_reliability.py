@@ -55,6 +55,9 @@ def reliability(rows: pd.DataFrame, bins: int = BINS) -> list[dict]:
 
 
 def main(out: Path) -> None:
+    """Recompute the saved H1 test scores (stopping on any mismatch with the published values), then
+    write accuracy, a reliability diagram and a summary to the new folder ``out``.
+    """
     if out.exists() and any(out.iterdir()):
         raise ValueError(f"{out} is not empty; choose a new output directory")
     out.mkdir(parents=True, exist_ok=True)

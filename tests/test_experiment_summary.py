@@ -8,11 +8,17 @@ Run from the repository root:
 """
 
 import json
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
 
-from nba_shots.experiment_summary import summarize_experiment
+from nba_shots.experiment_summary import (
+    condition_summary,
+    prediction_provenance,
+    summarize_experiment,
+    summary_markdown,
+)
 
 
 def make_experiment(tmp_path, *, failed=False, cached=False):
@@ -566,3 +572,131 @@ def test_summary_cli_rejects_counts_without_acceptance(monkeypatch, capsys):
 
     assert exc.value.code == 2
     assert "--shots and --games require --require-accepted" in (capsys.readouterr().err)
+
+
+# ---------------------------------------------------------------------------------------------
+# Unit tests for the per-prediction, per-condition and Markdown helpers.
+# ---------------------------------------------------------------------------------------------
+
+
+def prediction_row(**overrides):
+    values = {
+        "shot_id": "s1",
+        "game_id": "g1",
+        "cohort": "c",
+        "split": "validation",
+        "model": "llm_single",
+        "status": "ok",
+        "cached": False,
+        "calls": 1,
+        "prompt_tokens": 10,
+        "completion_tokens": 5,
+        "runtime_seconds": 2.0,
+    }
+    return SimpleNamespace(**{**values, **overrides})
+
+
+SELECTED = pd.Series({"game_id": "g1", "cohort": "c", "split": "validation"})
+
+
+def matching_trace(**result):
+    calls = [{"prompt_tokens": 10, "completion_tokens": 5}]
+    return {"result": {"status": "ok", "runtime_seconds": 2.0, **result}, "calls": calls}
+
+
+def test_prediction_provenance_records_fresh_trace_costs():
+    record = prediction_provenance(prediction_row(), SELECTED, matching_trace())
+    assert record["cost_provenance"] == "fresh_trace"
+    assert record["original_calls_verified"] == 1
+    assert record["original_prompt_tokens_verified"] == 10
+    assert record["original_runtime_seconds_verified"] == 2.0
+
+
+def test_prediction_provenance_marks_cached_original_cost_unknown():
+    row = prediction_row(cached=True, calls=0, prompt_tokens=0, completion_tokens=0)
+    trace = {"result": {"status": "ok", "runtime_seconds": 2.0}, "calls": []}
+    record = prediction_provenance(row, SELECTED, trace)
+    assert record["cost_provenance"] == "cached_original_unknown"
+    assert record["original_calls_verified"] is None
+
+
+@pytest.mark.parametrize(
+    ("row", "trace", "message"),
+    [
+        (prediction_row(game_id="other"), matching_trace(), "metadata differs"),
+        (prediction_row(status="error"), matching_trace(), "disagrees with prediction"),
+        (prediction_row(calls=2), matching_trace(), "call count"),
+        (prediction_row(prompt_tokens=11), matching_trace(), "prompt_tokens differs"),
+        (prediction_row(runtime_seconds=9.0), matching_trace(), "runtime differs"),
+    ],
+)
+def test_prediction_provenance_rejects_disagreements(row, trace, message):
+    with pytest.raises(ValueError, match=message):
+        prediction_provenance(row, SELECTED, trace)
+
+
+def test_condition_summary_totals_costs_for_one_condition():
+    predictions = pd.DataFrame(
+        {
+            "model": ["a", "a", "b"],
+            "cohort": "c",
+            "split": "validation",
+            "calls": [1, 2, 7],
+            "prompt_tokens": [10, 20, 70],
+            "completion_tokens": [1, 2, 7],
+            "runtime_seconds": [1.0, 2.0, 7.0],
+        }
+    )
+    provenance = pd.DataFrame(
+        {
+            "condition": ["a", "a", "b"],
+            "cohort": "c",
+            "split": "validation",
+            "cached": [False, True, False],
+            "original_prompt_tokens_verified": [10, None, 70],
+            "original_completion_tokens_verified": [1, None, 7],
+        }
+    )
+    metric = {
+        "model": "a",
+        "cohort": "c",
+        "split": "validation",
+        "n_total": 2,
+        "n_scored": 2,
+        "n_failed": 0,
+        "coverage": 1.0,
+        "brier_score": 0.2,
+        "log_loss": 0.6,
+        "roc_auc": None,
+        "accuracy": 0.5,
+    }
+    summary = condition_summary(metric, predictions, provenance)
+    assert (summary["calls_this_run"], summary["total_tokens_this_run"]) == (3, 33)
+    assert summary["runtime_seconds_this_run"] == pytest.approx(3.0)
+    assert (summary["cache_hits"], summary["fresh_predictions"]) == (1, 1)
+    assert summary["original_cost_complete"] is False
+    assert summary["verified_original_tokens"] is None
+    assert summary["unknown_original_costs"] == 1
+
+
+def test_summary_markdown_has_one_table_row_per_condition():
+    audit = {
+        "model": "m",
+        "prompt_version": "v1",
+        "split": "validation",
+        "registered_shots": 4,
+        "games": 2,
+    }
+    item = {
+        "condition": "llm_single",
+        "shots_succeeded": 3,
+        "shots_attempted": 4,
+        "brier_score": 0.21234,
+        "log_loss": None,
+        "calls_this_run": 4,
+        "total_tokens_this_run": 100,
+        "runtime_seconds_this_run": 12.34,
+    }
+    lines = summary_markdown(audit, [item])
+    assert "Registered shots: 4" in lines
+    assert "| llm_single | 3 / 4 | 0.2123 | N/A | 4 | 100 | 12.3 |" in lines

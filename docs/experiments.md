@@ -1,86 +1,84 @@
 # Experiment Execution Guide
 
-**Updated November 30, 2026:** this guide explains the original video and pose workflow.
-H1, H2, the matched-input comparison, pose, and player-skill studies already have results.
-See the [phase checklist](phases.md) for what is complete and what remains.
+Step-by-step guide to the original video and pose workflow: Kaggle baseline → video cohort →
+annotation → pose features → models → LLM conditions → report.
 
-For frozen H1 use its [recorded protocol and implementation](h1_test_protocol.md) (`15f6eea`);
-for frozen H2 use [its reproduction instructions](../experiments/h2/02_final_test_100/README.md)
-at `64ee854`. Later studies use their own protocols in the [H2 index](../experiments/h2/README.md).
-Reproduce each study in a separate checkout and fresh output folder. Keep previously scored
-test games out of tuning. Checking saved scores is a smaller task than downloading data and
-rerunning inference; the [verification record](final_reproducibility_audit.md#current-readiness-check-november-30-2026)
-explains which checks were run.
+> **Updated November 30, 2026.** H1, H2, the matched-input comparison, pose and player-skill
+> studies already have results; see the [phase checklist](phases.md). To **reproduce a frozen
+> study**, don't use this guide. Use its own instructions instead:
+>
+> - H1: [recorded protocol and implementation](h1_test_protocol.md) (`15f6eea`)
+> - H2: [reproduction instructions](../experiments/h2/02_final_test_100/README.md) (`64ee854`)
+> - Later studies: their protocols in the [H2 index](../experiments/h2/README.md)
+>
+> The [verification record](final_reproducibility_audit.md#current-readiness-check-november-30-2026)
+> lists which checks were run. Checking saved scores is much smaller than redownloading data and
+> rerunning inference.
 
-Run commands from the repository root with Python 3.11 or 3.12. Use new output
-folders for each experiment; source snapshots, frozen splits, and completed runs
-must not be overwritten. Generated data and artifacts are ignored by Git.
+**Ground rules for every step:**
+
+- Run from the repository root with Python 3.11 or 3.12.
+- Use a new output folder for each run, and a separate checkout per reproduced study.
+- Never overwrite source snapshots, frozen splits or finished runs.
+- Keep previously scored test games out of tuning.
+- Generated data and artifacts are not in Git.
 
 ## 1. Environment
 
 ```bash
 uv sync --frozen --all-extras
-# macOS: required by XGBoost
-brew install libomp
+brew install libomp   # macOS only; XGBoost needs it
 ```
 
-Vision dependencies include OpenCV and Ultralytics. The first YOLO invocation may
-download `yolo11n-pose.pt`; use the same weights for annotation and extraction.
+The first YOLO run may download `yolo11n-pose.pt`. Use the same weights for annotation and
+extraction.
 
 ## 2. Kaggle tabular baseline
 
 ```bash
 uv run --frozen nba-shots baseline --output artifacts/baseline_run1
-# To use a local CSV instead, add: --input path/to/shot_logs.csv
-```
+# Local CSV instead of download: add --input path/to/shot_logs.csv
 
-This saves prepared data and chronological splits under `prepared/`, and fitted
-models, validation predictions, metrics, and calibration plots under `models/`.
-Only validation data is evaluated. The default configuration excludes player
-history; enable it deliberately and consistently if it is part of the experiment.
-
-Generate a baseline-only report:
-
-```bash
 uv run --frozen nba-shots report \
   --predictions artifacts/baseline_run1/models/validation_predictions.csv \
   --output reports/baseline_run1
 ```
 
-The report is `reports/baseline_run1/report.md`. Kaggle results are a separate
-benchmark; they cannot establish the effect of adding CV to a recent-season cohort.
+- `prepared/` holds data and chronological splits; `models/` holds fitted models, validation
+  predictions, metrics and calibration plots. Only validation is scored.
+- Player history is **off** by default. If your experiment uses it, turn it on deliberately and
+  keep it on throughout.
+- The report is `reports/baseline_run1/report.md`. Kaggle results are a separate benchmark:
+  they cannot show the effect of adding CV to a recent-season cohort.
 
 ## 3. Register the video cohort before annotation
 
-The paths below describe the historical example layout, not guaranteed local data. If a source snapshot, manifest,
-or prepared cohort already exists, reuse it and skip its creation command. For a
-new experiment, choose new paths consistently throughout this guide.
+The paths below are a historical example layout, not data you're guaranteed to have. If a
+snapshot, manifest or cohort already exists, reuse it and skip its step. For a new experiment,
+pick new paths and use them consistently.
 
-### Collect source shot records
+### 3a. Collect source shot records
 
 ```bash
-uv run --frozen nba-shots collect-recent \
-  --season 2025-26 --output data/raw/nba_2025_26
+uv run --frozen nba-shots collect-recent --season 2025-26 --output data/raw/nba_2025_26
 ```
 
-Inspect `source.json`, date coverage, game count, and `possible_row_cap` before
-selecting a cohort. A source snapshot is not confirmation of full-season coverage.
-The recent source lacks shot clock, defender distance, dribbles, and touch time;
-these remain missing rather than being invented.
+- Check `source.json`, date coverage, game count and `possible_row_cap` before choosing a
+  cohort. A snapshot does not prove the season is complete.
+- This source has no shot clock, defender distance, dribbles or touch time. Leave them missing.
 
-### Select shots without selecting on outcomes
+### 3b. Select shots without looking at outcomes
 
 ```bash
 uv run --frozen nba-shots make-manifest \
   --shots data/raw/nba_2025_26/shots.parquet \
-  --output data/video/manifest.csv \
-  --games 30 --shots-per-game 35
+  --output data/video/manifest.csv --games 30 --shots-per-game 35
 ```
 
-Keep the selection audit and registered shot IDs, including unavailable clips and
-failed pose extractions. Do not replace failures with convenient made/missed shots.
+Keep the selection audit and every registered shot ID, including unavailable clips and failed
+pose extractions. Never swap a failure for a convenient made or missed shot.
 
-### Freeze the cohort and chronological splits
+### 3c. Freeze the cohort and splits
 
 ```bash
 uv run --frozen nba-shots prepare-cohort \
@@ -89,125 +87,112 @@ uv run --frozen nba-shots prepare-cohort \
   --output data/processed/video_cohort
 ```
 
-Use `data/processed/video_cohort/shots.parquet` for training and LLM inference.
-The raw source table has no split assignments and is rejected by those commands.
-Review `splits.json`: small held-out game counts limit statistical conclusions.
-If enabling player history, supply the chosen config here with `--config`; training
-loads the saved cohort config automatically. Freeze this choice before evaluation.
+- Train and run LLMs on `data/processed/video_cohort/shots.parquet`. The raw table has no
+  splits, so those commands reject it.
+- Review `splits.json`: few held-out games means weak statistical conclusions.
+- To use player history, pass the config here with `--config`. Training reloads the saved
+  cohort config. Decide this before any evaluation.
 
-## 4. Retrieve, annotate, and extract
+## 4. Retrieve, annotate and extract
 
-### Attempt retrieval
+### 4a. Download clips
 
 ```bash
 uv run --frozen nba-shots fetch-videos \
-  --manifest data/video/manifest.csv \
-  --output data/video/clips --limit 50
+  --manifest data/video/manifest.csv --output data/video/clips --limit 50
 ```
 
-`--limit` processes the first N manifest rows; repeating the same limit retries
-those rows rather than advancing to another batch. Inspect `retrieval.jsonl` and
-manually verify every downloaded clip against its game/event. A valid MP4 may be a
-placeholder. Empty video URLs are retrieval failures, not usable footage.
+- `--limit N` processes the first N manifest rows. Rerunning with the same N retries those rows;
+  it does not move on to the next batch.
+- Check `retrieval.jsonl`, and watch every clip to confirm its game and play. A valid MP4 can
+  still be a placeholder. An empty video URL is a failure, not usable footage.
+- **Clips you found by hand:** either set `clip_path` in the manifest (relative to the
+  manifest's folder, or absolute), or save the MP4 in the clips folder as the shot ID with `:`
+  replaced by `_` (e.g. `nba_0022500004_163.mp4`). Leave shot IDs and retrieval logs unchanged.
 
-For manually indexed clips, record a verified `clip_path` in the manifest,
-relative to the manifest's folder or absolute. Alternatively, place MP4s in the
-clips folder named by shot ID with colons replaced by underscores, for example
-`nba_0022500004_163.mp4`. Keep the shot IDs and retrieval evidence unchanged.
-
-### Annotate exact release frames
+### 4b. Mark the release frame
 
 ```bash
-uv run --frozen nba-shots annotate \
-  --manifest data/video/manifest.csv --videos data/video/clips
+uv run --frozen nba-shots annotate --manifest data/video/manifest.csv --videos data/video/clips
 ```
 
-Playback is for finding the release region. Pause and use the frame controls to
-inspect the exact server-decoded frame, then press **R** to mark it and run YOLO.
-Click the detected shooter box and, when visible, the contest defender box; choose
-the shooting hand and press **S** to save. Frame indices are zero-based. The tool
-uses clip metadata rather than assuming 30 FPS; the decoded still is the authority
-for frame selection, including clips whose browser playback timing differs.
+| Step | Action |
+| --- | --- |
+| 1 | Play the clip to find roughly where the release happens |
+| 2 | Pause and step frame by frame; the decoded still is the authority, not browser playback |
+| 3 | Press **R** on the release frame; this runs YOLO |
+| 4 | Click the shooter's box, and the contesting defender's box if visible |
+| 5 | Choose the shooting hand and press **S** to save |
 
-Saving also persists the resolved clip path relative to the manifest, so extraction
-can find automatically discovered clips. Reopen a saved annotation and verify its
-frame and boxes before starting a batch. Changing frames clears boxes to prevent
-assignments from a different frame being saved. Keep annotation to release-time
-measurements; do not enter outcome or post-release trajectory information.
+- Frame numbers start at 0. The tool reads each clip's real frame rate rather than assuming
+  30 FPS.
+- Changing frames clears the boxes, so boxes from one frame can't be saved on another.
+- Saving also stores the clip path relative to the manifest, so extraction finds clips that were
+  located automatically.
+- Before a batch, reopen one saved annotation and check its frame and boxes.
+- Record only release-time measurements. Never enter the outcome or the ball's flight.
 
-### Extract and inspect pose features
+### 4c. Extract and check pose features
 
 ```bash
-uv run --frozen nba-shots extract-cv \
-  --manifest data/video/manifest.csv --output data/video/cv_run1
+uv run --frozen nba-shots extract-cv --manifest data/video/manifest.csv --output data/video/cv_run1
 ```
 
-Inspect `extraction.json`, `cv_features.parquet`, and `audit_frames/`. Confirm the
-correct frame and player identities, and report complete/partial/failed coverage.
-Rows with missing clips, annotations, or keypoints remain in the feature table.
-The first 50 manifest rows are eligible for saved overlays when extraction succeeds.
-Do not interpret an all-missing CV table as a completed vision experiment. These
-features are 2D pose proxies, not physical release angles, heights, or ball spin.
+- Check `extraction.json`, `cv_features.parquet` and `audit_frames/`. Confirm the frame and
+  player identities, and report complete, partial and failed coverage.
+- Rows with missing clips, annotations or keypoints stay in the table. Saved overlays cover up
+  to the first 50 manifest rows that succeed.
+- An all-missing table is not a finished vision experiment.
+- These are 2D pose estimates, not physical release angles, heights or ball spin.
 
 ## 5. Train matched tabular and CV models
 
-After the pilot confirms usable features, train both conditions in one run:
+Once the pilot shows usable features, train both conditions in one run:
 
 ```bash
 uv run --frozen nba-shots train \
   --shots data/processed/video_cohort/shots.parquet \
   --cv data/video/cv_run1/cv_features.parquet \
   --output artifacts/video_run1/models
-```
 
-This fits constant, logistic regression, `xgboost`, and `xgboost_cv` models on the
-same training shots and scores the same validation shots. The CV table must cover
-every registered shot, including failures. Inspect coverage and calibration plots.
-
-Compare the two XGBoost conditions using this run's predictions:
-
-```bash
 uv run --frozen nba-shots compare \
   --predictions artifacts/video_run1/models/validation_predictions.csv \
   --baseline xgboost --candidate xgboost_cv \
   --output artifacts/video_run1/comparison_xgboost_cv.json
 ```
 
-Negative Brier difference favors CV. An interval spanning zero does not establish
-improvement. Report the held-out game count as well as the shot count.
+- `train` fits constant, logistic regression, `xgboost` and `xgboost_cv` on the same training
+  shots and scores the same validation shots.
+- The CV table must cover every registered shot, failures included.
+- In `compare`, a negative Brier difference favors CV. An interval that includes zero does not
+  show improvement. Report the number of held-out games as well as shots.
 
 ## 6. Run local LLM conditions
-
-Start Ollama locally and install the exact configured model:
 
 ```bash
 ollama pull qwen3:4b-instruct
 ollama list
-```
 
-Run one-call single-agent, four-call single-agent, and four-call multi-agent
-conditions on a deterministic selection of validation shots:
-
-```bash
 uv run --frozen nba-shots predict-llm \
   --shots data/processed/video_cohort/shots.parquet \
   --cv data/video/cv_run1/cv_features.parquet \
-  --output artifacts/agent_eval_run1 --limit 100 \
-  --model qwen3:4b-instruct
+  --output artifacts/agent_eval_run1 --limit 100 --model qwen3:4b-instruct
 ```
 
-Start with a small `--limit` to verify actual inference, probabilities, call counts,
-and failure coverage. For a tabular-only pilot, omit `--cv` and use a separate output
-directory. Prepared Kaggle data also supports a separate tabular pilot. Agent tests
-with deterministic fake responses are not experimental LLM results.
+This runs three conditions on a fixed selection of validation shots: one-call single agent,
+four-call single agent and four-call multi-agent.
 
-Preserve `experiment.json`, `selection.csv`, caches, traces, predictions, and metrics.
-Different models, inputs, prompts, or inference settings require a new directory.
+- Start with a small `--limit` to check that inference, probabilities, call counts and failure
+  coverage look right.
+- For a tabular-only pilot, drop `--cv` and use a separate output folder. Prepared Kaggle data
+  also works for a tabular pilot.
+- Tests with fake LLM responses are not experimental results.
+- Keep `experiment.json`, `selection.csv`, caches, traces, predictions and metrics. A different
+  model, input, prompt or inference setting needs a new folder.
 
-## 7. Report matching evaluation shots
+## 7. Report on matching shots
 
-Because the LLM run may select fewer validation shots, explicitly align model
-predictions to its saved selection before comparing all conditions:
+The LLM run may cover fewer shots, so align every model to its saved selection:
 
 ```bash
 uv run --frozen nba-shots report \
@@ -218,19 +203,20 @@ uv run --frozen nba-shots report \
   --output reports/video_agent_run1
 ```
 
-Read `report.md`, `paired_comparisons.json`, and `selection_audit.json`. Compare the
-budget-matched single-agent and multi-agent conditions as well as one-call versus
-multi-agent. Failed predictions must be resolved or reported; paired comparisons
-reject incomplete coverage. Interpret tabular-versus-agent results only with their
-supplied feature sets documented (the default tabular config excludes player history).
+- Read `report.md`, `paired_comparisons.json` and `selection_audit.json`.
+- Compare multi-agent with **both** the budget-matched single agent and the one-call agent.
+- Paired comparisons reject incomplete coverage, so resolve or report failed predictions.
+- When comparing tabular models with agents, state each one's feature set. The default tabular
+  config excludes player history.
 
 ## 8. Final evaluation
 
-Keep test sets unused during development. Freeze configurations, features, prompts,
-model identity, and evaluation selection before explicitly running test evaluation
-with `--split test --final`. Save test results separately from validation findings.
+Leave the test split unused during development. Before the single test run with
+`--split test --final`, freeze configs, features, prompts, model identity and evaluation
+selection. Save test results apart from validation results.
 
-The frozen held-out LLM comparison (RQ2) is specified in
-[`experiments/h2/02_final_test_100/protocol.md`](../experiments/h2/02_final_test_100/protocol.md) and run with
-`experiments/h2/02_final_test_100/run_llm_final.sh` (at commit `64ee854`, where it was `scripts/run_llm_final.sh`), which checks the freeze, smoke-tests on validation,
-runs the test split once with `--final`, and bundles the artifacts.
+The frozen LLM test (RQ2) is specified in
+[`experiments/h2/02_final_test_100/protocol.md`](../experiments/h2/02_final_test_100/protocol.md).
+It runs with `experiments/h2/02_final_test_100/run_llm_final.sh` (at commit `64ee854` it was
+`scripts/run_llm_final.sh`). The script checks the freeze, smoke-tests on validation, runs the
+test split once with `--final` and bundles the artifacts.

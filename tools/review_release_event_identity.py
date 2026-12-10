@@ -96,7 +96,11 @@ def extract_event_identity(clip):
 
 
 def build_worksheet(manifest, json_root):
-    """Build one pending identity-review row per manifest video."""
+    """Build a blank identity-review worksheet, one row per manifest video.
+
+    Each row is pre-filled by ``extract_event_identity`` from the clip's BasketEvent JSON. Raises
+    ValueError on a duplicate video or a non-object JSON, FileNotFoundError if a JSON is missing.
+    """
     rows = []
     seen = set()
 
@@ -180,7 +184,7 @@ def write_worksheet(path, rows):
 
 
 def main():
-    """Create a new worksheet or validate an existing one."""
+    """Command-line entry point: build a worksheet, or ``--validate`` an edited one."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--json-root", type=Path)

@@ -1,12 +1,13 @@
-"""Create reproducible, auditable NBA shot selection manifests.
+"""Reproducible, outcome-blind shot selection manifests for LLM evaluation.
 
-Reuses the runner’s balanced sampling algorithm within a validation or test
-split. Writes an identifier-only CSV and companion .selection.json audit
-with sampling parameters and file hashes.
+``create_selection_manifest`` picks ``limit`` shots spread over ``games`` games of one split with
+the same seeded algorithm the LLM runner uses (``agents.select_evaluation_rows``). It writes only
+identifiers (never outcomes) to a CSV plus a ``.selection.json`` audit, and never overwrites.
 
-Usage (from an installed project environment):
-    python -m nba_shots.sampling --help
-    python -m nba_shots.sampling --shots SHOTS.parquet --output SELECTION.csv
+Usage::
+
+    uv run python -m nba_shots.sampling --shots cohort/shots.parquet
+        --output selections/val30.csv --limit 30 --games 10
 """
 
 from __future__ import annotations
@@ -133,7 +134,7 @@ def create_selection_manifest(
 
 
 def main() -> None:
-    """Create a balanced selection manifest from CLI arguments."""
+    """Command-line entry point; prints the selection audit as JSON."""
     parser = argparse.ArgumentParser(description="Create a balanced NBA shot selection manifest")
 
     parser.add_argument(

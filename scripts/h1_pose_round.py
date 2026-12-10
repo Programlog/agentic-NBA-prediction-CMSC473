@@ -72,6 +72,7 @@ def video_shots() -> pd.DataFrame:
 
 
 def extract(limit: int | None) -> None:
+    """Run YOLO pose on every video shot (optionally the first ``limit``), keeping keypoints."""
     WORK.mkdir(parents=True, exist_ok=True)
     sample = WORK / "sample.txt"
     sample.write_text("\n".join(sorted(video_shots().shot_id)) + "\n")
@@ -132,6 +133,9 @@ def pose_features(keypoints) -> dict:
 
 
 def pose_table(video: pd.DataFrame) -> pd.DataFrame:
+    """One row per video shot with its pose status and pose features; unmeasured shots stay NaN with
+    an explicit status.
+    """
     rows = [json.loads(line) for line in (WORK / "pose.jsonl").read_text().splitlines() if line]
     log = pd.DataFrame(rows).drop_duplicates("shot_id", keep="last")
     log = video[["shot_id"]].merge(log, on="shot_id", how="left", validate="one_to_one")
@@ -148,6 +152,9 @@ def pose_table(video: pd.DataFrame) -> pd.DataFrame:
 
 
 def cv() -> None:
+    """Cross-validate models with and without the pose features over all seeds and write the pose
+    features, seed-averaged predictions and summary to ``REPORT``.
+    """
     video = video_shots()
     pose = pose_table(video)
     coverage = pose.pose_status.value_counts().to_dict()

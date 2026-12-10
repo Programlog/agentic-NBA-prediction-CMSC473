@@ -301,7 +301,9 @@ def audit(download_path: Path, review_path: Path) -> dict:
 
 
 def main() -> None:
-    """Audit the two CSV reports and write a JSON consistency summary."""
+    """Cross-check the download and review records and write a JSON summary; exits with status 1 if
+    any record is inconsistent.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument("--downloads", type=Path, required=True)
     parser.add_argument("--reviews", type=Path, required=True)

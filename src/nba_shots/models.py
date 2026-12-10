@@ -1,4 +1,23 @@
-"""Train-only preprocessing and persisted probability baselines."""
+"""Tabular baselines (constant, logistic regression, XGBoost) plus an extra-feature model.
+
+All preprocessing (median imputation with missing-value indicators, scaling, one-hot encoding)
+lives inside each scikit-learn pipeline, so it is fit on training rows only.
+
+Entry points:
+
+- ``train_baselines``: fit on the train split, score validation (``nba-shots train``).
+- ``cross_validate``: date-blocked folds over train+validation (``nba-shots cross-validate``).
+- ``evaluate_run``: score saved models on validation, or on test with ``final=True``.
+
+Passing a pose or box feature table (``--cv``) adds ``xgboost_cv`` or ``xgboost_boxes``, scored
+on exactly the same shots as the other models so comparisons stay paired.
+
+Usage::
+
+    uv run nba-shots train --shots data/processed/kaggle/shots.parquet --output artifacts/run1
+    uv run nba-shots cross-validate --shots cohort/shots.parquet --cv cohort/boxes.parquet
+        --output artifacts/cv1 --forward
+"""
 
 from __future__ import annotations
 
@@ -32,6 +51,15 @@ from .evaluation import write_scores
 
 
 def feature_columns(config: dict, extra: str | None = None) -> tuple[list[str], list[str]]:
+    """Return ``(numeric, categorical)`` feature names for a model.
+
+    Args:
+        config: Validated configuration (see ``common.load_config``).
+        extra: ``None`` for tabular models, or ``"cv"``/``"boxes"`` to append that feature set
+            (or the ``extra_features`` subset named in the config).
+
+    Raises ValueError if the result is empty, duplicated or outside the pre-release allowlist.
+    """
     numeric = list(config["numeric_features"])
     categorical = list(config["categorical_features"])
     if config["include_player_history"]:
@@ -49,6 +77,11 @@ def feature_columns(config: dict, extra: str | None = None) -> tuple[list[str], 
 
 
 def make_pipeline(model: str, config: dict, extra: str | None = None) -> Pipeline:
+    """Build an unfitted preprocessing + estimator pipeline.
+
+    ``model`` is ``constant``, ``logistic_regression``, ``xgboost`` or ``xgboost_<extra>``; any
+    other name raises ValueError. Columns not named by ``feature_columns`` are dropped.
+    """
     numeric, categorical = feature_columns(config, extra)
     numeric_steps = [
         ("impute", SimpleImputer(strategy="median", add_indicator=True, keep_empty_features=True))
@@ -91,6 +124,10 @@ def make_pipeline(model: str, config: dict, extra: str | None = None) -> Pipelin
 
 
 def validate_splits(shots: pd.DataFrame) -> None:
+    """Check that a prepared table has three nonempty, strictly chronological splits.
+
+    No game or date may appear in more than one split. Raises ValueError otherwise.
+    """
     validate_shots(shots)
     if "split" not in shots or not shots["split"].isin(["train", "validation", "test"]).all():
         raise ValueError("Prepared data must have train/validation/test assignments")
@@ -160,6 +197,10 @@ def extra_kind(table: pd.DataFrame) -> str:
 
 
 def prediction_frame(rows: pd.DataFrame, model: str, probabilities) -> pd.DataFrame:
+    """Return predictions for ``rows`` in the shared prediction schema (``PREDICTION_COLUMNS``).
+
+    Every row gets ``model``, ``p_make`` and ``status="ok"``.
+    """
     result = rows[["shot_id", "game_id", "cohort", "split", "y_true"]].copy()
     result["model"] = model
     result["p_make"] = np.asarray(probabilities, dtype=float)
@@ -170,6 +211,15 @@ def prediction_frame(rows: pd.DataFrame, model: str, probabilities) -> pd.DataFr
 def train_baselines(
     shots_path: str | Path, output_dir: str | Path, config: dict, cv_path: str | Path | None = None
 ) -> list[dict]:
+    """Fit every baseline on training shots and score the validation split.
+
+    Writes one ``<model>.joblib`` per model, ``validation_predictions.csv``, metrics and calibration
+    plots, and ``run.json`` (config, environment and input hashes) to a new, empty ``output_dir``.
+    The test split is never scored here.
+
+    Returns:
+        The validation metrics, one dict per model (see ``evaluation.score_predictions``).
+    """
     shots_path, output_dir = Path(shots_path), Path(output_dir)
     if output_dir.exists() and any(output_dir.iterdir()):
         raise ValueError(f"Run directory is not empty: {output_dir}; choose a new run")
@@ -300,6 +350,14 @@ def cross_validate(
 def evaluate_run(
     run_dir: str | Path, shots_path: str | Path, split="validation", final=False
 ) -> list[dict]:
+    """Score the saved models of ``run_dir`` on one split without refitting.
+
+    Refuses ``split="test"`` unless ``final`` is set, and refuses data or feature files whose
+    SHA-256 differs from the one recorded at training time.
+
+    Returns:
+        Metrics per model; predictions and metrics are also written into ``run_dir``.
+    """
     import json
 
     run_dir, shots_path = Path(run_dir), Path(shots_path)

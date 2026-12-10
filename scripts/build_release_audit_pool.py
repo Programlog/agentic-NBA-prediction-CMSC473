@@ -23,11 +23,13 @@ ROOT = Path("data/release_audit_source")
 
 
 def normalize_name(value):
+    """Reduce a player name to lowercase ASCII letters, for accent-insensitive comparison."""
     value = unicodedata.normalize("NFKD", str(value)).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z]", "", value.lower())
 
 
 def main():
+    """Build and verify the pool manifest; see the module docstring."""
     info = json.loads((ROOT / "dataset_info.json").read_text())
     raw_path = Path("data/raw/nba_2025_26/source_shots.csv")
     raw = pd.read_csv(raw_path, dtype={"GAME_ID": str})

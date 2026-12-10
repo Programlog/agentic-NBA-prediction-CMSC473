@@ -27,6 +27,7 @@ DESIGNS = {"D0": "cohort_g000", "G3": "cohort_g001"}
 
 def run(design, seed):
     # Seed 42 is the round's own run.
+    """Cross-validated predictions for ``design`` at ``seed`` (computed once, then cached)."""
     out = OUT / (design if seed == 42 else f"{design}_seed{seed}")
     if not (out / "cv_predictions.csv").exists():
         shutil.rmtree(out, ignore_errors=True)
@@ -38,6 +39,10 @@ def run(design, seed):
 
 
 def gain(new, old):
+    """Improvement of the new box model over the old one: ``(gain, low, high, se)``.
+
+    Positive gain means a lower Brier score; ``se`` is the interval width / 3.92.
+    """
     a, b = (p.loc[p.model.eq("xgboost_boxes")] for p in (old, new))
     c = paired_comparison(pd.concat([a.assign(model="old"), b.assign(model="new")]), "old", "new")
     lo, hi = c["brier_delta_95pct_interval"]
@@ -45,6 +50,7 @@ def gain(new, old):
 
 
 def h1(p):
+    """H1 Brier difference (box model minus base) and its 95% interval as a tuple."""
     c = paired_comparison(p, "xgboost", "xgboost_boxes")
     return c["brier_delta_candidate_minus_baseline"], *c["brier_delta_95pct_interval"]
 
@@ -70,6 +76,7 @@ for seed in SEEDS:
 
 
 def average(parts):
+    """Average ``p_make`` across seed runs for each shot and model."""
     keys = ["shot_id", "game_id", "cohort", "split", "model", "y_true", "status"]
     return pd.concat(parts).groupby(keys, as_index=False).p_make.mean()
 

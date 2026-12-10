@@ -103,6 +103,9 @@ def release_candidates_v2(shooter: list, ball: list, n: int, max_candidates: int
 
 
 def propose_v2(row: dict, manifest: Path, report: pd.DataFrame, root: Path) -> dict:
+    """Version-2 proposal for one row: release candidates from geometry transitions plus sustained
+    ball motion (``release_candidates_v2``), with the same status/field contract as v1.
+    """
     import cv2
 
     shot_id = str(row["shot_id"])
@@ -204,6 +207,9 @@ def compare_with_review(audit: pd.DataFrame, reviewed_path: Path) -> dict:
 
 
 def run(manifest: Path, output: Path, root: Path, reviewed: Path | None = None) -> dict:
+    """Propose v2 annotations for every manifest row; write manifest, audit and summary to the new
+    folder ``output``. ``reviewed`` optionally adds a development-only comparison with reviews.
+    """
     manifest, output, root = Path(manifest), Path(output), Path(root)
     if output.exists():
         raise FileExistsError(f"Refusing to overwrite existing output: {output}")
@@ -284,6 +290,7 @@ def run(manifest: Path, output: Path, root: Path, reviewed: Path | None = None) 
 
 
 def main():
+    """Command-line entry point; see the module docstring for usage."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--manifest", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)

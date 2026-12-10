@@ -1,4 +1,24 @@
-"""Matched shot/video cohorts and release-frame-only 2D pose measurements."""
+"""2025-26 video cohort: shot records, preregistered manifests, clips and release-frame pose.
+
+Stages, in order (each is a CLI subcommand and needs the ``vision`` extra):
+
+1. ``collect_recent`` (``collect-recent``): cache one season of NBA shot-chart records.
+2. ``make_manifest`` (``make-manifest``): hash-seeded game and shot sample, chosen without
+   looking at outcomes, with empty annotation columns.
+3. ``prepare_cohort`` (``prepare-cohort``): register the manifest's shots and freeze their
+   chronological splits.
+4. ``fetch_videos`` (``fetch-videos``): download clips; failures are logged, not dropped.
+5. ``extract_cv`` (``extract-cv``): YOLO11-pose on the single annotated release frame, turned
+   into torso-normalized features by ``pose_features``.
+
+Only the release frame is decoded, so no post-release trajectory or outcome can leak in.
+
+Usage::
+
+    uv run nba-shots collect-recent --season 2025-26 --output data/recent
+    uv run nba-shots make-manifest --shots data/recent/shots.parquet --output data/manifest.csv
+    uv run nba-shots extract-cv --manifest data/manifest.csv --output artifacts/cv1
+"""
 
 from __future__ import annotations
 
@@ -17,6 +37,7 @@ from .data import add_player_history, assign_splits, normalize_game_id, validate
 
 
 def load_manifest(path: str | Path) -> pd.DataFrame:
+    """Read a manifest CSV with string IDs; require nonempty, unique ``shot_id`` values."""
     frame = pd.read_csv(path, dtype={"shot_id": str, "game_id": str, "game_event_id": str})
     if "shot_id" not in frame or frame.empty or frame.shot_id.isna().any():
         raise ValueError("Manifest must contain nonempty shot_id values")
@@ -26,6 +47,11 @@ def load_manifest(path: str | Path) -> pd.DataFrame:
 
 
 def collect_recent(season: str, output: str | Path) -> dict:
+    """Download one regular season of NBA field-goal attempts into a new ``output`` directory.
+
+    Saves the raw response (``source_shots.csv``), the normalized ``shots.parquet`` and
+    ``source.json`` provenance. Refuses a non-empty directory so cached records stay immutable.
+    """
     from nba_api.stats.endpoints import shotchartdetail
     from nba_api.stats.static import teams
 
@@ -68,6 +94,12 @@ def collect_recent(season: str, output: str | Path) -> dict:
 
 
 def normalize_recent(raw: pd.DataFrame, season: str, abbreviations: dict) -> pd.DataFrame:
+    """Map an NBA ShotChartDetail frame to the project's shot schema.
+
+    ``abbreviations`` maps team ID to abbreviation, used to tell home (``H``) from away (``A``).
+    Features the 2025-26 source never provides (defender distance, shot clock, dribbles, touch
+    time) are left as NaN rather than invented.
+    """
     required = {
         "GAME_ID",
         "GAME_EVENT_ID",
@@ -108,6 +140,13 @@ def normalize_recent(raw: pd.DataFrame, season: str, abbreviations: dict) -> pd.
 
 
 def make_manifest(shots_path, output, games=30, shots_per_game=35, seed=42) -> dict:
+    """Preregister a sample of ``games`` x ``shots_per_game`` shots for video work.
+
+    Games and then shots are ordered by a seeded SHA-256 hash of their IDs, so the sample is
+    reproducible and independent of outcomes. Writes the manifest CSV (with empty annotation
+    columns)
+    and a ``.selection.json`` audit; never overwrites an existing manifest.
+    """
     shots, output = pd.read_parquet(shots_path), Path(output)
     validate_shots(shots)
     if "game_event_id" not in shots:
@@ -118,6 +157,7 @@ def make_manifest(shots_path, output, games=30, shots_per_game=35, seed=42) -> d
         raise ValueError("Manifest already exists; do not overwrite annotations")
 
     def rank(value):
+        """Seeded hash used as a reproducible, outcome-blind sort key."""
         return hashlib.sha256(f"{seed}:{value}".encode()).hexdigest()
 
     selected_games = sorted(shots.game_id.unique(), key=rank)[:games]
@@ -149,6 +189,11 @@ def make_manifest(shots_path, output, games=30, shots_per_game=35, seed=42) -> d
 
 
 def prepare_cohort(shots_path, manifest_path, output, config) -> dict:
+    """Register every manifest shot (including ones whose video later fails) and split by date.
+
+    Writes ``shots.parquet``, ``splits.json``, ``config.json`` and ``audit.json`` to a new
+    ``output`` directory. Raises ValueError if a manifest shot or game ID does not match the source.
+    """
     shots, manifest = pd.read_parquet(shots_path), load_manifest(manifest_path)
     validate_shots(shots)
     if not set(manifest.shot_id) <= set(shots.shot_id):
@@ -206,6 +251,12 @@ def _video_url(value):
 
 
 def fetch_videos(manifest_path, output, limit=20) -> dict:
+    """Download clips for the first ``limit`` manifest rows into ``output``.
+
+    Each attempt is appended to ``retrieval.jsonl`` with status ``downloaded_needs_manual_review``
+    or ``error``; existing clips are reused. Clips over 100 MiB and NBA's "VIDEO NOT AVAILABLE"
+    placeholder are rejected. Returns success/failure counts and the log path.
+    """
     from nba_api.stats.endpoints import videoeventsasset
 
     if limit < 1:
@@ -286,6 +337,11 @@ def read_release_frame(path: Path, release_frame: int, cv2):
 
 
 def match_box(boxes: np.ndarray, annotation) -> int:
+    """Return the index of the detected person box that best overlaps an annotated box.
+
+    ``annotation`` is ``[x1, y1, x2, y2]`` (or its JSON string). Raises ValueError if the box is
+    invalid, nothing was detected, or the best intersection-over-union is below 0.2.
+    """
     box = np.asarray(
         json.loads(annotation) if isinstance(annotation, str) else annotation, dtype=float
     )
@@ -316,9 +372,11 @@ def pose_features(
         raise ValueError("Expected 17 COCO keypoints with confidence")
 
     def point(pose, i):
+        """Keypoint ``i`` as (x, y), or None if low-confidence or non-finite."""
         return pose[i, :2] if pose[i, 2] >= confidence and np.isfinite(pose[i]).all() else None
 
     def center(pose, a, b):
+        """Midpoint of keypoints ``a`` and ``b``, or None if either is missing."""
         points = [point(pose, a), point(pose, b)]
         return np.mean(points, axis=0) if all(p is not None for p in points) else None
 
@@ -357,6 +415,12 @@ def pose_features(
 
 
 def extract_cv(manifest_path, output, weights="yolo11n-pose.pt", device="cpu") -> dict:
+    """Compute release-frame pose features for every manifest row with YOLO11-pose.
+
+    Rows whose clip is missing or whose pose fails keep NaN features with ``cv_status="error"`` and
+    the reason in ``cv_error``, so failures stay visible. Writes ``cv_features.parquet``,
+    ``extraction.json`` and up to 50 overlay images for manual audit.
+    """
     os.environ.setdefault("YOLO_CONFIG_DIR", str(Path("artifacts/yolo_state").resolve()))
     import cv2
     from ultralytics import YOLO

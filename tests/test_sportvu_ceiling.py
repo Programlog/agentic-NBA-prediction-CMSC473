@@ -1,12 +1,4 @@
-"""Unit tests for SportVU tracking-based shot feature extraction.
-
-Checks release-frame selection, defender distances, possession features,
-pre-release feature isolation, and deduplication of overlapping tracking
-events using synthetic player and ball timelines.
-
-Usage:
-    uv run --all-extras python -m pytest tests/test_sportvu_ceiling.py -q
-"""
+"""Unit tests for scripts/sportvu_ceiling.py release detection on a synthetic SportVU timeline."""
 
 import numpy as np
 import pytest

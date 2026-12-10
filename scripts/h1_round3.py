@@ -79,6 +79,7 @@ def add_splits(table: pd.DataFrame, shot_value: pd.Series) -> pd.DataFrame:
 
 
 def shooter_key(clip: dict) -> str:
+    """Key of the clip's single shooter; ValueError if there is not exactly one."""
     keys = [
         k
         for k, v in clip.items()
@@ -132,6 +133,7 @@ def allow(features: list[str]) -> None:
 
 
 def config_for(box: list[str] | None, params: dict, seed: int) -> dict:
+    """The round's configuration with a seed, box-feature subset and XGBoost overrides."""
     return {
         **CONFIG,
         "seed": seed,
@@ -141,6 +143,9 @@ def config_for(box: list[str] | None, params: dict, seed: int) -> dict:
 
 
 def fit_predict(fit: pd.DataFrame, held: pd.DataFrame, box, params, seed) -> np.ndarray:
+    """Fit the base (``box`` None; ``params`` overrides XGBoost) or box model on ``fit`` rows and
+    return probabilities for ``held``.
+    """
     config = config_for(box, params, seed)
     name, extra = ("xgboost_boxes", "boxes") if box else ("xgboost", None)
     numeric, categorical = models.feature_columns(config, extra)
@@ -164,6 +169,9 @@ def select(pool: pd.DataFrame, box, folds: int) -> tuple[dict, list[dict]]:
 
 
 def dev_pool(table: pd.DataFrame) -> pd.DataFrame:
+    """Train+validation shots joined to the round's feature ``table`` and assigned to date-blocked
+    folds. Raises ValueError unless the pool has the expected 7,726 shots.
+    """
     shots = pd.read_parquet(COHORT / "shots.parquet")
     models.validate_splits(shots)
     shots = shots.merge(table, on="shot_id", how="left", validate="one_to_one")
@@ -203,6 +211,7 @@ def cv_predictions(pool: pd.DataFrame, name: str, box, tuned: bool) -> pd.DataFr
 
 
 def seed_mean(frame: pd.DataFrame) -> pd.DataFrame:
+    """Average ``p_make`` over seeds for each shot and model."""
     keys = ["shot_id", "game_id", "cohort", "split", "y_true", "model", "status"]
     return frame.groupby(keys, as_index=False)["p_make"].mean()
 
@@ -223,6 +232,7 @@ def compare(candidate: pd.DataFrame, baseline: pd.DataFrame) -> dict:
 
 
 def per_seed_gains(new: pd.DataFrame, old: pd.DataFrame) -> list[float]:
+    """Brier gain of ``new`` over ``old`` for each seed (positive means ``new`` is better)."""
     gains = []
     for seed in SEEDS:
         a, b = old.loc[old.seed.eq(seed)], new.loc[new.seed.eq(seed)]
@@ -235,6 +245,9 @@ def per_seed_gains(new: pd.DataFrame, old: pd.DataFrame) -> list[float]:
 
 
 def dev() -> None:
+    """Development stage: cross-validate every design on train+validation only, apply the round's
+    keep rules and write the comparison table and frozen design to ``REPORT``.
+    """
     table = build_table()
     allow(QUALITY + SPLITS)
     pool = dev_pool(table)
@@ -335,6 +348,9 @@ def dev() -> None:
 
 
 def final() -> None:
+    """Test stage, run once: score the frozen design on the test split over all seeds and write
+    predictions and the summary to ``REPORT/test``. Refuses a non-empty output folder.
+    """
     out = REPORT / "test"
     if out.exists() and any(out.iterdir()):
         raise ValueError(f"{out} is not empty; the test split is scored once")

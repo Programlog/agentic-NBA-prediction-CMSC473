@@ -28,6 +28,9 @@ original_release, original_features = be.release_frame, be.clip_features
 
 
 def release_e1(shooter, ball):
+    """E1 release rule: the last frame where the ball is held (in reach, no higher than ``TOP`` box
+    heights above the shooter) and then rises over the next frames; None if none qualifies.
+    """
     n = min(len(shooter), len(ball))
     x, y, w, h = shooter[:n].T
     bx, by = be._centre(ball[:n]).T
@@ -66,6 +69,9 @@ def features_e2(clip, shooter_key):
 
 
 def prepare(name, e1, e2):
+    """Build (once) the cohort for variant ``name``, patching in the E1 release rule and/or the E2
+    features while ``prepare_basketevent`` runs.
+    """
     out = S / f"cohort_{name}"
     if not (out / "shots.parquet").exists():
         shutil.rmtree(out, ignore_errors=True)
@@ -107,6 +113,9 @@ def add_player_relative(cohort):
 
 
 def run(name, cohort, table, e3=False):
+    """Cross-validate one cohort (cached) and return predictions and the H1 comparison; ``e3`` adds
+    the new feature to the box set for this run only.
+    """
     out = OUT / name
     if e3:  # the new column joins the box set for this run only
         EXTRA_FEATURES["boxes"] = EXTRA_FEATURES["boxes"] | {NEW}
@@ -140,6 +149,9 @@ summary = []
 
 
 def record(step, h1, vs=None, se=None, kept=None):
+    """Print one result row of the round's log and append it to ``summary``: the H1 Brier difference
+    (box model minus base) and, if given, the gain over the kept design and the keep decision.
+    """
     lo, hi = h1["brier_delta_95pct_interval"]
     row = dict(
         step=step,

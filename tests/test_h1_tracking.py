@@ -1,12 +1,4 @@
-"""Unit tests for H1 pre-release tracking and possession features.
-
-Uses synthetic player and ball trajectories to verify feature isolation
-from post-release frames, three-second possession-window boundaries,
-dribble counting, and catch-and-shoot classification.
-
-Usage:
-    uv run --all-extras python -m pytest tests/test_h1_tracking.py -q
-"""
+"""Unit tests for scripts/h1_tracking.py tracking features on synthetic BasketEvent clips."""
 
 import numpy as np
 import pytest

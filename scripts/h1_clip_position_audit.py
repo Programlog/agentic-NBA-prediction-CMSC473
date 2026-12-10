@@ -38,6 +38,7 @@ def clip_lengths(shots: pd.DataFrame, open_labels) -> pd.Series:
 
 
 def lengths(shots: pd.DataFrame, name: str, open_labels) -> pd.Series:
+    """Clip length in frames for every shot, cached in ``WORK/<name>_lengths.parquet``."""
     path = WORK / f"{name}_lengths.parquet"
     if path.exists():
         return pd.read_parquet(path)["clip_frames"]
@@ -48,10 +49,15 @@ def lengths(shots: pd.DataFrame, name: str, open_labels) -> pd.Series:
 
 
 def bucket(r: pd.Series) -> pd.Series:
+    """Bucket release frames into ``r<20``, ``20-(START-1)`` and ``>=START``."""
     return pd.cut(r, [-1, 19, START - 1, np.inf], labels=["r<20", f"20-{START - 1}", f">={START}"])
 
 
 def main() -> None:
+    """Run the audit: measure how close each release is to the clip's start and end, compare the box
+    model's gain on "safe" shots with all shots (development CV and the frozen test predictions),
+    and write the comparison table and verdict to ``REPORT``.
+    """
     REPORT.mkdir(parents=True, exist_ok=True)
     feats = pd.read_parquet(r4.COHORT / "box_features.parquet")
 

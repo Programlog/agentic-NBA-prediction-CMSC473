@@ -1,4 +1,17 @@
-"""Common scoring and paired, game-clustered uncertainty estimates."""
+"""Scoring and paired comparison of probability predictions.
+
+- ``validate_predictions``: strict checks on the shared prediction schema.
+- ``score_predictions`` / ``write_scores``: Brier score, log loss, ROC AUC and accuracy per
+  cohort/split/model, plus calibration plots. Failed predictions (``status="error"``) count
+  against coverage and are never scored.
+- ``paired_comparison``: game-clustered paired bootstrap of the Brier difference
+  (candidate minus baseline; negative means the candidate is better).
+
+Usage::
+
+    uv run nba-shots compare --predictions run/validation_predictions.csv
+        --baseline xgboost --candidate xgboost_boxes --output run/compare.json
+"""
 
 from __future__ import annotations
 
@@ -14,6 +27,12 @@ from .common import PREDICTION_COLUMNS, write_json
 
 
 def validate_predictions(predictions: pd.DataFrame) -> None:
+    """Raise ValueError unless ``predictions`` is a consistent prediction table.
+
+    Checks the required columns, nonblank identities, one prediction per model and shot, binary
+    labels that agree across models, and probabilities in [0, 1] for successes only: a failed row
+    must leave ``p_make`` empty rather than invent a value.
+    """
     if missing := set(PREDICTION_COLUMNS) - set(predictions):
         raise ValueError(f"Missing prediction columns: {sorted(missing)}")
     if predictions.empty:
@@ -50,6 +69,11 @@ def validate_predictions(predictions: pd.DataFrame) -> None:
 
 
 def score_predictions(predictions: pd.DataFrame) -> list[dict]:
+    """Return one metrics dict per (cohort, split, model).
+
+    Each dict reports ``n_total``, ``n_scored``, ``n_failed``, ``coverage`` and the Brier score, log
+    loss, ROC AUC (``None`` with a single class) and accuracy at 0.5 over successful rows.
+    """
     validate_predictions(predictions)
     results = []
     for (cohort, split, model), rows in predictions.groupby(["cohort", "split", "model"]):
@@ -82,6 +106,11 @@ def score_predictions(predictions: pd.DataFrame) -> list[dict]:
 
 
 def write_scores(predictions: pd.DataFrame, output_dir: str | Path, prefix="validation"):
+    """Score ``predictions`` and write ``<prefix>_metrics.json/.csv`` and calibration plots.
+
+    Plots use the headless Agg backend so the function runs on servers and in tests.
+    Returns the same list as ``score_predictions``.
+    """
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     metrics = score_predictions(predictions)

@@ -27,10 +27,12 @@ SHOT_LABELS = {"made shot", "missed shot"}
 
 
 def stable_order(seed: int, value: str) -> str:
+    """Seeded SHA-256 sort key, for reproducible, outcome-blind ordering."""
     return hashlib.sha256(f"{seed}:{value}".encode()).hexdigest()
 
 
 def parse_clock(value: object) -> float:
+    """Seconds left in the period from an ISO duration clock such as ``PT08M04.00S``."""
     match = CLOCK_RE.fullmatch(str(value))
     if not match:
         raise ValueError(f"Invalid NBA period clock: {value}")
@@ -132,6 +134,7 @@ def nba_matches(event: dict, game: str, nba: pd.DataFrame) -> tuple[str, dict | 
 
 
 def choose_games(groups: dict[str, list[str]], games: int, seed: int) -> list[str]:
+    """The first ``games`` game IDs in seeded hash order."""
     if games < 1:
         raise ValueError("--games must be >= 1")
     return sorted(groups, key=lambda game: stable_order(seed, game))[:games]
@@ -156,6 +159,12 @@ def build(
     download_videos: bool = False,
     repo: str = REPO,
 ) -> dict:
+    """Select BasketEvent shot events in ``games`` games, match them to NBA shot records and
+    optionally download their MP4s.
+
+    Writes ``json_audit.csv``, ``event_matching_report.csv``, ``manifest.csv`` and ``summary.json``
+    to the new folder ``output`` and returns the summary.
+    """
     from huggingface_hub import HfApi, hf_hub_download
 
     shots, output = Path(shots), Path(output)
@@ -366,6 +375,7 @@ def build(
 
 
 def main() -> None:
+    """Command-line entry point; see the module docstring for usage."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--shots", type=Path, default=Path("data/recent/shots.parquet"))
     parser.add_argument("--output", type=Path, required=True)

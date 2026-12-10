@@ -118,6 +118,7 @@ def tracking_features(
 
 
 def build() -> pd.DataFrame:
+    """Tracking features for every development shot, computed once and cached in ``WORK``."""
     path = WORK / "tracking.parquet"
     if path.exists():
         return pd.read_parquet(path).rename(columns={"dribbles": "box_dribbles"})
@@ -161,10 +162,15 @@ def build() -> pd.DataFrame:
 
 
 def summary_table(table: pd.DataFrame) -> dict:
+    """``describe()`` statistics for each tracking feature."""
     return {c: table[c].describe().to_dict() for c in TRACKING}
 
 
 def dev() -> None:
+    """Development CV: compare designs with and without the tracking features (forward-only folds)
+    and
+    write the comparison table and summary to ``REPORT``.
+    """
     table = build()
     REPORT.mkdir(parents=True, exist_ok=True)
     print(table[TRACKING].describe().round(3).to_string())
@@ -275,6 +281,9 @@ def window_possession(shooter: np.ndarray, ball: np.ndarray, r: int, back: int =
 
 
 def build_safe() -> pd.DataFrame:
+    """Window-safe possession features (never looking back more than ``BACK`` frames before release)
+    for every development shot, cached in ``WORK/tracking_safe.parquet``.
+    """
     path = WORK / "tracking_safe.parquet"
     if path.exists():
         return pd.read_parquet(path)
@@ -307,6 +316,10 @@ def build_safe() -> pd.DataFrame:
 
 
 def safe() -> None:
+    """Repeat the development comparison on the window-safe features and subset, and record whether
+    a
+    tracking gain is established.
+    """
     first = build()
     table = build_safe()
     r4.allow([*T3, *TRACKING])
@@ -399,6 +412,9 @@ def shot_features(clip: dict, release: int) -> dict:
 
 
 def final() -> None:
+    """Test stage, run once: score the chosen tracking design on the test split over all seeds and
+    write predictions and ``summary.json`` to ``REPORT/test``.
+    """
     import gzip
     import json
 

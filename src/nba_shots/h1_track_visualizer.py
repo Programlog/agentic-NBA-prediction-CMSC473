@@ -114,6 +114,10 @@ def save_video(
     trail: int = 5,
     fps: float = 8.0,
 ) -> None:
+    """Write an MP4 overlaying point tracks (with a ``trail``-frame tail) and boxes on each frame.
+
+    Raises ValueError if frames and tracks differ in length, RuntimeError if the writer fails.
+    """
     if len(video) != len(tracks) or fps <= 0:
         raise ValueError("Video frames and tracks must align; fps must be positive")
     h, w = video.shape[1:3]
@@ -139,6 +143,11 @@ def run(
     device: str = "cpu",
     trail: int = 5,
 ) -> dict:
+    """Render one audit video per manifest shot (up to ``limit``) from pre-release frames only.
+
+    Uses the same seed grid as ``h1_motion_tracker`` so the video shows exactly what the extractor
+    tracked. Writes videos and a JSON summary to a new ``output`` directory.
+    """
     manifest, output = Path(manifest), Path(output)
     if limit < 1 or lookback < 1 or max_side < 64 or trail < 0 or device not in ("cpu", "cuda"):
         raise ValueError("Invalid run arguments")
@@ -240,6 +249,7 @@ def run(
 
 
 def main() -> None:
+    """Command-line entry point; prints the run summary as JSON."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

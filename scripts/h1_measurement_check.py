@@ -34,6 +34,7 @@ SHOULDERS, HIPS, WRISTS, ANKLES = (5, 6), (11, 12), (9, 10), (15, 16)
 
 
 def iou(a, b) -> float:
+    """Intersection over union of two ``[x1, y1, x2, y2]`` boxes (0 if degenerate)."""
     x1, y1 = max(a[0], b[0]), max(a[1], b[1])
     x2, y2 = min(a[2], b[2]), min(a[3], b[3])
     inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
@@ -149,6 +150,10 @@ def track_measures(model, frames: np.ndarray, r_idx: int, points, labels, scale:
 
 
 def read_frames(path: Path, start: int, stop: int):
+    """Decode frames ``start``-``stop`` (clipped to the clip length) and return ``(frames, total)``.
+
+    Raises ValueError if the clip cannot be opened or a frame fails to decode in order.
+    """
     import cv2
 
     cap = cv2.VideoCapture(str(path))
@@ -168,6 +173,10 @@ def read_frames(path: Path, start: int, stop: int):
 
 
 def measure_shot(row, clip: dict, video: Path, pose_model, track_model) -> dict:
+    """Independent pose and CoTracker measurements for one shot around its release frame.
+
+    Returns a dict whose ``status`` explains any failure (for example ``frame_count_mismatch``).
+    """
     shooter_key = next(
         k
         for k, v in clip.items()
@@ -246,6 +255,10 @@ def measure(
     clips: Path | None,
     sample: Path | None = None,
 ):
+    """Run one measurement ``stage`` (``pose`` or ``track``) over the cohort's video shots,
+    appending
+    one JSON line per shot to ``out/<stage>.jsonl`` so the run can resume.
+    """
     import torch
     from huggingface_hub import hf_hub_download
 
@@ -315,6 +328,10 @@ def measure(
 
 
 def spearman_ci(a: np.ndarray, b: np.ndarray, reps=1000, seed=42):
+    """Spearman correlation of ``a`` and ``b`` with a percentile bootstrap 95% interval.
+
+    Returns ``(rho, low, high)``.
+    """
     from scipy.stats import spearmanr
 
     rho = float(spearmanr(a, b).statistic)
@@ -327,6 +344,11 @@ def spearman_ci(a: np.ndarray, b: np.ndarray, reps=1000, seed=42):
 
 
 def agreement(table: pd.DataFrame, box: str, other: str) -> dict:
+    """Rank agreement between a box feature and an independent measurement of the same quantity.
+
+    Passes when rho >= 0.5 and the interval's lower bound > 0.3; fewer than 100 paired shots is
+    reported as inconclusive and a missing column as not run.
+    """
     if box not in table or other not in table:
         return {"measured": 0, "verdict": "not run"}
     pair = table[[box, other]].dropna()
@@ -339,6 +361,11 @@ def agreement(table: pd.DataFrame, box: str, other: str) -> dict:
 
 
 def summarize(cohort: Path, out: Path) -> dict:
+    """Combine the pose and track logs with the box features and run the agreement checks; writes
+    and
+    returns ``summary.json``.
+    """
+
     def load(stage):
         path = out / f"{stage}.jsonl"
         if not path.exists():
@@ -388,6 +415,7 @@ def summarize(cohort: Path, out: Path) -> dict:
 
 
 def main():
+    """Command-line entry point: ``measure`` or ``summarize``."""
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
     m = sub.add_parser("measure")

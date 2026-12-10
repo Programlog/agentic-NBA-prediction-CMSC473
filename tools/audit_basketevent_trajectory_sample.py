@@ -116,7 +116,9 @@ def audit_sample(selected, root, revision, download):
 
 
 def summarize(records, splits):
-    """Aggregate candidate removal and complete candidate loss by split."""
+    """Return one summary dict per split: sampled files, eligible shot clips, clips whose release
+    candidates were removed by the steady-box filter (in part or entirely), and status counts.
+    """
     summary = []
 
     for split in splits:
@@ -170,7 +172,7 @@ def write_csv(path, fields, rows):
 
 
 def main():
-    """Select the pinned sample and write its audit reports."""
+    """Command-line entry point; see the module docstring for usage."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path("data/basketevent"))
     parser.add_argument(

@@ -171,6 +171,11 @@ def run(
     max_side: int = 384,
     device: str = "cpu",
 ) -> dict:
+    """Estimate camera translation for up to ``limit`` manifest shots and write corrected metrics.
+
+    Only the ``lookback`` frames up to and including the release frame are decoded, resized so the
+    longer side is ``max_side``. Writes per-shot JSON and a summary to a new ``output`` directory.
+    """
     if limit < 1 or lookback < 1 or max_side < 64 or device not in ("cpu", "cuda"):
         raise ValueError("Invalid run settings")
     manifest, output = Path(manifest), Path(output)
@@ -293,6 +298,7 @@ def run(
 
 
 def main() -> None:
+    """Command-line entry point; prints the run summary as JSON."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)

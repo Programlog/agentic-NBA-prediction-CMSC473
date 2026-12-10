@@ -1,12 +1,14 @@
-"""Diagnose BasketEvent release-frame candidates without changing the frozen detector.
+"""Read-only diagnostics of release-frame candidates in BasketEvent annotation JSONs.
 
-Examines candidate ambiguity and the effect of shooter-box stabilization.
-Candidates follow existing geometric rules, not independent human verification.
-Reads local JSON trajectories and writes a new diagnostic CSV.
+For each clip, ``diagnose_clip`` lists every frame that passes the frozen detector's geometric
+release rules (``release_candidates``), groups them into episodes and reports why a clip has no
+release, one release or several. The frozen detector in ``basketevent.py`` is imported, never
+changed; ``ReleaseDetectorMismatchError`` is raised if the two disagree.
 
-Usage (from an installed project environment):
-    python -m nba_shots.release_diagnostics --help
-    python -m nba_shots.release_diagnostics --input DIR --output REPORT.csv
+Usage::
+
+    uv run python -m nba_shots.release_diagnostics --input data/basketevent/annotations
+        --output reports/release_diagnostics.csv
 """
 
 from __future__ import annotations
@@ -247,7 +249,7 @@ def write_report(results: list[dict], output: Path) -> None:
 
 
 def main() -> None:
-    """Scan trajectories and write a release-candidate diagnostic report."""
+    """Command-line entry point; prints status counts and the report path."""
     parser = argparse.ArgumentParser(description="Audit release candidates in BasketEvent JSONs")
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

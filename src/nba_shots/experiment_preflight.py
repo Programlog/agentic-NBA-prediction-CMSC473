@@ -1,11 +1,13 @@
-"""Check readiness before running an NBA LLM experiment.
+"""Read-only readiness checks before launching an NBA LLM experiment.
 
-Validates the Parquet dataset, fresh output path, sampling configuration
-and Ollama model availability without running inference or writing artifacts.
+``preflight`` confirms the shots file, the requested split and sample size, that the output
+directory is new, and that the local Ollama server has the model, then reports the exact shot
+selection the run would use. It writes no files and runs no inference.
 
-Usage (from an installed project environment):
-    python -m nba_shots.experiment_preflight --help
-    python -m nba_shots.experiment_preflight --shots SHOTS.parquet --output NEW_DIR
+Usage::
+
+    uv run python -m nba_shots.experiment_preflight --shots cohort/shots.parquet
+        --output artifacts/llm_run --limit 30 --games 10
 """
 
 from __future__ import annotations
@@ -116,7 +118,7 @@ def preflight(
 
 
 def main() -> None:
-    """Run readiness checks from CLI arguments and print a JSON report."""
+    """Command-line entry point; prints the preflight result as JSON."""
     parser = argparse.ArgumentParser(
         description="Check NBA LLM experiment readiness without running inference"
     )

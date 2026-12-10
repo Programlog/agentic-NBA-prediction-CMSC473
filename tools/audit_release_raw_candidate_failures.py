@@ -61,7 +61,13 @@ def inspect_frame(shooter, ball, frame):
 
 
 def run(audit_path, json_root, output, radius=3):
-    """Inspect raw-candidate failures and write the per-clip diagnostic report."""
+    """Explain why no raw release candidate falls inside a provisional human interval.
+
+    For each such clip in ``audit_path``, classifies every frame in the interval (and within
+    ``radius`` frames of it) by the first release rule it fails: missing shooter or ball box, ball
+    outside hand reach, too little future ball tracking, or rise threshold not met. Writes one CSV
+    row per clip to ``output``.
+    """
     if radius < 0:
         raise ValueError("Radius must be nonnegative")
 
@@ -160,7 +166,7 @@ def run(audit_path, json_root, output, radius=3):
 
 
 def main():
-    """Parse audit paths and the diagnostic window radius."""
+    """Command-line entry point; see the module docstring for usage."""
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--audit",

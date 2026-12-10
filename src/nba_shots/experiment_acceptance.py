@@ -1,11 +1,13 @@
-"""Check completed NBA LLM experiments against research requirements.
+"""Read-only acceptance checks for a completed NBA LLM experiment run.
 
-Checks registered conditions, shot and game counts, balanced sampling,
-prediction identity and successful coverage. Reuses artifact validation.
+``accept_experiment`` first runs ``experiment_validation.validate_artifacts`` (traces, cache and
+cost accounting), then checks the research requirements: the registered conditions include the
+required ones, every selected shot has exactly one prediction per condition, and the shot and
+game counts match what was planned.
 
-Usage (from an installed project environment):
-    python -m nba_shots.experiment_acceptance --help
-    python -m nba_shots.experiment_acceptance RUN_DIR [--shots N] [--games N]
+Usage::
+
+    uv run python -m nba_shots.experiment_acceptance artifacts/llm_run --shots 30 --games 10
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ from .experiment_validation import ValidationError, validate_artifacts
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
-    """Read CSV records as dictionaries keyed by column name."""
+    """Read a UTF-8 (optionally BOM-prefixed) CSV into a list of row dicts."""
     with path.open(newline="", encoding="utf-8-sig") as stream:
         return list(csv.DictReader(stream))
 
@@ -148,7 +150,7 @@ def accept_experiment(
 
 
 def main() -> None:
-    """Parse CLI arguments and print acceptance statistics as JSON."""
+    """Command-line entry point; prints the acceptance result as JSON."""
     parser = argparse.ArgumentParser(
         description="Check acceptance of a completed NBA LLM experiment"
     )

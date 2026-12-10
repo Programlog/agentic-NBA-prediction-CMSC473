@@ -62,6 +62,9 @@ def owner(column: str, features: list[str]) -> str:
 
 
 def shap_by_feature(artifact: dict, rows: pd.DataFrame) -> pd.DataFrame:
+    """Per-shot SHAP contributions of the saved XGBoost pipeline, summed back to the original
+    features (one-hot and missing-indicator columns are merged).
+    """
     from xgboost import DMatrix
 
     pipeline, features = artifact["pipeline"], artifact["features"]
@@ -73,6 +76,7 @@ def shap_by_feature(artifact: dict, rows: pd.DataFrame) -> pd.DataFrame:
 
 
 def game_bootstrap(part: pd.DataFrame, reps=1000, seed=42) -> list[float]:
+    """95% interval of the make rate, resampling whole games: ``[low, high]``."""
     games = part.groupby("game_id")["y_true"].agg(["sum", "count"])
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, len(games), (reps, len(games)))
@@ -81,6 +85,7 @@ def game_bootstrap(part: pd.DataFrame, reps=1000, seed=42) -> list[float]:
 
 
 def style(ax):
+    """Apply the report's minimal axis style (no top/right spines, light grid)."""
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):
@@ -91,6 +96,9 @@ def style(ax):
 
 
 def main(cohort: Path, runs: Path, out: Path) -> None:
+    """Explain the frozen box model on ``cohort``: SHAP importance, release-height effect and make
+    rates with game-bootstrap intervals; figures and ``summary.json`` go to the new folder ``out``.
+    """
     import matplotlib
 
     matplotlib.use("Agg")

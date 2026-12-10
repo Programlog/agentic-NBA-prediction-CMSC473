@@ -23,6 +23,7 @@ MODELS = ["constant", "logistic_regression", "xgboost", "xgboost_boxes"]
 
 
 def scores(predictions: pd.DataFrame) -> dict:
+    """Brier, log loss, ROC AUC and shot/game counts per model."""
     from sklearn.metrics import log_loss, roc_auc_score
 
     out = {}
@@ -39,12 +40,16 @@ def scores(predictions: pd.DataFrame) -> dict:
 
 
 def averaged(frames: list[pd.DataFrame]) -> pd.DataFrame:
+    """Average ``p_make`` across seed runs for each shot and model."""
     stacked = pd.concat(frames, ignore_index=True)
     keys = ["shot_id", "game_id", "cohort", "split", "model", "y_true"]
     return stacked.groupby(keys, as_index=False)["p_make"].mean()
 
 
 def main(cohort: Path, out: Path) -> None:
+    """Train and score the frozen H1 design on the test split once per seed and save seed-averaged
+    predictions and paired comparisons to the new folder ``out``.
+    """
     if out.exists() and any(out.iterdir()):
         raise ValueError(f"{out} is not empty; the test split is scored once")
     shots, boxes = cohort / "shots.parquet", cohort / "box_features.parquet"

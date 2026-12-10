@@ -43,7 +43,10 @@ IDENTITY_DECISIONS = {"pending", "confirmed", "mismatch", "uncertain"}
 
 
 def read_review_csv(path: Path, required_columns: set[str]) -> dict[str, dict[str, str]]:
-    """Read required columns and index unique, nonblank video paths."""
+    """Read a review CSV into a dict keyed by ``video_path``, with values stripped.
+
+    Raises ValueError (with file and line) on missing columns, blank or duplicate video paths.
+    """
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         fields = set(reader.fieldnames or [])
@@ -63,7 +66,10 @@ def read_review_csv(path: Path, required_columns: set[str]) -> dict[str, dict[st
 
 
 def parse_frame_interval(value: str) -> tuple[int, int]:
-    """Parse a nonnegative inclusive frame interval."""
+    """Parse ``"12"`` or ``"12-14"`` (an en dash is accepted) into ``(start, end)``.
+
+    Raises ValueError if the value is not digits or the range is descending.
+    """
     parts = value.replace("–", "-").split("-")
     if len(parts) not in {1, 2} or not all(part.strip().isdigit() for part in parts):
         raise ValueError(f"invalid manual_release_frame: {value!r}")
@@ -80,12 +86,16 @@ def safe_cell(value: str) -> str:
 
 
 def source_sha256(path: Path) -> str:
-    """Hash the source worksheet bytes for report provenance."""
+    """Hex SHA-256 of a file, recorded so the report pins its exact inputs."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def build_report(release_path: Path, identity_path: Path) -> str:
-    """Validate both worksheets and render a blind-safe Markdown checkpoint."""
+    """Return the Markdown checkpoint report for the release and identity review CSVs.
+
+    Both CSVs must cover the same videos with known statuses. The report summarizes review progress
+    and lists each clip, without reading any detector output.
+    """
     release = read_review_csv(release_path, RELEASE_COLUMNS)
     identity = read_review_csv(identity_path, IDENTITY_COLUMNS)
     # Require the same clips in both worksheets before combining observations.
@@ -278,7 +288,7 @@ def build_report(release_path: Path, identity_path: Path) -> str:
 
 
 def main() -> None:
-    """Read worksheet paths and write the generated Markdown report."""
+    """Command-line entry point; see the module docstring for usage."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--releases", type=Path, default=Path("artifacts/release_manual_review/blind_review.csv")

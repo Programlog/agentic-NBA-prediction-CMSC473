@@ -1,6 +1,11 @@
 """Download the original BasketEvent pilot assets into data/basketevent.
 
-Run from the repository root with the vision extras and Hugging Face access."""
+Run from the repository root with the vision extras and Hugging Face access.
+
+Usage::
+
+    uv run --all-extras python scripts/download_basketevent.py
+"""
 
 from pathlib import Path
 

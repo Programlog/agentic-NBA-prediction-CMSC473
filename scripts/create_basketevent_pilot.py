@@ -1,7 +1,12 @@
 """Build the original single-shot BasketEvent pilot manifest.
 
 Run from the repository root after downloading the pilot clip and preparing
-data/recent/shots.parquet. The fixed shot ID reproduces the original smoke test."""
+data/recent/shots.parquet. The fixed shot ID reproduces the original smoke test.
+
+Usage::
+
+    uv run python scripts/create_basketevent_pilot.py
+"""
 
 from pathlib import Path
 

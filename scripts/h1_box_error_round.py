@@ -51,6 +51,7 @@ def release_g1(shooter, ball):
 
 
 def iou(a, b):
+    """Intersection over union of two ``[x, y, w, h]`` boxes."""
     ax2, ay2, bx2, by2 = a[0] + a[2], a[1] + a[3], b[0] + b[2], b[1] + b[3]
     inter = max(0, min(ax2, bx2) - max(a[0], b[0])) * max(0, min(ay2, by2) - max(a[1], b[1]))
     return inter / (a[2] * a[3] + b[2] * b[3] - inter)
@@ -80,6 +81,9 @@ def duplicates(clip, shooter_key):
 
 
 def bad_scale(clip, shooter_key, r):
+    """True if the shooter's stance height at release ``r`` is under ``MIN_PX`` pixels or differs
+    from the pre-release median by more than ``SCALE`` (a sign of a wrong or merged box).
+    """
     shooter = be.steady(be.boxes(clip[shooter_key]))
     stance = be._stance(shooter, r)
     h = np.nanmedian(stance[:, 3]) if np.isfinite(stance).any() else np.nanmedian(shooter[:r, 3])
@@ -88,7 +92,12 @@ def bad_scale(clip, shooter_key, r):
 
 
 def make_features(g2, g3):
+    """Return a ``clip_features`` replacement for design (``g2``, ``g3``): G2 drops duplicate
+    opponent boxes, G3 blanks the box features when the shooter box has a bad scale.
+    """
+
     def features(clip, shooter_key):
+        """Box features for one clip under the chosen design."""
         if g2:
             dup = duplicates(clip, shooter_key)
             # A null jersey colour makes the box a non-opponent; it still counts for camera motion.
@@ -106,6 +115,9 @@ def make_features(g2, g3):
 
 
 def cohort(g1, g2, g3):
+    """Build (once) and return the cohort folder for design (``g1``, ``g2``, ``g3``) by temporarily
+    patching the detector and feature functions of ``nba_shots.basketevent``.
+    """
     path = S / f"cohort_g{int(g1)}{int(g2)}{int(g3)}"
     if not (path / "shots.parquet").exists():
         shutil.rmtree(path, ignore_errors=True)
@@ -119,6 +131,7 @@ def cohort(g1, g2, g3):
 
 
 def load_clip(name):
+    """Load one clip's labels and return ``(clip, shooter_key)``."""
     with gzip.open(
         f"data/basketevent_labels_v2/games/{name.split('/')[1]}_labels.json.gz", "rt"
     ) as s:
@@ -222,6 +235,9 @@ def changes(step, path, ref):
 
 
 def run(name, path):
+    """Cross-validate one cohort (cached in ``OUT/name``) and return its predictions and the H1
+    comparison of ``xgboost_boxes`` against ``xgboost``.
+    """
     out = OUT / name
     if not (out / "cv_predictions.csv").exists():
         shutil.rmtree(out, ignore_errors=True)
@@ -231,6 +247,11 @@ def run(name, path):
 
 
 def better(new, old):
+    """Compare the box model of ``new`` with ``old`` on their common shots.
+
+    Returns ``(comparison, se, improved)``: ``improved`` is True when the Brier gain exceeds one
+    standard error (interval width / 3.92), the round's keep rule.
+    """
     a, b = (p.loc[p.model.eq("xgboost_boxes")] for p in (old, new))
     common = set(a.shot_id) & set(b.shot_id)
     c = paired_comparison(
@@ -252,6 +273,9 @@ rows = []
 
 
 def record(step, h1, vs=None, se=None, kept=None, extra=None):
+    """Print one result row of the round's log and append it to ``rows``: the H1 Brier difference
+    (box model minus base) and, if given, the gain over the kept design and the keep decision.
+    """
     lo, hi = h1["brier_delta_95pct_interval"]
     row = dict(
         step=step,

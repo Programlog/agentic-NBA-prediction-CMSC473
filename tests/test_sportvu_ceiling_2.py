@@ -1,12 +1,4 @@
-"""Unit and validation tests for the second SportVU ceiling experiment.
-
-Checks disjoint and reproducible game selection, reuse of frozen extraction
-functions, retry handling, feature ablation bookkeeping, chronological
-learning-curve splits, paired bootstrap estimates, and pooled statistics.
-
-Usage:
-    uv run --all-extras python -m pytest tests/test_sportvu_ceiling_2.py -q
-"""
+"""Unit tests for scripts/sportvu_ceiling_2.py features, folds and summaries on synthetic data."""
 
 import json
 from pathlib import Path

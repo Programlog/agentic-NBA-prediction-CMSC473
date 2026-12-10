@@ -1,11 +1,5 @@
-"""Unit tests for H1 causal feature extraction and evaluation safeguards.
-
-Checks causal trajectory filtering, bounded release-detection lookahead,
-pre-release feature isolation, compatibility with existing detector settings,
-chronological evaluation folds, and exclusion of held-out test data.
-
-Usage:
-    uv run --all-extras python -m pytest tests/test_h1_round4.py -q
+"""Unit tests for scripts/h1_round4.py: causal steady filter, lookahead release detector and
+features.
 """
 
 import json

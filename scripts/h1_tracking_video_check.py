@@ -24,6 +24,7 @@ BACK, STEP, TILE, COLS = 75, 3, 300, 6
 
 
 def sample() -> pd.DataFrame:
+    """Development shots whose clip video is available locally."""
     vids = {
         p.relative_to(VIDEOS).with_suffix(".json").as_posix() for p in VIDEOS.glob("test/*/*.mp4")
     }
@@ -36,6 +37,7 @@ def sample() -> pd.DataFrame:
 
 
 def read_frames(path: Path, wanted: list[int]) -> dict[int, np.ndarray]:
+    """Decode just the ``wanted`` frame indices of a clip into a dict."""
     import cv2
 
     cap = cv2.VideoCapture(str(path))
@@ -53,6 +55,7 @@ def read_frames(path: Path, wanted: list[int]) -> dict[int, np.ndarray]:
 
 
 def sheet(path: Path, shooter: np.ndarray, r: int) -> np.ndarray:
+    """Contact sheet of pre-release frames (every ``STEP`` up to release) with the shooter box."""
     import cv2
 
     frames = list(range(max(0, r - BACK), r + 1, STEP))
@@ -90,6 +93,10 @@ def sheet(path: Path, shooter: np.ndarray, r: int) -> np.ndarray:
 
 
 def sheets() -> None:
+    """Write one blinded contact sheet per sampled shot in random order and seal the sheet-to-shot
+    key
+    in ``WORK/sealed_key.json``.
+    """
     import cv2
 
     out = WORK / "sheets"
@@ -113,6 +120,9 @@ def sheets() -> None:
 
 
 def compare() -> None:
+    """Unseal the key and compare the human references for each sheet with the tracking features;
+    writes ``comparison.csv`` and ``summary.json`` to ``REPORT``.
+    """
     refs = json.loads((REPORT / "references.json").read_text())
     key = json.loads((WORK / "sealed_key.json").read_text())
     t = pd.read_parquet("artifacts/h1_tracking/tracking_safe.parquet").set_index("shot_id")

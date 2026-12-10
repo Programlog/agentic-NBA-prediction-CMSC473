@@ -30,13 +30,13 @@ STATUSES = {"unreviewed", "provisional", "uncertain"}
 
 
 def read_csv(path):
-    """Read a worksheet as a list of CSV row dictionaries."""
+    """Read a UTF-8 CSV into a list of row dicts."""
     with path.open(newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
 def valid_frame_range(value):
-    """Accept a nonnegative frame or ascending inclusive frame range."""
+    """True if ``value`` is a frame (``"128"``) or an ascending inclusive range (``"128-130"``)."""
     if not re.fullmatch(r"\d+(?:-\d+)?", value):
         return False
     values = [int(part) for part in value.split("-")]
@@ -44,7 +44,11 @@ def valid_frame_range(value):
 
 
 def normalize_path(value):
-    """Normalize a relative MP4 identifier and reject unsafe paths."""
+    """Return a manifest video path in POSIX form.
+
+    Raises ValueError if it is empty, absolute, contains ``..`` or a drive colon, or is not an
+    ``.mp4``.
+    """
     name = value.replace("\\", "/")
     path = PurePosixPath(name)
 
@@ -167,7 +171,7 @@ def save_csv(path, rows):
 
 
 def main():
-    """Resume unreviewed clips and save each recorded observation."""
+    """Command-line entry point; see the module docstring for usage."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--annotations", type=Path, required=True)

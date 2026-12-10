@@ -31,6 +31,7 @@ REVIEW = 6
 
 
 def wide(preds: pd.DataFrame) -> pd.DataFrame:
+    """One row per shot with the box model's and the base model's probability side by side."""
     table = preds.pivot_table(
         index=["shot_id", "game_id", "y_true"], columns="model", values="p_make"
     ).reset_index()
@@ -40,6 +41,7 @@ def wide(preds: pd.DataFrame) -> pd.DataFrame:
 
 
 def attach(table: pd.DataFrame, cohort: Path) -> pd.DataFrame:
+    """Join shot facts and box features to a wide prediction table, with failure flags."""
     shots = pd.read_parquet(cohort / "shots.parquet")
     feats = pd.read_parquet(cohort / "box_features.parquet")
     cols = ["shot_id", "shot_distance", "shot_value", "action_type", "player_prior_make_rate"]
@@ -55,6 +57,7 @@ def attach(table: pd.DataFrame, cohort: Path) -> pd.DataFrame:
 
 
 def profile(rows: pd.DataFrame) -> dict:
+    """Summary statistics describing a group of shots (used to profile failure slices)."""
     return {
         "shots": len(rows),
         "p_box_mean": float(rows.p_box.mean()),
@@ -70,6 +73,7 @@ def profile(rows: pd.DataFrame) -> dict:
 
 
 def slice_name(row) -> dict:
+    """Label a shot with its bucket in each failure-analysis slice."""
     d = row.shot_distance
     action = str(row.action_type).lower()
     return {
@@ -90,6 +94,9 @@ def slice_name(row) -> dict:
 
 
 def part_a(cohort: Path) -> dict:
+    """Part A: describe where the box model's test predictions miss, by calibration decile and by
+    shot slice (``slice_name``), using the saved test predictions only.
+    """
     t = attach(wide(pd.read_csv(TEST, dtype={"game_id": str})), cohort)
     deciles = pd.qcut(t.p_box, 10, labels=False) + 1
     calibration = [
@@ -159,6 +166,9 @@ def part_a(cohort: Path) -> dict:
 
 
 def part_b(cohort: Path, collection: Path, out: Path) -> list[dict]:
+    """Part B: pick the most surprising cross-validated makes and misses among video shots, save
+    frames from their clips for a manual review and write ``review.csv`` to ``out``.
+    """
     import cv2
     from huggingface_hub import hf_hub_download
 
@@ -266,6 +276,7 @@ def part_b(cohort: Path, collection: Path, out: Path) -> list[dict]:
 
 
 def main(cohort: Path, collection: Path, out: Path) -> None:
+    """Run parts A and B and write ``summary.json`` to the new folder ``out``."""
     if out.exists() and any(out.iterdir()):
         raise ValueError(f"{out} is not empty; choose a new output directory")
     out.mkdir(parents=True, exist_ok=True)

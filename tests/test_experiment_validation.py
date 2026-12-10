@@ -14,6 +14,7 @@ import pytest
 
 from nba_shots.experiment_validation import (
     ValidationError,
+    _check_original_costs,
     validate_artifacts,
 )
 
@@ -415,3 +416,121 @@ def test_rejects_successful_fresh_prediction_without_calls(tmp_path):
         match="successful fresh prediction has no LLM calls",
     ):
         validate_artifacts(tmp_path)
+
+
+# ---------------------------------------------------------------------------------------------
+# Unit tests for the original-cost and version-2 cache provenance checks.
+# ---------------------------------------------------------------------------------------------
+
+CACHE_KEY = "a" * 64
+SPEC = {
+    "model": "m",
+    "model_digest": "d",
+    "prompt_version": "v",
+    "implementation_sha256": "i",
+}
+
+
+def cost_row(provenance, **overrides):
+    row = {
+        "original_cost_provenance": provenance,
+        "original_calls": "1",
+        "original_prompt_tokens": "10",
+        "original_completion_tokens": "5",
+        "original_runtime_seconds": "2.0",
+        "calls": "1",
+        "prompt_tokens": "10",
+        "completion_tokens": "5",
+        "runtime_seconds": "2.0",
+        "cache_key_sha256": CACHE_KEY,
+        "p_make": "0.4",
+    }
+    return {**row, **overrides}
+
+
+def write_cache(folder, **overrides):
+    value = {
+        "schema_version": 2,
+        "cache_key_sha256": CACHE_KEY,
+        "identity": {"shot_id": "s", "condition": "llm_single", **SPEC},
+        "assessment": {"p_make": 0.4},
+        "original_usage": {
+            "calls": 1,
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "runtime_seconds": 2.0,
+        },
+    }
+    value.update(overrides)
+    (folder / "cache").mkdir(exist_ok=True)
+    (folder / "cache" / f"{CACHE_KEY}.json").write_text(json.dumps(value))
+
+
+def check_costs(folder, row, cached):
+    _check_original_costs(
+        folder, SPEC, "s", "llm_single", row, cached=cached, status="ok", budget=1
+    )
+
+
+def test_original_costs_fresh_trace_must_equal_current_costs(tmp_path):
+    check_costs(tmp_path, cost_row("fresh_trace"), cached=False)
+    with pytest.raises(ValidationError, match="original cost original_prompt_tokens"):
+        check_costs(tmp_path, cost_row("fresh_trace", original_prompt_tokens="11"), cached=False)
+
+
+def test_original_costs_unknown_must_be_blank(tmp_path):
+    blank = {name: "" for name in ["original_calls", "original_prompt_tokens"]}
+    blank |= {"original_completion_tokens": "", "original_runtime_seconds": ""}
+    check_costs(tmp_path, cost_row("unknown", **blank), cached=True)
+    with pytest.raises(ValidationError, match="must be blank"):
+        check_costs(tmp_path, cost_row("unknown"), cached=True)
+
+
+def test_original_costs_reject_unknown_label_and_mismatched_cache_state(tmp_path):
+    with pytest.raises(ValidationError, match="unknown original cost provenance"):
+        check_costs(tmp_path, cost_row("guess"), cached=False)
+    with pytest.raises(ValidationError, match="fresh result has cache provenance"):
+        check_costs(tmp_path, cost_row("cache_v2"), cached=False)
+    with pytest.raises(ValidationError, match="cached result has fresh provenance"):
+        check_costs(tmp_path, cost_row("fresh_trace"), cached=True)
+
+
+def test_cache_v2_accepts_matching_cache_file(tmp_path):
+    write_cache(tmp_path)
+    check_costs(tmp_path, cost_row("cache_v2"), cached=True)
+
+
+@pytest.mark.parametrize(
+    ("overrides", "message"),
+    [
+        ({"schema_version": 1}, "schema/key"),
+        ({"identity": {"shot_id": "other", "condition": "llm_single", **SPEC}}, "identity"),
+        ({"assessment": {"p_make": 0.9}}, "cache probability"),
+        ({"original_usage": {"calls": 1}}, "missing original cache measurement"),
+    ],
+)
+def test_cache_v2_rejects_inconsistent_cache_file(tmp_path, overrides, message):
+    write_cache(tmp_path, **overrides)
+    with pytest.raises(ValidationError, match=message):
+        check_costs(tmp_path, cost_row("cache_v2"), cached=True)
+
+
+def test_cache_v2_rejects_bad_key_and_missing_file(tmp_path):
+    with pytest.raises(ValidationError, match="invalid cache key"):
+        check_costs(tmp_path, cost_row("cache_v2", cache_key_sha256="XYZ"), cached=True)
+    with pytest.raises(ValidationError, match="missing cache provenance file"):
+        check_costs(tmp_path, cost_row("cache_v2"), cached=True)
+
+
+def test_cache_v2_rejects_original_calls_over_budget(tmp_path):
+    write_cache(
+        tmp_path,
+        original_usage={
+            "calls": 2,
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "runtime_seconds": 2.0,
+        },
+    )
+    with pytest.raises(ValidationError, match="original call budget exceeded"):
+        check_costs(tmp_path, cost_row("cache_v2", original_calls="2"), cached=True)

@@ -1,4 +1,13 @@
-"""Score frozen references and package a reviewable local audit report."""
+"""Score frozen references and package a reviewable local audit report.
+
+Re-verifies the frozen sample (selection, population, clip and label hashes) before scoring with
+``nba_shots.release_audit.score_audit``, then bundles metrics, comparisons and review images.
+
+Usage::
+
+    uv run python scripts/package_release_audit.py --audit data/release_audit_50 \\
+        --output reports/release_audit_50
+"""
 
 import argparse
 import json
@@ -22,6 +31,10 @@ from nba_shots.release_audit import (
 
 
 def package(audit, output):
+    """Verify the frozen audit in ``audit``, score it into ``output`` and return the score result.
+
+    Raises AssertionError if any frozen input (selection, pool, clip or label hash) has changed.
+    """
     freeze = verify_freeze(audit)
     refs = checked_references(audit)
     automatic = json.loads((audit / "private/automatic.json").read_text())
