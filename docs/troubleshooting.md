@@ -2,29 +2,23 @@
 
 ## `ModuleNotFoundError: No module named 'nba_shots'`
 
-**Symptom:** `pytest` or `nba-shots` fails with this error after working earlier,
-often intermittently. `uv sync` does not fix it.
+**Fix:** put `PYTHONPATH=src` before commands, from the repo root:
 
-**Cause:** Python skips hidden `.pth` files, and `.venv` uses one to find `src/`.
-Seen on macOS when something outside the repo keeps setting the hidden flag on
-dot-folders. To check, run:
+```bash
+PYTHONPATH=src uv run --frozen --all-extras python -m pytest -q
+PYTHONPATH=src uv run --frozen --all-extras nba-shots --help
+export PYTHONPATH=src   # or set it once for the terminal session
+```
+
+**Symptom:** `pytest` or `nba-shots` worked before, then fails, often on and off.
+`uv sync` doesn't help.
+
+**Cause:** `.venv` finds `src/` through a `.pth` file, and Python skips `.pth` files marked
+hidden. On macOS, something outside the repo can keep setting that hidden flag. To check:
 
 ```bash
 ls -lO .venv/lib/python3.11/site-packages/*.pth
 ```
 
-If the output shows `hidden`, this is the problem. Running `chflags nohidden` does
-not last if the flag gets set again; in our case it returned within a second.
-
-**Workaround:** add `PYTHONPATH=src` before commands, from the repo root:
-
-```bash
-PYTHONPATH=src uv run --frozen --all-extras pytest -q
-PYTHONPATH=src uv run --frozen --all-extras nba-shots --help
-```
-
-Or set it once for the terminal session:
-
-```bash
-export PYTHONPATH=src
-```
+If the output shows `hidden`, this is the problem. `chflags nohidden` doesn't last: in our
+case the flag came back within a second.
