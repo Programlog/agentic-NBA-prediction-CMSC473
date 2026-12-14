@@ -22,9 +22,8 @@ from nba_shots import models
 from nba_shots.common import BOX_FEATURES, load_config
 from nba_shots.evaluation import paired_comparison
 
-S = Path(sys.argv[1])
-OUT = S / "h1_box_error_round"
-OUT.mkdir(exist_ok=True)
+S: Path | None = None
+OUT: Path | None = None
 CONFIG = load_config("configs/basketevent_h1_final.json")
 IOU, MIN_PX, SCALE = 0.5, 50, 0.25
 original_release, original_features = be.release_frame, be.clip_features
@@ -146,55 +145,16 @@ def load_clip(name):
     return clip, key
 
 
-# Measurement check for G1 on the hand-marked clips.
 R = "data/release_review/"
-review = pd.read_csv(R + "review.csv", dtype={"item": str}).merge(
-    pd.read_csv(R + "answers.csv", dtype={"item": str}), on="item"
-)
-review = review[review.true_release_frame.notna() & review.item.ne("20")]
-marked = []
-for r in review.itertuples():
-    clip, key = load_clip(r.clip)
-    shooter, ball = be.steady(be.boxes(clip[key])), be.boxes(clip.get("ball") or {})
-    marked.append(
-        {
-            "item": r.item,
-            "human": r.true_release_frame,
-            "current": original_release(shooter, ball),
-            "g1": release_g1(shooter, ball),
-        }
-    )
-marked = pd.DataFrame(marked)
-within = {}
-for rule in ("current", "g1"):
-    e = (marked[rule] - marked.human).dropna()
-    within[rule] = int((e.abs() <= 1).sum())
-    print(
-        f"{rule:8} found {len(e)}/{len(marked)} "
-        f"within1 {within[rule]} within3 {(e.abs() <= 3).sum()} "
-        f"median|err| {e.abs().median()}"
-    )
-marked.to_csv(OUT / "g1_hand_marked.csv", index=False)
-g1_allowed = within["g1"] >= within["current"]
-print("G1 allowed by the measurement check:", g1_allowed, flush=True)
-
-base = cohort(False, False, False)
-table = pd.read_parquet(base / "box_features.parquet")
-v5 = pd.read_parquet("data/processed/basketevent_cohort_v5/box_features.parquet")
 F = sorted(BOX_FEATURES)
-same = set(table.shot_id) == set(v5.shot_id) and table.set_index("shot_id")[F].equals(
-    v5.set_index("shot_id").loc[table.shot_id, F]
-)
-print("rebuilt D0 cohort matches v5:", same, flush=True)
-assert same
-
-failures = pd.read_csv("reports/basketevent_h1_failure_cases/review.csv")
-failures["item"] = failures.image.str.extract(r"(\d+)_").astype(int)
 WRITTEN_FOR = {"G1": [1, 6], "G2": [2], "G3": [4, 12]}
 
 
-def changes(step, path, ref):
+def changes(step, path, ref, failures_df=None):
     """Share of D0 cohort shots whose box features change, and what happens to the review items."""
+    if failures_df is None:
+        failures_df = pd.read_csv("reports/basketevent_h1_failure_cases/review.csv")
+        failures_df["item"] = failures_df.image.str.extract(r"(\d+)_").astype(int)
     new = pd.read_parquet(path / "box_features.parquet").set_index("shot_id")
     old = pd.read_parquet(ref / "box_features.parquet").set_index("shot_id")
     shots = set(pd.read_parquet(ref / "shots.parquet").shot_id)
@@ -205,7 +165,7 @@ def changes(step, path, ref):
     changed = ~((a == b) | (a.isna() & b.isna())).all(axis=1)
     items = []
     for item in WRITTEN_FOR[step]:
-        sid = failures.loc[failures["item"].eq(item), "shot_id"].item()
+        sid = failures_df.loc[failures_df["item"].eq(item), "shot_id"].item()
         if sid in gone:
             items.append(f"item {item}: no release, leaves the cohort")
         elif sid in both and changed.get(sid, False):
@@ -297,27 +257,80 @@ def record(step, h1, vs=None, se=None, kept=None, extra=None):
     print({k: (round(v, 5) if isinstance(v, float) else v) for k, v in row.items()}, flush=True)
 
 
-kept, kept_p = (False, False, False), None
-kept_p, h1 = run("D0", base)
-record("D0 (current final, rebuilt)", h1)
-for i, step in enumerate(("G1", "G2", "G3")):
-    if step == "G1" and not g1_allowed:
-        record("G1 not run: measurement check failed", h1, extra={"step_run": False})
-        continue
-    flags = tuple(True if j == i else f for j, f in enumerate(kept))
-    path = cohort(*flags)
-    info = changes(step, path, cohort(*kept))
-    p, h1_step = run("".join(s for s, f in zip(("G1", "G2", "G3"), flags) if f), path)
-    vs, se, ok = better(p, kept_p)
-    record(
-        f"{step} = last kept + {step}",
-        h1_step,
-        vs,
-        se,
-        ok,
-        {k: v for k, v in info.items() if k != "step"},
+def main(scratch: Path | None = None):
+    """Run the G1 measurement check and sequential G1–G3 box-error evaluations."""
+    global S, OUT
+    S = Path(scratch if scratch is not None else sys.argv[1])
+    OUT = S / "h1_box_error_round"
+    OUT.mkdir(exist_ok=True)
+
+    review = pd.read_csv(R + "review.csv", dtype={"item": str}).merge(
+        pd.read_csv(R + "answers.csv", dtype={"item": str}), on="item"
     )
-    if ok:
-        kept, kept_p = flags, p
-pd.DataFrame(rows).to_csv(OUT / "summary.csv", index=False)
-print("final design:", [s for s, f in zip(("G1", "G2", "G3"), kept) if f] or "unchanged (D0)")
+    review = review[review.true_release_frame.notna() & review.item.ne("20")]
+    marked = []
+    for r in review.itertuples():
+        clip, key = load_clip(r.clip)
+        shooter, ball = be.steady(be.boxes(clip[key])), be.boxes(clip.get("ball") or {})
+        marked.append(
+            {
+                "item": r.item,
+                "human": r.true_release_frame,
+                "current": original_release(shooter, ball),
+                "g1": release_g1(shooter, ball),
+            }
+        )
+    marked = pd.DataFrame(marked)
+    within = {}
+    for rule in ("current", "g1"):
+        e = (marked[rule] - marked.human).dropna()
+        within[rule] = int((e.abs() <= 1).sum())
+        print(
+            f"{rule:8} found {len(e)}/{len(marked)} "
+            f"within1 {within[rule]} within3 {(e.abs() <= 3).sum()} "
+            f"median|err| {e.abs().median()}"
+        )
+    marked.to_csv(OUT / "g1_hand_marked.csv", index=False)
+    g1_allowed = within["g1"] >= within["current"]
+    print("G1 allowed by the measurement check:", g1_allowed, flush=True)
+
+    base = cohort(False, False, False)
+    table = pd.read_parquet(base / "box_features.parquet")
+    v5 = pd.read_parquet("data/processed/basketevent_cohort_v5/box_features.parquet")
+    same = set(table.shot_id) == set(v5.shot_id) and table.set_index("shot_id")[F].equals(
+        v5.set_index("shot_id").loc[table.shot_id, F]
+    )
+    print("rebuilt D0 cohort matches v5:", same, flush=True)
+    assert same
+
+    failures_df = pd.read_csv("reports/basketevent_h1_failure_cases/review.csv")
+    failures_df["item"] = failures_df.image.str.extract(r"(\d+)_").astype(int)
+
+    kept, kept_p = (False, False, False), None
+    kept_p, h1 = run("D0", base)
+    record("D0 (current final, rebuilt)", h1)
+    for i, step in enumerate(("G1", "G2", "G3")):
+        if step == "G1" and not g1_allowed:
+            record("G1 not run: measurement check failed", h1, extra={"step_run": False})
+            continue
+        flags = tuple(True if j == i else f for j, f in enumerate(kept))
+        path = cohort(*flags)
+        info = changes(step, path, cohort(*kept), failures_df=failures_df)
+        p, h1_step = run("".join(s for s, f in zip(("G1", "G2", "G3"), flags) if f), path)
+        vs, se, ok = better(p, kept_p)
+        record(
+            f"{step} = last kept + {step}",
+            h1_step,
+            vs,
+            se,
+            ok,
+            {k: v for k, v in info.items() if k != "step"},
+        )
+        if ok:
+            kept, kept_p = flags, p
+    pd.DataFrame(rows).to_csv(OUT / "summary.csv", index=False)
+    print("final design:", [s for s, f in zip(("G1", "G2", "G3"), kept) if f] or "unchanged (D0)")
+
+
+if __name__ == "__main__":
+    main()

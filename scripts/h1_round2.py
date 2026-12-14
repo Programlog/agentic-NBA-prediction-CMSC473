@@ -20,9 +20,9 @@ from nba_shots import models
 from nba_shots.common import BOX_FEATURES, EXTRA_FEATURES, load_config
 from nba_shots.evaluation import paired_comparison
 
-S = Path(sys.argv[1])
-OUT = S / "h1_round2"
-OUT.mkdir(exist_ok=True)
+S: Path | None = None
+OUT: Path | None = None
+cohort: Path | None = None
 CONFIG = load_config("configs/basketevent_h1_final.json")
 F1, F2, F3 = "shooter_extension", "release_after_peak_s", "lean_toward_basket_bh"
 NEW = [F1, F2, F3]
@@ -54,25 +54,7 @@ def features_r2(clip, shooter_key):
     return values
 
 
-cohort = S / "cohort_r2"
-if not (cohort / "shots.parquet").exists():
-    shutil.rmtree(cohort, ignore_errors=True)
-    be.FEATURE_COLUMNS = sorted(BOX_FEATURES | set(NEW))
-    be.clip_features = features_r2
-    be.prepare_basketevent(
-        "data/basketevent_labels_v2", cohort, load_config("configs/basketevent_strong.json")
-    )
-    be.FEATURE_COLUMNS = sorted(BOX_FEATURES)
-    be.clip_features = original
-EXTRA_FEATURES["boxes"] = BOX_FEATURES | set(NEW)
-models.ALLOWED_FEATURES = models.ALLOWED_FEATURES | set(NEW)
-table = pd.read_parquet(cohort / "box_features.parquet")
-v5 = pd.read_parquet("data/processed/basketevent_cohort_v5/box_features.parquet")
-same = table.set_index("shot_id")[sorted(BOX_FEATURES)].equals(
-    v5.set_index("shot_id").loc[table.shot_id, sorted(BOX_FEATURES)]
-)
-print("same shots and original features as v5:", same and set(table.shot_id) == set(v5.shot_id))
-print(table[NEW].describe(percentiles=[0.01, 0.5, 0.99]).round(3).to_string())
+# Round-2 cohort preparation and execution run under main() below.
 
 
 def run(name, extra):
@@ -140,14 +122,44 @@ def record(step, h1, vs=None, se=None, kept=None):
     print({k: (round(v, 5) if isinstance(v, float) else v) for k, v in row.items()}, flush=True)
 
 
-kept = sorted(BOX_FEATURES)
-kept_p, h1 = run("D0", kept)
-record("D0 (current final, rebuilt)", h1)
-for name, f in [("R1_extension", F1), ("R2_release_after_peak", F2), ("R3_lean", F3)]:
-    p, h1 = run(name, kept + [f])
-    vs, se, ok = better(p, kept_p)
-    record(f"{name} = last kept + {f}", h1, vs, se, ok)
-    if ok:
-        kept, kept_p = kept + [f], p
-pd.DataFrame(rows).to_csv(OUT / "summary.csv", index=False)
-print("final box features:", [f for f in kept if f in NEW] or "unchanged (D0)")
+def main(scratch: Path | None = None):
+    """Build the round-2 cohort, run D0 and R1–R3 evaluations, and write ``summary.csv``."""
+    global S, OUT, cohort
+    S = Path(scratch if scratch is not None else sys.argv[1])
+    OUT = S / "h1_round2"
+    OUT.mkdir(exist_ok=True)
+    cohort = S / "cohort_r2"
+    if not (cohort / "shots.parquet").exists():
+        shutil.rmtree(cohort, ignore_errors=True)
+        be.FEATURE_COLUMNS = sorted(BOX_FEATURES | set(NEW))
+        be.clip_features = features_r2
+        be.prepare_basketevent(
+            "data/basketevent_labels_v2", cohort, load_config("configs/basketevent_strong.json")
+        )
+        be.FEATURE_COLUMNS = sorted(BOX_FEATURES)
+        be.clip_features = original
+    EXTRA_FEATURES["boxes"] = BOX_FEATURES | set(NEW)
+    models.ALLOWED_FEATURES = models.ALLOWED_FEATURES | set(NEW)
+    table = pd.read_parquet(cohort / "box_features.parquet")
+    v5 = pd.read_parquet("data/processed/basketevent_cohort_v5/box_features.parquet")
+    same = table.set_index("shot_id")[sorted(BOX_FEATURES)].equals(
+        v5.set_index("shot_id").loc[table.shot_id, sorted(BOX_FEATURES)]
+    )
+    print("same shots and original features as v5:", same and set(table.shot_id) == set(v5.shot_id))
+    print(table[NEW].describe(percentiles=[0.01, 0.5, 0.99]).round(3).to_string())
+
+    kept = sorted(BOX_FEATURES)
+    kept_p, h1 = run("D0", kept)
+    record("D0 (current final, rebuilt)", h1)
+    for name, f in [("R1_extension", F1), ("R2_release_after_peak", F2), ("R3_lean", F3)]:
+        p, h1 = run(name, kept + [f])
+        vs, se, ok = better(p, kept_p)
+        record(f"{name} = last kept + {f}", h1, vs, se, ok)
+        if ok:
+            kept, kept_p = kept + [f], p
+    pd.DataFrame(rows).to_csv(OUT / "summary.csv", index=False)
+    print("final box features:", [f for f in kept if f in NEW] or "unchanged (D0)")
+
+
+if __name__ == "__main__":
+    main()

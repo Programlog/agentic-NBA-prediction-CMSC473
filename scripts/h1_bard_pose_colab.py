@@ -83,6 +83,7 @@ def _angle(a, b, c) -> float:
 
 
 def torso_length(kp: np.ndarray) -> float:
+    """Euclidean distance in pixels between mean visible shoulders and mean visible hips."""
     shoulders = [p for p in (_point(kp, i) for i in SHOULDER) if p is not None]
     hips = [p for p in (_point(kp, i) for i in HIP) if p is not None]
     if not shoulders or not hips:
@@ -246,6 +247,7 @@ def separated(person, ball) -> bool:
 
 
 def above_shoulder(person, ball) -> bool:
+    """True when the ball centre lies above the person's highest visible shoulder."""
     centre, _ = _centre_width(ball)
     kp = np.asarray(person["kp"], dtype=float)
     shoulders = [p for p in (_point(kp, i) for i in SHOULDER) if p is not None]
@@ -268,6 +270,7 @@ class ReleaseScan:
         self.release: tuple[int, list] | None = None
 
     def feed(self, det: dict) -> bool:
+        """Advance the release scan by one frame; return True once a candidate is confirmed."""
         f = len(self.dets)
         self.dets.append(det)
         survivors = []
@@ -317,6 +320,7 @@ class CoarseScan:
         self.prev = None
 
     def feed(self, ball) -> bool:
+        """Return True when ``ball`` rises at least ``RISE_WIDTHS`` widths from the prior frame."""
         prev, self.prev = self.prev, ball
         if ball is None or prev is None:
             return False
@@ -330,6 +334,8 @@ class CoarseScan:
 
 
 class Models:
+    """Bundle YOLO ball-coarse, pose, and ball-fine detectors on a target device."""
+
     def __init__(self, device):
         from ultralytics import YOLO
 
@@ -371,6 +377,7 @@ class Models:
         return [float(v) for v in best] if best else None
 
     def fine(self, frame) -> dict:
+        """Run full-frame pose and ball detection; return people boxes/keypoints and best ball."""
         p = self.pose.predict(
             frame, imgsz=IMGSZ, conf=PERSON_CONF, verbose=False, device=self.device
         )[0]
@@ -405,6 +412,7 @@ class Frames:
         self.ended = False
 
     def get(self, i: int):
+        """Decode forward until frame ``i`` and return it from the rolling 1.6 s cache."""
         while self.next <= i and not self.ended:
             ok, frame = self.cap.read()
             if not ok:
@@ -419,6 +427,7 @@ class Frames:
         return self.cache.get(i)
 
     def close(self):
+        """Release the underlying OpenCV video capture."""
         self.cap.release()
 
 
@@ -565,6 +574,7 @@ def download(clip_id: str, scratch: Path) -> tuple[Path, float]:
 
 
 def process(row, models: Models, scratch: Path, strips: Path | None = None) -> dict:
+    """Download one clip, run release detection (and optional validation strip), and clean up."""
     t0 = time.perf_counter()
     path, waited = download(row.clip_id, scratch)
     data = path.read_bytes()
@@ -597,6 +607,7 @@ def process(row, models: Models, scratch: Path, strips: Path | None = None) -> d
 
 
 def spent(out: Path) -> float:
+    """Return total GPU/CPU compute seconds already logged under ``out``."""
     shots = sum(json.loads(p.read_text())["t_s"] for p in (out / "shots").glob("*.json"))
     sessions = out / "sessions.jsonl"
     load = 0.0
@@ -606,12 +617,14 @@ def spent(out: Path) -> float:
 
 
 def write_atomic(path: Path, text: str) -> None:
+    """Write ``text`` to ``path`` via a temporary file rename."""
     tmp = path.with_suffix(".tmp")
     tmp.write_text(text)
     tmp.replace(path)
 
 
 def main() -> None:
+    """CLI entry point for budgeted, resumable BARD pose release extraction."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--order", required=True)
     ap.add_argument("--out", required=True)

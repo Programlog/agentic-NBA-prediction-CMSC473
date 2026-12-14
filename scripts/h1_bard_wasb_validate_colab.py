@@ -188,6 +188,7 @@ class BallTrack:
         return [float(x - r), float(y - r), float(x + r), float(y + r), float(score)]
 
     def found_rate(self) -> float | None:
+        """Share of queried fine frames where WASB produced a ball detection."""
         vals = list(self.balls.values())
         return float(np.mean([b is not None for b in vals])) if vals else None
 
@@ -196,6 +197,8 @@ class BallTrack:
 
 
 class Pose:
+    """YOLO pose detector wrapper for pass-2 player boxes and COCO keypoints."""
+
     def __init__(self, device):
         from ultralytics import YOLO
 
@@ -203,6 +206,7 @@ class Pose:
         self.pose = YOLO(base.POSE_WEIGHTS)
 
     def people(self, frame) -> list[dict]:
+        """Detect people in ``frame`` and return rounded boxes and keypoints."""
         p = self.pose.predict(
             frame, imgsz=base.IMGSZ, conf=base.PERSON_CONF, verbose=False, device=self.device
         )[0]
@@ -219,6 +223,7 @@ def find_release(frames: base.Frames, track: BallTrack, pose: Pose) -> dict:
     fine_frames = coarse_frames = coarse_balls = 0
 
     def info():
+        """Return diagnostic counts and WASB ball-rate stats for the clip."""
         return {
             "candidates_tried": len(tried),
             "coarse_frames": coarse_frames,
@@ -374,6 +379,7 @@ def caption(row) -> str:
 
 
 def process(row, wasb: Wasb, pose: Pose, scratch: Path, strips: Path) -> dict:
+    """Download one validation clip, run WASB + pose release search, and write its strip."""
     t0 = time.perf_counter()
     path, waited = base.download(row.clip_id, scratch)
     data = path.read_bytes()
@@ -416,6 +422,7 @@ def process(row, wasb: Wasb, pose: Pose, scratch: Path, strips: Path) -> dict:
 
 
 def run(args) -> None:
+    """Run the WASB validation pass on the registered clip list and write marking_template.csv."""
     clips = pd.read_csv(args.clips).sort_values("seq")
     if args.seqs:
         clips = clips.loc[clips.seq.isin([int(s) for s in args.seqs.split(",")])]
@@ -475,6 +482,7 @@ TARGET_COLS = [
 
 
 def write_template(clips: pd.DataFrame, out: Path) -> None:
+    """Build ``marking_template.csv`` from saved per-clip JSON records under ``out``."""
     rows = []
     for row in clips.itertuples():
         p = out / "clips" / f"{row.seq:02d}_{row.shot_id.replace(':', '_')}.json"
@@ -561,6 +569,7 @@ def score(path: str) -> dict:
 
 
 def main() -> None:
+    """CLI entry point for ``run`` and ``score`` subcommands."""
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
