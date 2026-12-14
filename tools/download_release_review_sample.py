@@ -93,6 +93,7 @@ def hugging_face_downloader(video_root: Path) -> Callable[[str], object]:
     from huggingface_hub import hf_hub_download
 
     def download(filename: str):
+        """Download a single BasketEvent clip file into ``video_root``."""
         return hf_hub_download(
             repo_id=DATASET_REPO,
             repo_type="dataset",

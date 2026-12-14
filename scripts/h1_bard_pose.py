@@ -213,6 +213,7 @@ def processing_order(eligible: pd.DataFrame) -> pd.DataFrame:
 
 
 def cohort() -> None:
+    """Link BARD regular-season clips to NBA shot-chart rows, split by date, and save."""
     WORK.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     clips = bard_clips()

@@ -18,9 +18,8 @@ from nba_shots import models
 from nba_shots.common import EXTRA_FEATURES, load_config
 from nba_shots.evaluation import paired_comparison
 
-S = Path(sys.argv[1])
-OUT = S / "h1_round"
-OUT.mkdir(exist_ok=True)
+S: Path | None = None
+OUT: Path | None = None
 CONFIG = load_config("configs/basketevent_h1_final.json")
 TOP = 0.15  # E1 rule chosen on the hand-marked clips
 NEW = "release_height_vs_player"
@@ -173,27 +172,37 @@ def record(step, h1, vs=None, se=None, kept=None):
     print({k: (round(v, 5) if isinstance(v, float) else v) for k, v in row.items()}, flush=True)
 
 
-v5 = Path("data/processed/basketevent_cohort_v5")
-kept_p, h1 = run("D0", v5, v5 / "box_features.parquet")
-record("D0 (current final)", h1)
-e1_kept = False
-c1 = prepare("e1", e1=True, e2=False)
-p, h1 = run("D1_e1", c1, c1 / "box_features.parquet")
-vs, se, ok = better(p, kept_p)
-record("D1 = D0 + E1 release rule", h1, vs, se, ok)
-if ok:
-    kept_p, e1_kept = p, True
-c2 = prepare("e1e2" if e1_kept else "e2", e1=e1_kept, e2=True)
-p, h1 = run("D2_e2", c2, c2 / "box_features.parquet")
-vs, se, ok = better(p, kept_p)
-record("D2 = last kept + E2 smoothing", h1, vs, se, ok)
-if ok:
-    kept_p, e2_kept, base = p, True, c2
-else:
-    e2_kept = False
-    base = c1 if e1_kept else v5
-p, h1 = run("D3_e3", base, add_player_relative(base), e3=True)
-vs, se, ok = better(p, kept_p)
-record("D3 = last kept + E3 player-relative", h1, vs, se, ok)
-pd.DataFrame(summary).to_csv(OUT / "summary.csv", index=False)
-print("kept:", {"E1": e1_kept, "E2": e2_kept, "E3": ok})
+def main(scratch: Path | None = None):
+    """Run H1 round 1 across D0, E1, E2, and E3 and write ``summary.csv``."""
+    global S, OUT
+    S = Path(scratch if scratch is not None else sys.argv[1])
+    OUT = S / "h1_round"
+    OUT.mkdir(exist_ok=True)
+    v5 = Path("data/processed/basketevent_cohort_v5")
+    kept_p, h1 = run("D0", v5, v5 / "box_features.parquet")
+    record("D0 (current final)", h1)
+    e1_kept = False
+    c1 = prepare("e1", e1=True, e2=False)
+    p, h1 = run("D1_e1", c1, c1 / "box_features.parquet")
+    vs, se, ok = better(p, kept_p)
+    record("D1 = D0 + E1 release rule", h1, vs, se, ok)
+    if ok:
+        kept_p, e1_kept = p, True
+    c2 = prepare("e1e2" if e1_kept else "e2", e1=e1_kept, e2=True)
+    p, h1 = run("D2_e2", c2, c2 / "box_features.parquet")
+    vs, se, ok = better(p, kept_p)
+    record("D2 = last kept + E2 smoothing", h1, vs, se, ok)
+    if ok:
+        kept_p, e2_kept, base = p, True, c2
+    else:
+        e2_kept = False
+        base = c1 if e1_kept else v5
+    p, h1 = run("D3_e3", base, add_player_relative(base), e3=True)
+    vs, se, ok = better(p, kept_p)
+    record("D3 = last kept + E3 player-relative", h1, vs, se, ok)
+    pd.DataFrame(summary).to_csv(OUT / "summary.csv", index=False)
+    print("kept:", {"E1": e1_kept, "E2": e2_kept, "E3": ok})
+
+
+if __name__ == "__main__":
+    main()
