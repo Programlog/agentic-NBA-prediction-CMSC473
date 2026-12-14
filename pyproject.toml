@@ -38,6 +38,7 @@ nba-shots = "nba_shots.cli:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "experiments"]
+pythonpath = ["."]
 python_files = ["test_*.py"]
 # CrewAI warns about its own internal deprecations on every crew; they are not ours to fix.
 filterwarnings = ["ignore::DeprecationWarning:crewai"]
